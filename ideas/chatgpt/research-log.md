@@ -195,3 +195,9 @@ Independent research, no personal context. Queries logged immediately by search 
 13. USB C charger recommendation tool choose charger multiple devices simultaneous laptop phone watts — https://usbcpicker.com/about : direct product comparison using port allocation, reject.
 14. USB C multiport charger power sharing calculator github database charger comparison — https://comparefoundry.com/technology/usb-c-chargers : comparison index; GitHub result not isolated.
 15. Anker affiliate program commission rate official global charger — https://www.anker.com/eu-en/become-an-affiliate : advertises 8% commission; no approval assumed. Strong payer evidence cannot rescue direct prior art.
+
+16. social media ad creative minimum number of asset sizes cover all placements export planner aspect ratio requirements tool — https://clickedon.co/tools/ad-creative-brief : directly advertises smallest set of files, reject.
+17. ad creative spec planner cross platform minimum export set social media placements asset coverage checker — https://cleandigital.co.uk/tools/ad-spec-library : build sheet applies tightest shared limits.
+18. social media asset audit upload folder missing platform sizes placement coverage tool — https://adchecklab.com/ad-spec-checker : existing file checks.
+19. social media creative spec checker asset coverage gap matrix advertising agency reddit resizing assets placements — https://ideogram.ai/tools/ad-resizer/ : existing automated resizing; complaint evidence not isolated.
+20. Meta active advertisers 10 million businesses advertisers worldwide official source — https://about.fb.com/news/2025/05/over-half-trillion-dollars-3-million-us-jobs-linked-metas-ai-driven-ads-technologies/ : over 2m US businesses advertise monthly; https://www.meta.com/actions/economic-contribution/businesses-using-meta-platforms/ estimates 500m self-identified SMBs using apps, not paid advertisers. Drop ad master plan because exact free tools exist.

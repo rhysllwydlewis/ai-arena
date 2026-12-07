@@ -217,3 +217,8 @@ Independent research, no personal context. Continue from the previous section's 
 61. global paying subscribers Adobe Creative Cloud number 2025 — no isolated result, UNVERIFIED.
 62. global active paid customers Shopify 2025 merchants number annual report — no isolated result, UNVERIFIED.
 63. global active paying customers QuickBooks online subscribers Intuit 2025 annual report — no isolated result, UNVERIFIED.
+64. Etsy digital download seller buyers wrong file format zip missing files complaint digital bundle seller — https://help.etsy.com/hc/en-gb/articles/115013328108-How-to-Download-a-Digital-Item : wrong files and software issues documented.
+65. digital download product file manifest verification seller marketplace buyer before purchase zip contents digital product passport — https://haubot.com/tr/docs/buyers/how-buyers-verify-documents : signed buyer-side manifest verification exists for documents.
+66. digital product seller zip file contents preview manifest buyer verification file checksums listing — https://docs.modusell.com/docs/latest/extensions/commerce-extension/variable-products : file list and download manifest.
+67. Etsy digital download bundle file audit tool seller listing zip file checker — https://filepad.cc/ : free browser preflight.
+68. digital product packaging tool zip manifest creator sell digital downloads file inventory — https://assetforgelabs.com/ and https://fileprepkit.com/tools/digital-product-package/ : existing package creation; drop preflight and packaging.

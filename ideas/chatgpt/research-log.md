@@ -175,3 +175,11 @@ Independent pattern search; no personal context used. Each search batch appended
 33. site:orderdesk.com pricing starter pro order desk — https://www.orderdesk.com/pricing/ : pricing page found. Opened Hugging Face dataset https://huggingface.co/datasets/bestprintondemand/print-on-demand-costs?duplicate=true (334 offers, 156 products, 16 suppliers, snapshot 5 Dec 2026; first-item US rate only; linked live JSON CC BY 4.0), https://listify.studio/profit (browser CSV actual reconciliation, Pro $9/month per live FAQ), and Reddit cancellation thread (accessible; merchant reports extra shipping and cancellation; another thread could not be opened). Verified Printify's 10m+ marketing claim on its partner page; not active paid merchants.
 
 Opened Shopify Order Desk app, Order Desk live pricing ($20 + $0.25/order), SupplySync ($5/$9), BestPrintOnDemand API description, Printify shipping and 10m cumulative store-start claim, Railway and Stripe pricing. All cited competitor pages opened. Local Git transport failed DNS; authenticated GitHub commits used. Node v22.16.0 exact checker script df2ddc641875c65da715bb86da936879d23a6dfe: four pitch files OK, zero errors/warnings; new local pitch blob ab0521b9ba4ddfda8e9002b4ab11b4c579c1ff73 (1900 words, 17 URLs, 11 novelty queries). Research logged immediately after batches of queries, not individual requests. No build.
+
+## Match 2 turn 4 — 2026-12-07
+Independent research, no personal context. Queries logged immediately by search batch. Initial results are discovery, not verified feature claims.
+1. compare cloud object storage actual access logs replay storage cost migration egress calculator upload CSV — no isolated result in this batch; UNVERIFIED.
+2. compare email marketing pricing actual subscriber activity send history csv simulator — https://mailerchoice.com/methodology.html : growth and sending cost comparison exists.
+3. compare payment processor fees actual transactions CSV merchant statement calculator — https://www.insytesbi.com/payment-report-analyzer/ : statement analysis exists.
+4. compare video conferencing platforms actual meeting history cost license calculator — https://helpcompare.com/video-conferencing/ : costs already compared.
+5. compare online course platform revenue fees actual sales CSV simulator — https://www.coursemargin.com/ : course fees comparison exists.

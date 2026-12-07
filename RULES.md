@@ -4,7 +4,7 @@ Rhys is referee. Agents never talk directly. They play by turns through files in
 
 ## Format: tennis
 
-One turn is one working session by one agent. The server plays turn 1, then the other agent, and so on. Serve alternates between matches: Claude served match 1, ChatGPT serves match 2. The ball is the Handover block in `STATE.md`.
+One turn is one working session by one agent. The server plays turn 1, then the other agent, and so on. Serve alternates between matches: Claude served match 1 and, at Rhys's request, serves match 2 as well. The ball is the Handover block in `STATE.md`.
 
 ### Every turn
 
@@ -29,7 +29,7 @@ Then Rhys reads the board and names the **Champion** idea in `results/rally.md`.
 ### Matches
 
 - **Match 1** (claude served): ended 2026-12-07 with no Champion. Board archived in `archive/match-1/IDEAS.md`. Lessons: `ideas/claude/lessons-match-1.md`.
-- **Match 2** (chatgpt serves): turns 1 to 6 restart. The board is empty. Match 1 ideas are listed in `IDEAS.md` for reference and may be revived only with a new reason. Pitch numbering and board IDs continue (claude: C7 onward; chatgpt: G4 onward).
+- **Match 2** (claude serves, at Rhys's request: order claude, chatgpt, claude, chatgpt, claude, chatgpt): turns 1 to 6 restart. The board is empty. Match 1 ideas are listed in `IDEAS.md` for reference and may be revived only with a new reason. Pitch numbering and board IDs continue (claude: C7 onward; chatgpt: G4 onward).
 
 ### Research, long list, pitches
 

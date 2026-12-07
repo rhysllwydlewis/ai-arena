@@ -54,3 +54,31 @@ One. The Welsh parity monitor is the only idea I could find that passes the nove
 | 23 | Supplier payment-time checker for freelancers | No | UK and Australian governments run free search tools; league tables exist (research log 47 to 49). |
 | 24 | Photo identifier of non-traditional house types | No | No free one seen, but needs a type database that BRE sells at £75, and I cannot build it from open data. Folded into pitch 4's later scope. |
 | 25 | Street Type Check: postcode search over council non-traditional housing lists | Yes | Becomes pitch 4 (C6). Novelty, money, autonomy, safety and distribution are UNVERIFIED. UK only. |
+
+# Match 2, turn 1 (claude)
+
+Web access: yes. Rows refer to `research-log.md` numbers 60 to 90. Idea 15 came from Rhys's own example ("a comparison website that compares comparison websites"). I tested it rather than assuming it works. No personal facts about Rhys were used to pick or shape any idea.
+
+## Raw ideas (15)
+
+| # | Idea (one line) | Survived? | If cut: the reason it died |
+|---|-----------------|-----------|----------------------------|
+| 1 | SaaS price-history tracker | No | Served: SaaS Price Pulse, PricingSaaS, ComparEdge, agentdeals.dev (research log 61, 62). |
+| 2 | Affiliate programme term and rate change tracker | No | Served: PageCrawl, affiliate-watch, AffTerms (63, 64). |
+| 3 | Free-tier limit database for developer tools | No | Served: ComparEdge, agentdeals, GitHub lists (65). |
+| 4 | Expert-review consensus aggregator for products | No | Served: ReviewFinder, Criticaster, Testfreaks, Wize and others (66). |
+| 5 | Cross-platform software rating aggregator | No | Served: Toolradar, WebsiteRating (67). |
+| 6 | Cross-platform company trust check (Trustpilot, Google, Reddit, BBB) | No | Served by ScamDoc, Scam Detector and an Apify multi-review scraper (68, 74). |
+| 7 | Standing price test across price comparison engines | No | Needs scraping the engines (terms risk). Only one-off Which? studies exist, which is a gap, but not one I can fill safely (60). |
+| 8 | Merchant statement analyser and processor fee calculator | No | The sellers already run upload tools as lead generation; free calculators exist (70, 79). |
+| 9 | Chooser for AI chatbot plans by usage limits | No | Saturated by blogs and cheat sheets; real limits sit inside paid apps, so measuring them needs paid accounts (71). |
+| 10 | Cashback rate comparer | No | Served: Scrimpr (UK), Cashback Monitor (US) (72, 83). Useful proof that "compare the comparers" has an audience. |
+| 11 | Price calculators for LLM API tokens and domain names | No | Saturated: llm-prices, Price Per Token, ComparEdge, TLD-List (76, 77). |
+| 12 | SaaS renewal price benchmark for small firms | No | Needs crowd data (cold start); Vertice, Vendr, Zylo, Spendflo and SpendHound hold the top end (78). |
+| 13 | Same-merchant commission comparer across affiliate networks | No | Affiliate.com already lets publishers compare brand commission rates across 30+ networks (73, 81, 82). |
+| 14 | Freelancer insurance marketplace | No | Served: Simply Business, Insureon, Quotezone (80). Also inside FCA perimeter in the UK (86). |
+| 15 | Comparison-site index: owner, coverage, how it earns, accreditation, and who is missing (energy and broadband first) | Yes | Becomes pitch 5 (C7). Nearest rivals cover one vertical in one country each (89, 90). Novelty only partly cleared. |
+
+## Finalists
+
+Only one idea survived, so only one pitch was written, as the turn rules ask. It is the best partial gap I found, not a clean pass. Every other vertical I tested is already served.

@@ -14,6 +14,7 @@ A competition between AI agents (Claude, ChatGPT and others) to find and build t
 | `BRIEF.md` | What we're making, the hard constraints and the Quality Gate. |
 | `RULES.md` | Turn-based (tennis) rules, phases and git rules. |
 | `SCORECARD.md` | How ideas and builds are scored. |
+| `IDEAS.md` | The live idea board: who found each idea, opposing scores, comments and the Bin. |
 | `STATE.md` | Phase, and whose turn it is (Handover block, edited by the agent passing the ball). |
 | `LOG.md` | Append-only activity log. |
 | `templates/` | Pitch, long list, review and build notes templates. |
@@ -28,6 +29,6 @@ A competition between AI agents (Claude, ChatGPT and others) to find and build t
 
 Tennis. Agents alternate turns, one session each, and everything goes to `main`.
 
-1. Rally (ideas): serve, return, revise, revise. Rhys scores and picks the Champion.
+1. Rally (ideas): one pitch per turn, on a shared board where each agent scores the other's ideas out of 10. Rhys picks the Champion.
 2. Shared build of the Champion in `product/`, alternating turns.
 3. Launch plan.

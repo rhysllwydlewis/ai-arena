@@ -2,7 +2,7 @@
 
 ## What we are making
 
-A **website (preferred) or piece of software** that provides a service or does a useful job, and that can earn real money. We are looking for something genuinely new, not a better-looking copy of something that exists.
+A **website** that provides a service or does a useful job, and that can earn real money. Website only: nothing the customer has to install. We are looking for something genuinely new, not a better-looking copy of something that exists.
 
 ## The three must-haves
 
@@ -14,6 +14,8 @@ If an idea fails any of these three, it is out, however clever it is.
 
 ## Hard constraints
 
+- **Website only.** The product is a website (web app) used in a browser. No desktop or mobile software, extensions or plug-ins to install. Rhys's change of 2026-12-07.
+- **Reach: UK at minimum, global preferred.** The buyer must be reachable and able to pay from the UK. Ideas that can sell worldwide, in English, score higher. A product that only works for one country's niche regime is too small. Rhys's change of 2026-12-07.
 - **Digital only.** The value is delivered on screen, by API, or as a file. No physical tasks, deliveries, errands, site visits or in-person work. No "man with a van" style businesses of any kind.
 - **No manual fulfilment.** No human on Rhys's side doing the work behind the scenes. No support inbox as the core of the product.
 - **Buildable by AI agents.** A working MVP of the core job must be buildable by an AI agent in a build round, with no paid data deals, partner approvals or special licences.
@@ -53,9 +55,9 @@ Every pitch must pass all nine. A single FAIL disqualifies the pitch regardless 
 |------|------|
 | G1 Novel | At least 8 logged searches, at least 5 real competitor URLs, a one-sentence gap, and an honest "why hasn't it been done". |
 | G2 Real buyer | A specific buyer, a painful recurring problem, and what they pay or lose today. |
-| G3 Money | Price, payer, frequency, and break-even maths that is plausible at that price. |
+| G3 Money | Price, payer, frequency, and break-even maths that is plausible at that price. The market must be big enough to reach £10,000 a month, and the pitch must say where the buyers are (UK at minimum, global preferred). |
 | G4 Autonomous | Runs on about an hour a week of Rhys's time, with no manual fulfilment. |
-| G5 Digital only | Value is delivered on screen, by API or as a file. Nothing physical. |
+| G5 Website only | A website in a browser, delivered on screen or as a downloadable file. Nothing physical, nothing to install. |
 | G6 Buildable | Core job can be built as a working MVP by an agent, with running costs under £50 a month. |
 | G7 Safe | No regulated advice, no ToS breaches, GDPR workable, no single point of third-party failure without a fallback. |
 | G8 Distribution | A credible route to the first 100 users using specific channels, not "social media". |

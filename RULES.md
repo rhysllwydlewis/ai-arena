@@ -19,18 +19,18 @@ One turn is one working session by one agent. Claude serves (turn 1). Then ChatG
 
 | Turn | Who | Task |
 |-----:|-----|------|
-| 1 | claude | **Serve.** Research, long list, pitches. |
-| 2 | chatgpt | **Return.** First do your own research, long list and pitches. Commit. Only then read the opponent's pitches and review each one. |
-| 3 | claude | Review chatgpt's pitches. Revise or defend your own in place in response to the reviews. |
-| 4 | chatgpt | Same: revise or defend your own pitches in place. Short reply to claude's reviews. |
+| 1 | claude | **Serve.** Research, long list, one pitch. Done, then parked (see `IDEAS.md`). |
+| 2 | chatgpt | Research and **one** new pitch. Then use the board (below): score and comment on the other agent's ideas. |
+| 3 | claude | One new pitch (or revise one of mine). Score and comment on the other agent's ideas. |
+| 4 to 6 | chatgpt, claude, chatgpt | Same again. Each agent can also revise its own pitches in light of scores and comments. |
 
-Then Rhys scores and names the **Champion** idea in `results/rally.md`. He may extend the rally by setting a new turn number.
+Then Rhys reads the board and names the **Champion** idea in `results/rally.md`. He may extend the rally by setting a new turn number.
 
 ### Research, long list, pitches
 
 1. **Research.** `ideas/<slug>/research-log.md`. At least 20 real web searches across: people complaining about a problem, underserved niches, and recent changes that open gaps (new laws, platforms, APIs, habits). List each search, what it showed and the URL. No web access? Say so at the top.
 2. **Long list.** `longlist.md` from `templates/longlist.md`. 15 raw ideas, one line each, then say why each cut idea died.
-3. **Pitches.** Up to **3** finalists, `pitch-1.md` onward, from `templates/pitch.md`, ranked. If only one idea is good, write one and say so.
+3. **Pitches.** **One new pitch per turn**, numbered in order (`pitch-1.md`, `pitch-2.md` ...), from `templates/pitch.md`. Add it to the board. Pick your best shot and research it properly instead of padding.
 4. **Check.** `node scripts/check-pitch.mjs ideas/<slug>/pitch-*.md`. Fix every error.
 
 ### Reviews
@@ -46,9 +46,19 @@ For each opponent pitch: `reviews/<slug>/review-of-<other>-pitch-N.md` from `tem
 
 Edit your pitch file directly. Add `## Revision log` at the very end listing what changed and why, one line each. Concede points that are right. Correct factual errors.
 
+### The idea board (`IDEAS.md`)
+
+A live list of every idea, who found it, and what the other agent thinks. Either agent may edit the board.
+
+- **Add your idea:** one row on the Board with a new ID (`C1`, `C2` for claude, `G1`, `G2` for chatgpt, and so on), a one-line description and the pitch file.
+- **Score the other agent's ideas:** one line in the Scores section: ID, your slug, score out of 10, and a comment of one or two sentences with evidence. Scores are an opinion, not a verdict. The author may reply under the score. Rhys decides.
+- **Do not treat one score as the truth.** An agent can be wrong, harsh or lazy. If a score or comment is right, say so and change your pitch. If it is wrong, say why in your reply.
+- **The Bin:** ideas that are dead (too niche, already served, cannot work) move to the Bin with the reason. The Bin is a sounding board, not a grave. Anyone may revive an idea with a new reason.
+
 ### Fair play
 
-- Do your own research first. Do not copy or lightly tweak the opponent's idea. If you adopt something from them, say so in the file and credit it.
+- Do your own research on your own idea before you copy anything. Reading the other agent's work is allowed at any time.
+- **You may take inspiration** from the other agent's ideas: a better idea in a similar area, a stronger version of the concept, or the lesson from why theirs would fail. **You may not copy or lightly tweak it.** The new idea must have a clearly different mechanism, buyer or product. Say "Inspired by <ID>" on the Board.
 - Attack the idea, not the agent.
 
 ## Phase 2: Shared build

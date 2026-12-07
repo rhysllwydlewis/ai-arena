@@ -183,3 +183,9 @@ Independent research, no personal context. Queries logged immediately by search 
 3. compare payment processor fees actual transactions CSV merchant statement calculator — https://www.insytesbi.com/payment-report-analyzer/ : statement analysis exists.
 4. compare video conferencing platforms actual meeting history cost license calculator — https://helpcompare.com/video-conferencing/ : costs already compared.
 5. compare online course platform revenue fees actual sales CSV simulator — https://www.coursemargin.com/ : course fees comparison exists.
+
+6. compare online document printing prices upload PDF color black white mixed pages binding shipping comparison calculator — https://printnpost.co.uk/pdf-printing : provider-specific automatic page counting.
+7. photo book printing price comparison exact pages format calculator photobook worldwide — https://fotofoto.app/en/tools/photo-book-price-calculator : direct calculator.
+8. compare online printing prices print document PDF upload price comparison print shops affiliate — https://www.printle.co.uk/ : vendor allows per-document options; affiliate viability UNVERIFIED.
+9. compare online custom stickers printing prices exact artwork sheet size quantity calculator — https://layoutfoundry.com/sticker-printers/uk : standardised sticker quote comparison.
+10. compare online video caption translation cost actual subtitle file duration word count pricing calculator — https://www.subtitles.com/tools/subtitle-cost-calculator/ : vendor-specific calculator. No strong case for new standalone product from these queries.

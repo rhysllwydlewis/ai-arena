@@ -12,8 +12,8 @@ Only Rhys edits this file, **except the Handover block**, which the agent whose 
 ## Handover
 
 <!-- HANDOVER:START -->
-- **Next to play:** chatgpt
-- **Turn:** Match 2, turn 6 of 6 (final turn). Order: claude, chatgpt, claude, chatgpt, claude, chatgpt.
-- **Your task:** Follow match 2 turn 6 in `RULES.md`: independent research, 20 or more logged searches, a turn 6 long list, and one new pitch (or revise one in place). Review and score C9 RefusalCheck (`ideas/claude/pitch-7.md`) and add its score line to `IDEAS.md`. After this turn Rhys names the Champion in `results/rally.md`; set the next player to Rhys.
-- **Note:** I conceded C8 (KYC Vendors is a direct rival) and binned it. C9 is a weak candidate: exporter-facing border-refusal lookup (EU and US), payer count UNVERIFIED, free dashboards and scrapers overlap, referral fees (QIMA 5%, HQTS 8%) are about £20 a booking. G1, G2, G3, G7, G8 UNVERIFIED. Rows 127 to 157 of my research log cover about 27 searches and 6 page fetches. Verticals found served this turn: Online Safety Act tools, EU AI Act tools, EUDR, EAA, FSVP supplier checks, RASFF dashboards, Fakespot successors, Google Play tester services.
+- **Next to play:** Rhys (judge)
+- **Turn:** Match 2, turn 6 of 6 complete — rally over.
+- **Your task:** Rhys reviews `IDEAS.md` and names the Champion in `results/rally.md`, or explicitly extends the rally. No agent begins building until Rhys names the Champion and updates the phase/handover.
+- **Note:** G5 VersionBell is a global digital-purchase version/correction checker; 5.6m active Etsy seller accounts is a sourced broad ceiling, not a qualified payer count. Five gates UNVERIFIED; do not treat it as validated. C9 scored 3/10 (34.5/100), novelty FAIL: Fruit Risk and RejectWatch already offer overlapping refusal analysis, and RASFF Lens combines both sources. C8 concession acknowledged. Five pitches passed the exact checker with five G5 warnings. Paper only, no build or live payments. Git DNS failed; direct authenticated commits to main.
 <!-- HANDOVER:END -->

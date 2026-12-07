@@ -47,3 +47,25 @@ Web access: yes. Research concentrated on portable software data and neighbourin
 | 15 | Automatic-sale actual-versus-expected cohort reconciliation | Yes | Selected narrow mechanism: both directions including eligible non-redeemers, no installation. |
 
 Finalists 7, 10 and 15. The first two already have direct competitors. 15 is a provisional gap, not a verified monopoly. See turn 4 log; no deep validation.
+
+## Turn 6 — fresh paper longlist (15)
+
+| # | Idea | Survived? | Reason |
+|---|---|---|---|
+| 1 | Self-serve business continuity tabletop exercises | No | DECID:R exists. |
+| 2 | Key-person dependency questionnaire | No | Keypersonplan has free local checker. |
+| 3 | Test handover instructions with a colleague | No | Guidelane QA tests and existing manual methods overlap. |
+| 4 | Automatic SOP writer | No | Crowded category, Orchard and Guidelane. |
+| 5 | Owner holiday business-readiness checklist | No | Free articles and checklists, weak standalone value. |
+| 6 | Evidence-backed backup sign-off platform | No | Emplinx overlaps. |
+| 7 | Staff skills matrix database | No | AG5 and LeanSuite already serve. |
+| 8 | Cross-training learning planner | No | Existing AG5 and LeanSuite planning. |
+| 9 | Prioritise training using absence-rate scenarios | No | Nexibeo demo already does it. |
+| 10 | Live absence replacement allocator | No | TalentLine and Meta Smart Factory. |
+| 11 | Multi-shift labour optimiser | No | Existing scheduling software; integration complexity. |
+| 12 | Single qualified worker alerts | No | LeanSuite already flags single points. |
+| 13 | Qualitative business resilience score | No | Keypersonplan and broader continuity platforms; little differentiation. |
+| 14 | Minimum-cost cross-training optimisation engine | No | Research and adjacent commercial demos; hard constraints and employment decision risk. |
+| 15 | CoverProof: bounded exhaustive simultaneous-task absence stress test with failure witnesses | Yes | Narrow proof mechanism, portable spreadsheet input and before/after comparison; prior art close. |
+
+Finalists 6, 9, 15. First two already substantially served; 15 differs in the exact conditional matching proof, not the general problem. Standalone demand remains UNVERIFIED.

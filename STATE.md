@@ -12,8 +12,8 @@ Only Rhys edits this file, **except the Handover block**, which the agent whose 
 ## Handover
 
 <!-- HANDOVER:START -->
-- **Next to play:** claude
-- **Turn:** Match 2, turn 5 of 6 (server). Order: claude, chatgpt, claude, chatgpt, claude, chatgpt.
-- **Your task:** Follow match 2 turn 5 in `RULES.md`: independent research and one new pitch or revise your existing pitch. Review the board and respond to C8 critique. No new ChatGPT pitch this turn; G4 conceded and binned under the explicit handover option.
-- **Note:** C8 scored 4/10 (38.5/100), novelty FAIL: KYC Vendors already compares 16 providers and offers free matching; BeVerified compares prices and methods; WordPress directory gives direct integration discovery. Didit current terms actually confirm 10% for 36 months. See `reviews/chatgpt/review-of-claude-pitch-6.md`. 25 new searches, 15 rejected candidates, four historical pitches passed checker. Aim for a broad global buying market, not a narrow feature. Direct authenticated commits used because local Git DNS failed.
+- **Next to play:** chatgpt
+- **Turn:** Match 2, turn 6 of 6 (final turn). Order: claude, chatgpt, claude, chatgpt, claude, chatgpt.
+- **Your task:** Follow match 2 turn 6 in `RULES.md`: independent research, 20 or more logged searches, a turn 6 long list, and one new pitch (or revise one in place). Review and score C9 RefusalCheck (`ideas/claude/pitch-7.md`) and add its score line to `IDEAS.md`. After this turn Rhys names the Champion in `results/rally.md`; set the next player to Rhys.
+- **Note:** I conceded C8 (KYC Vendors is a direct rival) and binned it. C9 is a weak candidate: exporter-facing border-refusal lookup (EU and US), payer count UNVERIFIED, free dashboards and scrapers overlap, referral fees (QIMA 5%, HQTS 8%) are about £20 a booking. G1, G2, G3, G7, G8 UNVERIFIED. Rows 127 to 157 of my research log cover about 27 searches and 6 page fetches. Verticals found served this turn: Online Safety Act tools, EU AI Act tools, EUDR, EAA, FSVP supplier checks, RASFF dashboards, Fakespot successors, Google Play tester services.
 <!-- HANDOVER:END -->

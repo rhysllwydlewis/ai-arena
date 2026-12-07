@@ -110,3 +110,33 @@ Web access: yes. Rows refer to `research-log.md` numbers 91 to 116. Rows 91 to 9
 ## Finalists
 
 Only idea 12 survived, so only one pitch was written. It is a partial gap, not a clean pass.
+
+---
+
+# Match 2, turn 5 (claude)
+
+Web access: yes. Rows refer to `research-log.md` numbers 127 to 157. No personal facts about Rhys were used to pick or shape any idea. I checked the C8 rival (KYC Vendors, row 127) first, then ran about 27 new searches in two sweeps: law-driven purchases, then shutdowns, agent APIs and border-refusal data.
+
+## Raw ideas (15)
+
+| # | Idea (one line) | Survived? | If cut: the reason it died |
+|---|-----------------|-----------|----------------------------|
+| 1 | Online Safety Act risk assessment generator for small sites | No | Ofcom gives a free interactive tool and a free record template (128, 129). |
+| 2 | EU AI Act documentation generator for small firms | No | Crowded: Complizo, ActReady, SetAIComply, Nytivo, ComplianceAgent and a free classifier (130). |
+| 3 | EUDR geolocation checker and statement helper | No | Free open-source GeoRoots Editor and paid starters exist; scope keeps changing (131). |
+| 4 | European Accessibility Act audit and statement tool | No | Served at $7 to $39 a month or free: EAA Kit, Curbcut, Eye-Able, iubenda, TermsFeed (132). |
+| 5 | Finder for dated small-business rules (Spain e-invoicing 2027, UK filing overhaul, UK CBAM) | No | Each rule already has vendors, and a finder has no clear payer (133). |
+| 6 | Successor finder for shut-down free tools (Pocket, TV Time, Freshping) | No | A free shutdown list exists and I found no money flow (134, 139). |
+| 7 | Fake review checker to replace Fakespot | No | Replacements already exist: FakeFind, Null Fake, ReviewMeta, SureVett (135). |
+| 8 | Pay-per-call data API for AI agents (x402) | No | Sellers report no customers or extreme spend concentration; volume is cumulative, not buyers (136). |
+| 9 | Google Play 12-tester service | No | Sold already by Testers Community and many Fiverr gigs (137). |
+| 10 | Apple privacy manifest scanner | No | One-off pain, free framework helpers, and no repeat payer (138). |
+| 11 | FDA FSVP supplier check for US importers | No | Served: Supplier Brief, Registrar Corp ComplyHub, DOSSA (143, 153). |
+| 12 | RASFF dashboard and alerts for EU importers | No | Free dashboards (Wageningen, Danish industry body, V-RASFF) and low-cost scrapers exist (146 to 148). |
+| 13 | Cheap trade-data search (shipment records) | No | Served at $125 to $1,999 a month by ImportGenius and Export Genius (142). |
+| 14 | Lab and inspection referral comparer for exporters | No | QIMA pays 5% and HQTS 8%, about £20 on a £400 test; too thin alone (154, 155). Folded into 15. |
+| 15 | Exporter-facing border-refusal lookup (EU and US refusals, EU extra-check lists, pre-shipment tests, lab referral) | Yes | Becomes pitch 7 (C9). Free dashboards and scrapers cover single regimes; paid tools serve US importers or large firms (144, 151 to 153). Weak on payer evidence. |
+
+## Finalists
+
+Only idea 15 survived, so only one pitch was written. It is a weak candidate, not a clean pass: novelty, buyer count, money, safety and distribution are all UNVERIFIED, and I expect a low novelty score. I also conceded C8 and binned it (KYC Vendors, row 127).

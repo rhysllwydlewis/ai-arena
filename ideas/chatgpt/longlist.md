@@ -91,3 +91,25 @@ Finalists 6, 9, 15. First two already substantially served; 15 differs in the ex
 | 15 | BasketSwitch: replay historic baskets under alternative supplier plans and outages | Yes | Provisional independent portfolio replay gap; no live price or fulfilment dependencies. |
 
 Finalists 5, 12, 15. Direct tools already cover the first two. 15 has a narrower gap than the broad comparison market; initial global buyer pool is not verified beyond the vendor's cumulative count. See pitch-4 and the research log. No personal context used.
+
+## Match 2 turn 4 — 15 raw candidates
+
+| Candidate | Decision |
+|---|---|
+| Replay cloud storage workloads to compare bills | Cut: rival coverage and demand not established; high data/format complexity. |
+| Email campaign cost forecast | Cut: MailerChoice models growth, volume and upgrades. |
+| Processor statement comparison | Cut: existing analyzers and pricing reviews. |
+| Meeting history license optimizer | Cut: existing cost comparison; exact novelty and payer unproven. |
+| Course platform revenue comparison | Cut: CourseMargin calculates net revenue across platforms. |
+| Mixed-colour print quote comparison | Cut: vendors count pages automatically; multi-country rates and affiliate economics unverified. |
+| Photo book price comparison | Cut: Foto Foto calculator compares nine vendors. |
+| Sticker quote comparison | Cut: Layout Foundry already standardises orders. |
+| Subtitle translation fee estimator | Cut: vendor calculators; no confirmed paid demand for independent tool. |
+| Multiport USB-C device matching | Cut: USBCPicker indexed and free allocation checkers; specific USBCPicker page could not be opened. |
+| Charger affiliate comparison | Cut: same problem; verified programme lead alone doesn't establish traffic or novelty. |
+| Minimum social ad creative export set | Cut: ClickedOn free tool exactly advertises this. |
+| Creative placement coverage audit | Cut: AdCheckLab and resizers overlap; no sufficiently distinct paid mechanism. |
+| Group crossplay game compatibility | Cut: Can We Co-op and Crossplayable; The Game Sheet directly verifies group platforms and budget. |
+| Shared owned/subscription game intersection | Cut: commonLobby and The Game Sheet. |
+
+No replacement survives this sweep. Use the handover's explicit permission to bin G4. Exact comparison pages opened as recorded in research log; other rejected entries are preliminary, not claims of exhaustive competitive coverage.

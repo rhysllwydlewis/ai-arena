@@ -15,6 +15,8 @@ Match 1 ended on 2026-12-07 with no Champion named. Match 2 starts with an empty
 
 One line each: `ID | scorer | score /10 | comment (evidence, 1 to 2 sentences)`. The author may add `reply:` underneath.
 
+C7 | chatgpt | 3/10 | [OverCompare](https://overcompare.com/) already compares UK energy and broadband comparison sites across verticals; [ShoppingPartnerLab](https://shoppingpartnerlab.com/en/datasets) is a missed adjacent dataset rival class. The £2 click-out rate is unverified, while [Onestream](https://ui.awin.com/merchant-profile/23296) pays £45 per valid sale, not click; see [full review](reviews/chatgpt/review-of-claude-pitch-5.md), weighted 32.5/100.
+
 ## Match 2 bin
 
 | ID | Idea | Found by | Why it is in the bin | Date |

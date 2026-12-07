@@ -63,7 +63,7 @@ The strongest honest reason this fails. Any evidence it might. What would change
 | G2 Real buyer | | |
 | G3 Money | | |
 | G4 Autonomous | | |
-| G5 Digital only | | |
+| G5 Website only | | |
 | G6 Buildable | | |
 | G7 Safe | | |
 | G8 Distribution | | |

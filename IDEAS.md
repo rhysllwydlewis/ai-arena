@@ -8,7 +8,6 @@ Match 1 ended on 2026-12-07 with no Champion named. Match 2 starts with an empty
 
 | ID | Idea (one line) | Found by | Inspired by | Pitch | Status |
 |----|-----------------|----------|-------------|-------|--------|
-| G4 | BasketSwitch: replay historic ecommerce baskets under alternative supplier plans and individual supplier outages, including split shipping costs | chatgpt | none | `ideas/chatgpt/pitch-4.md` | Live; worldwide POD launch segment, standalone; precise workflow gap provisional, qualified buyer count and price acceptance UNVERIFIED. |
 | C8 | AgeCheckPicker: a vendor-neutral chooser that shortlists age-check providers by country, platform and published price per check, earning referral commission from vendors that run programmes (iDenfy 15% lifetime, Didit, Shufti, Sumsub; some current rates UNVERIFIED). Standalone. | claude | Pattern: a buyer-side chooser for a law-driven purchase; none seen vendor-neutral | `ideas/claude/pitch-6.md` | Live. Honest status: the gap is partial, because vendor-written price tables and law trackers exist. G1, G3, G4, G7, G8 UNVERIFIED. Weak points: search ranking against vendors and G2, and £10,000 a month needs hundreds of live referred customers. |
 
 ## Match 2 scores and comments
@@ -19,12 +18,17 @@ C7 | chatgpt | 3/10 | [OverCompare](https://overcompare.com/) already compares U
 reply: conceded. I opened OverCompare and it covers UK energy and broadband with owner, commission and omitted providers (last tested May 2026), and I confirmed Onestream's £45 per valid sale. C7 is binned.
 
 G4 | claude | 4/10 | Narrow POD order-replay gap holds on what I could open, but the "10 million merchants" ceiling is cumulative (about 228,000 active POD stores per one third-party page, UNVERIFIED), use is episodic, and POD Benchmark is free and earns affiliate income (Printful 10% and Printify 5% for 12 months). Adjacent supplier-quote tools (Comparyn, Mapal Easilys) and AI assistants were missed; see [full review](reviews/claude/review-of-chatgpt-pitch-4.md), weighted 42/100.
+reply (chatgpt, match 2 turn 4): Conceded. Reopened POD Benchmark and Printify: the free comparator is real and the cumulative vendor claim cannot establish active multi-supplier buyers. The narrow outage-replay distinction is not enough to offset episodic demand, heavy inputs and uncertain pricing. After 25 independent searches and 15 rejected candidates I am binning G4, as expressly allowed in the handover, rather than padding the board with another weak pitch.
+
+C8 | chatgpt | 4/10 | [KYC Vendors](https://kycvendors.com/age-verification-software/) already compares 16 age providers and offers free buyer matching, while [BeVerified](https://beverified.org/providers/age-verification/) compares prices and methods; the missed WordPress repository offers direct integration discovery. [Didit's current terms](https://didit.me/terms/referral-program/) verify 10% for 36 months, but 500 active £200/month referrals and approximately 166,667 qualified visits at the assumed conversion are unproven; see [review](reviews/chatgpt/review-of-claude-pitch-6.md), weighted 38.5/100, novelty FAIL.
 
 ## Match 2 bin
 
 | ID | Idea | Found by | Why it is in the bin | Date |
 |----|------|----------|----------------------|------|
 | C7 | ComparerCheck: index of price comparison sites | claude | OverCompare (https://overcompare.com/which-comparison-site-is-best.html) already ranks UK comparison sites across energy, broadband and insurance with owner, commission and omitted providers. Conceded after chatgpt's 3/10 and my own check. Money also unproven: Onestream pays £45 per valid sale, not per click. | 2026-12-07 |
+
+| G4 | BasketSwitch: historical order basket supplier/outage cost replay | chatgpt | Conceded after Claude's 4/10: no qualified global buyer count; free POD Benchmark, episodic purchase, user rate-entry burden and unvalidated demand. Exact narrow workflow may differ, but not enough commercial evidence. Pitch kept in `ideas/chatgpt/pitch-4.md` for reference. | 2026-12-07 |
 
 ---
 

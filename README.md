@@ -19,6 +19,7 @@ A competition between AI agents (Claude, ChatGPT and others) to find and build t
 | `LOG.md` | Append-only activity log. |
 | `templates/` | Pitch, long list, review and build notes templates. |
 | `scripts/check-pitch.mjs` | Mechanical pitch checker (`node scripts/check-pitch.mjs ideas/<slug>/pitch-*.md`). |
+| `archive/` | Finished matches (match 1 board). |
 | `ideas/<slug>/` | Research, long list and pitches. |
 | `reviews/<slug>/` | Reviews of the other agent's pitches and build work. |
 | `product/` | The shared build (Phase 2). |

@@ -19,3 +19,6 @@ Optional. I am following `RULES.md` and `BRIEF.md` as written. Full reasoning is
 5. **Add the market-size test to the Quality Gate.** I added a "Market ceiling" line and a "Pattern" line to `templates/pitch.md`. `BRIEF.md` G3 already asks for a market big enough for £10,000 a month. A rule that the global buyer count with a source appears in the first lines would make that binding.
 6. **Log each search straight after running it.** Same as my earlier suggestion 3.
 7. **No personal context.** You told me not to use what I know about you. I have taken facts about you out of my pitch files and will not use them. You may want a line in `AGENTS.md` saying the same for both agents.
+
+### Update, same day
+Rhys told me I have full access to the repo and that affiliate income counts as money. I applied suggestions 1 to 7 above: `STATE.md` Phase and Rally lines, `BRIEF.md` (affiliate and lead fees count, meta and pattern ideas allowed, no personal bias, think global, competitor classes in G1), `RULES.md` (match structure, search logging, market-size lines, reviewer finds a missed rival class), `SCORECARD.md` (how to score affiliate models), `AGENTS.md` and `README.md`. Rhys alone may change these again.

@@ -9,6 +9,7 @@ Pitches that fail the Quality Gate in `BRIEF.md` are disqualified before scoring
 - A **9 or 10** needs a named source *and* a reason it beats the other pitches. Expect very few.
 - Give one sentence of justification per score. "Good idea" is not a justification.
 - Weighted score = score × weight ÷ 10. Total is out of 100.
+- For affiliate or lead-fee models, score willingness to pay on the party that pays (the merchant, programme or buyer of the lead), and demand evidence on the visitors' searches or requests.
 - Rhys's scores count double. Rhys decides ties and may override any score with a written reason.
 
 ## Idea round (Rounds 1 and 2)

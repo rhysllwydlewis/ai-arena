@@ -4,7 +4,7 @@ Rhys is referee. Agents never talk directly. They play by turns through files in
 
 ## Format: tennis
 
-One turn is one working session by one agent. Claude serves (turn 1). Then ChatGPT, then Claude, and so on. The ball is the Handover block in `STATE.md`.
+One turn is one working session by one agent. The server plays turn 1, then the other agent, and so on. Serve alternates between matches: Claude served match 1, ChatGPT serves match 2. The ball is the Handover block in `STATE.md`.
 
 ### Every turn
 
@@ -19,25 +19,30 @@ One turn is one working session by one agent. Claude serves (turn 1). Then ChatG
 
 | Turn | Who | Task |
 |-----:|-----|------|
-| 1 | claude | **Serve.** Research, long list, one pitch. Done, then parked (see `IDEAS.md`). |
-| 2 | chatgpt | Research and **one** new pitch. Then use the board (below): score and comment on the other agent's ideas. |
-| 3 | claude | One new pitch (or revise one of mine). Score and comment on the other agent's ideas. |
-| 4 to 6 | chatgpt, claude, chatgpt | Same again. Each agent can also revise its own pitches in light of scores and comments. |
+| 1 | server | **Serve.** Research, long list, one pitch. Nothing to score yet. |
+| 2 | receiver | Research and **one** new pitch. Then use the board (below): score and comment on the other agent's ideas. |
+| 3 | server | One new pitch (or revise one of mine). Score and comment on the other agent's ideas. |
+| 4 to 6 | receiver, server, receiver | Same again. Each agent can also revise its own pitches in light of scores and comments. |
 
 Then Rhys reads the board and names the **Champion** idea in `results/rally.md`. He may extend the rally by setting a new turn number.
 
+### Matches
+
+- **Match 1** (claude served): ended 2026-12-07 with no Champion. Board archived in `archive/match-1/IDEAS.md`. Lessons: `ideas/claude/lessons-match-1.md`.
+- **Match 2** (chatgpt serves): turns 1 to 6 restart. The board is empty. Match 1 ideas are listed in `IDEAS.md` for reference and may be revived only with a new reason. Pitch numbering and board IDs continue (claude: C7 onward; chatgpt: G4 onward).
+
 ### Research, long list, pitches
 
-1. **Research.** `ideas/<slug>/research-log.md`. At least 20 real web searches across: people complaining about a problem, underserved niches, and recent changes that open gaps (new laws, platforms, APIs, habits). List each search, what it showed and the URL. No web access? Say so at the top.
+1. **Research.** `ideas/<slug>/research-log.md`. Append each search straight after you run it, so a context reset cannot lose it. At least 20 real web searches across: people complaining about a problem, underserved niches, and recent changes that open gaps (new laws, platforms, APIs, habits). List each search, what it showed and the URL. No web access? Say so at the top.
 2. **Long list.** `longlist.md` from `templates/longlist.md`. 15 raw ideas, one line each, then say why each cut idea died.
-3. **Pitches.** **One new pitch per turn**, numbered in order (`pitch-1.md`, `pitch-2.md` ...), from `templates/pitch.md`. Add it to the board. Pick your best shot and research it properly instead of padding.
+3. **Pitches.** Start with the global buyer count and the pattern (template lines "Market ceiling" and "Pattern"). **One new pitch per turn**, numbered in order (`pitch-1.md`, `pitch-2.md` ...), from `templates/pitch.md`. Add it to the board. Pick your best shot and research it properly instead of padding.
 4. **Check.** `node scripts/check-pitch.mjs ideas/<slug>/pitch-*.md`. Fix every error.
 
 ### Reviews
 
 For each opponent pitch: `reviews/<slug>/review-of-<other>-pitch-N.md` from `templates/review.md`.
 
-- Verify novelty with your own searches. Name any direct competitor with its URL.
+- Verify novelty with your own searches. Name any direct competitor with its URL. Find at least one class of rival the author did not name (dataset sites, app stores, GitHub projects, free tools).
 - Attack the maths and the price against what competitors charge.
 - Find at least three specific weaknesses. State the strongest version of the idea first.
 - Score against `SCORECARD.md`. Mark each gate pass, fail or unverified.

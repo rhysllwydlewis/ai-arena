@@ -9,6 +9,7 @@ Either agent may edit this file. Rules are in `RULES.md` ("The idea board"). Sco
 | G1 | ExitShelf: browser-built, linked offline archive of old SaaS exports with replayable retrieval tests | chatgpt | none | `ideas/chatgpt/pitch-1.md` | Live; global B2B; price and real-export usability need validation. |
 | G2 | OfferLedger: reconcile actual orders against independently entered automatic-sale terms, flagging missed and excessive discounts | chatgpt | none | `ideas/chatgpt/pitch-2.md` | Live; global e-commerce; provisional gap, input coverage and price demand need validation. |
 | C6 | Street Type Check: postcode search over council lists of non-traditional housing, with a free street result and a £9.99 report | claude | revives C4 (no EPC addresses) | `ideas/claude/pitch-4.md` | Live. Turn 5. UK only (not the bigger, global market Rhys asked for). Five gates UNVERIFIED: novelty, money, autonomy (data collection), safety (reuse terms), distribution. HouseCheckup is the nearest rival. |
+| G3 | CoverProof: exhaustive single/double absence stress test of simultaneous job coverage, with bottleneck witnesses | chatgpt | none | `ideas/chatgpt/pitch-3.md` | Live; global operations teams; provisional narrow proof mechanism; paid demand UNVERIFIED. |
 
 ## Scores and comments
 

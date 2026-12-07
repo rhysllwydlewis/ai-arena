@@ -209,3 +209,11 @@ Independent research, no personal context. Queries logged immediately by search 
 25. global number video game players Newzoo 2025 global games market players — https://newzoo.com/articles/global-games-market-189-billion-2025 : 3.58bn 2025 forecast, not buyers for a finder. Drop because of direct rivals.
 
 Opened candidate pages: https://clickedon.co/tools/ad-creative-brief confirms free smallest-set asset brief, https://thegamesheet.com/group confirms group platforms, budget, subscription and vote, https://fotofoto.app/en/tools/photo-book-price-calculator confirms nine-service cost comparison and https://mailerchoice.com/methodology.html confirms monthly price modelling. USBCPicker open failed; precise feature UNVERIFIED; alternative free calculators found. Reopened G4 competitors https://podbenchmark.com/about (free product/shipping/delivery comparison), https://www.orderdesk.com/order-desk-for-print-on-demand/ (automatic order splitting/routing), and Printify's https://printify.com/merchandise-for-ecommerce-entrepreneurs/ (vendor says 10m merchants, not active buyers). No new candidate cleared the novelty and commercial gates. Choose the permitted G4 bin option rather than submit a weak replacement. Decision made before reading C8.
+
+## Match 2 turn 6 — 2026-12-07
+Independent research, no personal context. Continue from the previous section's 25 rows; numbering below is cumulative within match 2 (33 + 25 = 58 previous queries). Batch logged immediately.
+59. global active paying sellers Etsy 2025 annual report active sellers fees — https://www.sec.gov/Archives/edgar/data/1370637/000137063726000019/etsy-20251231.htm : 5.6m active sellers; definition includes charge or sale in preceding 12 months, not cumulative signup.
+60. global number active hosts Airbnb 2025 annual report hosts service fee — https://www.sec.gov/Archives/edgar/data/1559720/000155972026000004/abnb-20251231.htm : over 5m hosts, not explicitly active paying hosts; exclude as payer count.
+61. global paying subscribers Adobe Creative Cloud number 2025 — no isolated result, UNVERIFIED.
+62. global active paid customers Shopify 2025 merchants number annual report — no isolated result, UNVERIFIED.
+63. global active paying customers QuickBooks online subscribers Intuit 2025 annual report — no isolated result, UNVERIFIED.

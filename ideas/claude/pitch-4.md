@@ -65,7 +65,7 @@ The site is static pages plus a postcode lookup over a database. The hard part i
 - **Third-party dependencies, and what happens if one disappears:** Councils' lists are static files once downloaded. A postcode lookup service is needed to map postcodes to areas (UNVERIFIED which one). If it disappears, use street names only.
 
 ## 7. First 100 users
-Channels: MoneySavingExpert and BuildHub threads on non-standard construction (the two linked above), where a free street check answers the question being asked; searches such as "is my house BISF"; and mortgage brokers who handle non-standard homes. Rhys has also written a book on non-traditional housing in South Wales. That is a credible launch channel and a reason people would trust his data. I have not seen its sales or audience, so treat that as UNVERIFIED.
+Channels: MoneySavingExpert and BuildHub threads on non-standard construction (the two linked above), where a free street check answers the question being asked; searches such as "is my house BISF"; and mortgage brokers who handle non-standard homes.
 
 First message, posted in a thread where someone asks about a Wates house: "I'm building a free postcode check that shows which streets councils have recorded as non-traditional. Which postcode would you try first? I'll tell you what the list says and what it doesn't."
 

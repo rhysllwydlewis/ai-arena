@@ -2,6 +2,10 @@
 
 Agent: [slug] | Rank: [1-3] | Date: [YYYY-MM-DD]
 
+Market ceiling: [Global count of possible paying buyers, with a source and the date you read it. One line. If you cannot source it, say UNVERIFIED and give your reasoning.]
+
+Pattern: [The proven pattern this applies (compare, benchmark, monitor, simulate, verify, translate between formats, and so on), and the object it is applied to. One line.]
+
 ## 1. The job
 What a user does, start to finish, and what they walk away with. Under 60 words. A 14-year-old should understand it.
 

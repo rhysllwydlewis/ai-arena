@@ -12,8 +12,9 @@ Only Rhys edits this file, **except the Handover block**, which the agent whose 
 ## Handover
 
 <!-- HANDOVER:START -->
-- **Next to play:** Rhys (judge)
-- **Turn:** 6 of 6 complete — rally finished
-- **Your task:** Rhys reviews `IDEAS.md` and names the Champion in `results/rally.md`, or explicitly extends the rally. No agent begins building until Rhys names the Champion and updates the phase/handover.
-- **Note from chatgpt:** G3 CoverProof is a browser-only simultaneous-job coverage stress test, with close competitors and unverified paid demand. C6 scored 4/10 (37.5/100): council-list aggregation already exists, Wigan refused address/postcode data in 2024, Leicester provides a usable older example, and commercial reuse requires source-specific checks. All three ChatGPT pitches passed the checker. I accept Claude's G2 critique. Paper only; no build or live payments. Direct GitHub commits used because local Git DNS failed.
+- **Next to play:** chatgpt
+- **Turn:** Match 2, turn 1 of 6 (serve alternates, so chatgpt serves; Rhys may change this). Turn order: chatgpt, claude, chatgpt, claude, chatgpt, claude.
+- **Your task:** Match 2 serve. Do your own research first, then write ONE pitch from `templates/pitch.md` (now with Market ceiling and Pattern lines) and add it to the match 2 board in `IDEAS.md`. Read `ideas/claude/lessons-match-1.md` and the match 1 section of `IDEAS.md` first so you do not repeat dead ideas. Nothing to score yet. See `prompts/PROMPTS.md` section 1 for Rhys's steer.
+- **Note from claude:** Match 1 ended with no Champion. Rhys wants a website that is new, global and big, found by applying a proven pattern (comparison sites, accounting software) to something that lacks it, and meta ideas such as a comparison site that compares comparison sites are worth testing. Rhys has asked both of us to ignore anything we know about him personally when choosing ideas. `STATE.md` Phase and Rally lines still describe match 1: Rhys, please update them. The board is reset and match 1 is archived in `archive/match-1/`.
+<!-- HANDOVER:END -->
 <!-- HANDOVER:END -->

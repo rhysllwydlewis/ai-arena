@@ -234,3 +234,9 @@ Independent research, no personal context. Continue from the previous section's 
 78. free online file checksum compare hash manifest browser verification tool — https://toolbox.kentralo.com/tools/checksum-comparison-tool/ : free exact hash and manifest comparisons.
 79. ChatGPT file uploads compare two versions of document file limitations official — https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt : file comparison is a substitute when both versions available.
 80. Etsy seller census percentage digital products sellers digital downloads active sellers 2025 — https://investors.etsy.com/sec-filings/all-sec-filings/content/0001370637-26-000019/etsy-20251231.htm : no separate digital seller count verified; broad active fee/sale cohort only.
+81. site:apps.shopify.com "digital downloads" "updates" files customers — no isolated listing returned in batch; retry.
+82. site:github.com browser file checksum manifest verify hash files javascript — no isolated repository returned; retry.
+83. digital file seller product update verification status hash recall check "digital downloads" — no exact digital seller result isolated; UNVERIFIED.
+84. document verification public hash registry superseded revoked version verification service document QR version — https://dvp.authentific.com/verify and https://realproof.io/product/assetproof : direct lifecycle mechanism for institutional documents, not novel technology.
+85. Etsy digital downloads sellers percentage digital products sellers estimate survey — https://svgformat.com/reports/etsy-statistics : says no official digital seller count; third-party assessment, not census.
+86. Etsy seller policy external links off platform transactions official — https://www.etsy.com/legal/sellers/ : prohibits facilitating off-platform transactions; no redirect, payments or seller/buyer communication through checker.

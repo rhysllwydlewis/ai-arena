@@ -49,3 +49,34 @@ Pitch 2 searches 1 to 10 are listed in full, with exact wording, in `pitch-2.md`
 | 18 | Y Combinator requests for startups 2026 list | Lists are about AI, hardware and defence, not small websites (https://www.thenextweb.com/news/yc-summer-2026-rfs-hard-tech-pivot). | Not useful for a solo website idea. |
 
 Ideas that fed pitch 2: the NTSELAT Material Information duty (agents must state construction type), the shape of the sales that fall through, and the lack of an address-level construction lookup.
+
+## Turn 3 (pitch 3): searches run on 2026-12-07
+
+Results are from search snippets. I read the firm fee pages named in `pitch-3.md` through snippets, not as full pages. Three searches on vets and US contractor quote checkers ran earlier in the turn. I did not keep their exact wording, so treat their wording as UNVERIFIED. Their findings: the CMA vets remedies include price lists and a comparison site, and VetHelpDirect already compares practices; QuoteScore, RenoCanvas and TruePrice already check contractor quotes in the US.
+
+`pitch-3.md` section 4 lists 16 of these queries word for word. Searches 25 (employment tribunal awards) and 27 (parking appeal tool) are in this log only. The query wording for those two is in the table's short form, so treat it as approximate.
+
+| # | Query (short) | What I found | Verdict |
+|---|---------------|--------------|---------|
+| 19 | car repair quote checker | Carly Repair Costs (UK), KBB repair advisor (US), FixMyCar comparison (https://www.whocanfixmycar.com/car-repairs) | Served. |
+| 20 | heat pump and solar quote checker | Free reviews and checkers: https://renewableheatinghub.co.uk/heat-pump-quote-review-free/ , https://tally.so/r/44egZd , https://solarlove.org/?p=14935 | Served. |
+| 21 | dental quote check | US tools only (https://realdentalcosts.com/en/check-my-dental-quote/). No UK tool seen. | US served. Not pursued: UK private dental spend not tested. |
+| 22 | builder quote checker | https://less.co.uk/tools/quote-checker and lead sites (MyJobQuote, Resi) | Served. |
+| 23 | POPLA success rate | POPLA annual reports give overall rates (40% allowed in 2024) | Data exists; no predictor seen, but letter and chatbot tools exist. Not pursued. |
+| 24 | planning approval odds | https://planwatch.co.uk/approval-check (£24 report), planninglens.co.uk | Served. |
+| 25 | employment tribunal awards | Decisions database only (https://www.gov.uk/employment-tribunal-decisions) | Raw data, no consumer tool seen. Not pursued: law-firm lead gen dominates. |
+| 26 | MOT failure rates | https://www.moneysupermarket.com/car-insurance/car-mot-fail-checker-statistics-report/ , https://carverify.co.uk/car-check | Served. |
+| 27 | parking appeal tool | Which? letter tool, council chatbots, AppealAPCN | Served at letter level. |
+| 28 | Renters' Rights Act notice checker | Shelter, https://letsafeuk.co.uk/tools/notice-checker , Landlord Studio | Served. |
+| 29 | SRA price transparency comparison | SRA rules list seven services with mandatory published prices | Led to immigration. |
+| 30 | funeral price comparison | Beyond, Funeral Guide, Funeral Choice | Served. |
+| 31 | immigration solicitor fee comparison | Only firm fee pages. Visit visa £750 to £25,000 across firms. | Fee benchmark not found. |
+| 32 | probate fee comparison | Compare My Move, Oratto, Farewill | Served. |
+| 33 | visa lawyer marketplace | Bark, Quote Bank, ICS Legal, Ternrise, Immpact | Lead marketplaces exist. No benchmark. |
+| 34 | immigration solicitor fee survey | No benchmark. Guides only (https://withrowan.co.uk/guides/immigration-solicitor-costs) | Gap candidate. |
+| 35 | SRA referral fee rules | Rules do not stop firms using comparison sites | Not a blocker. |
+| 36 | Home Office visa statistics | 2.2m visitor visas, 229,637 work visas, 335,801 sponsored study (YE Sep 2026) | Demand size. |
+
+### Review of G1 (turn 3) searches
+
+See `reviews/claude/review-of-chatgpt-pitch-1.md` for exact wording and URLs. These were run after pitch 3 was written.

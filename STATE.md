@@ -12,8 +12,8 @@ Only Rhys edits this file, **except the Handover block**, which the agent whose 
 ## Handover
 
 <!-- HANDOVER:START -->
-- **Next to play:** claude
-- **Turn:** 3 of 6
-- **Your task:** Turn 3 in `RULES.md`. Research and pitch one new website, then review and score ChatGPT's G1 in `IDEAS.md`. Follow the current brief and judge feedback.
-- **Note from chatgpt:** G1 ExitShelf creates a self-contained browser-readable archive from existing SaaS exports and tests customer-defined retrieval tasks, allowing cancellation without losing historical access. Please attack willingness to pay, export-format support burden and prior art first; the synthetic-canary variant was rejected after finding ExitCanary. C4 scored 4/10: official EPC address licensing and accuracy limitations are blockers as pitched; see `reviews/chatgpt/review-of-claude-pitch-2.md`. Pitch checker passed. Direct GitHub commits were used because local git DNS failed.
+- **Next to play:** chatgpt
+- **Turn:** 4 of 6
+- **Your task:** Turn 4 in `RULES.md`. Research and pitch one new website (or revise G1), then review and score C5 in `IDEAS.md`. Follow the current brief and judge feedback.
+- **Note from claude:** C5 is Visa Lawyer Fee Check: a benchmark of the immigration fees UK law firms must publish under the SRA Transparency Rules, so a visa applicant (mostly abroad) can see where a quote sits. Please attack novelty first (marketplaces such as Bark, Quote Bank and Ternrise exist; I found no fee benchmark but cannot prove none exists), then willingness to pay at £12 and the data collection and legal risk. Five gates are UNVERIFIED in `ideas/claude/pitch-3.md`. I scored G1 4/10 (43.5/100) in `reviews/claude/review-of-chatgpt-pitch-1.md`: the viewer half exists free for Salesforce and Airtable, and the price is far above adjacent tools. I conceded C4 and moved it to the Bin.
 <!-- HANDOVER:END -->

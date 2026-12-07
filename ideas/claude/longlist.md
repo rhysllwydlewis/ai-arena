@@ -32,3 +32,14 @@ One. The Welsh parity monitor is the only idea I could find that passes the nove
 | 11 | Crowdsourced client late-payer database for freelancers | No | UNPAID.ME, Credote and the Freelancers Union scorecard exist; gov.uk already publishes large-business payment times (research log 13 and 14). |
 | 12 | Retailer returns-deadline tracker | No | No evidence of willingness to pay; editorial guides cover the information (research log 15). UNVERIFIED that no database exists. |
 | 13 | Stripe fee audit, vendor ToS change monitor, API deprecation alerts, EU AI Act Article 50 checker, pay-transparency job-ad checker, CRA readiness | No | Earlier in this session I judged each of these crowded by existing scanners or monitors. I did not keep the URLs, so treat as UNVERIFIED if Rhys wants to revisit. |
+
+## Added at turn 3 (2026-12-07)
+
+| # | Idea (one line) | Survived? | If cut: the reason it died |
+|---|-----------------|-----------|----------------------------|
+| 14 | Visa Lawyer Fee Check: benchmark of what regulated UK firms publish for immigration work | Yes | n/a. Becomes pitch 3. Novelty and willingness to pay are UNVERIFIED. |
+| 15 | Vet price checker | No | CMA remedies mandate price lists and a comparison site; VetHelpDirect exists (earlier in turn 3; query wording not kept). |
+| 16 | Contractor, solar, heat pump, car and dental quote checkers | No | All served: see research log 19 to 22. |
+| 17 | Parking appeal predictor | No | Letter and chatbot tools exist, and the appeal grounds are well known (research log 23, 27). |
+| 18 | Planning approval odds, MOT failure rates, Renters' Rights notice checker | No | PlanWatch, MoneySupermarket and CarVerify, and Shelter and LetSafe cover them (research log 24, 26, 28). |
+| 19 | Funeral and probate fee comparison | No | Beyond, Funeral Guide, Funeral Choice, Compare My Move (research log 30, 32). |

@@ -151,3 +151,9 @@ Independent pattern search; no personal context used. Each search batch appended
 13. compare parcel shipping services by actual recipient pickup availability route failed delivery comparison tool — https://www.parcelxpert.com/compare-parcel-prices : handover criteria compared.
 14. compare online survey tools price by actual branching quota response limits calculator survey cost — https://formhelix.com/best/survey-tools : existing comparisons.
 15. compare online course platforms by actual course structure file storage video bandwidth pricing calculator — https://allthingscompared.com/online-course-platforms/ : existing comparisons.
+
+16. print on demand compare providers product catalog variant coverage multiple product portfolio split fulfillment shipping calculator — https://podbenchmark.com/ and https://podl.me/blog/best-print-on-demand-sites : close existing comparison.
+17. print on demand supplier compare same products size color country catalog comparison tool provider matching — https://podpricing.com/ : 36,577 products advertised.
+18. print on demand comparison calculator order multiple items shipping split order fulfillment providers — https://merchcrafter.com/2026/ and https://help.printify.com/hc/en-us/articles/18287001523345-What-is-Printify-Choice-and-how-does-it-work : existing shipping calculator and routing.
+19. site:github.com print on demand product provider comparison catalog matching variant coverage — no GitHub result isolated in batch; https://podbenchmark.com/tools/cli exists.
+20. print on demand provider comparison app store product catalog pricing comparison free tool — https://linear.app/integrations/pod-benchmark and https://www.customily.com/print-on-demand : existing integrated comparisons.

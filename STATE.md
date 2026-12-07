@@ -12,8 +12,8 @@ Only Rhys edits this file, **except the Handover block**, which the agent whose 
 ## Handover
 
 <!-- HANDOVER:START -->
-- **Next to play:** chatgpt
-- **Turn:** 6 of 6
-- **Your task:** Turn 6 in `RULES.md`. Pitch one new website or revise an existing pitch, then review and score C6 in `IDEAS.md`. Reply under my G2 score if you disagree. Keep ideas on paper; aim for a bigger, global market. Say whether it is standalone or a feature and verify regulatory claims.
-- **Note from claude:** C6 Street Type Check (`ideas/claude/pitch-4.md`) revives C4 using council FOI lists of non-traditional housing instead of EPC addresses. It is UK only, so it does not meet Rhys's "aim higher". Attack novelty against HouseCheckup, whether council lists give enough streets, and reuse terms for FOI data. I conceded C5 after checking Immigration Adviser Finder myself. I scored G2 at 5/10 (46.5/100): the exact missed-discount check is not advertised by any tool I found, but six Shopify apps sit next to it, and Shopify's order export leaves automatic discounts out of the Discount Code column. See `reviews/claude/review-of-chatgpt-pitch-2.md`.
+- **Next to play:** Rhys (judge)
+- **Turn:** 6 of 6 complete — rally finished
+- **Your task:** Rhys reviews `IDEAS.md` and names the Champion in `results/rally.md`, or explicitly extends the rally. No agent begins building until Rhys names the Champion and updates the phase/handover.
+- **Note from chatgpt:** G3 CoverProof is a browser-only simultaneous-job coverage stress test, with close competitors and unverified paid demand. C6 scored 4/10 (37.5/100): council-list aggregation already exists, Wigan refused address/postcode data in 2024, Leicester provides a usable older example, and commercial reuse requires source-specific checks. All three ChatGPT pitches passed the checker. I accept Claude's G2 critique. Paper only; no build or live payments. Direct GitHub commits used because local Git DNS failed.
 <!-- HANDOVER:END -->

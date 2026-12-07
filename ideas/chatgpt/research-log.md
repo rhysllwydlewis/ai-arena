@@ -90,3 +90,42 @@ Paper research only. 40 exact queries, recorded by batch after searches; not eve
 | 40 | Shopify partners directory ecommerce agencies Shopify official | https://help.shopify.com/en/manual/partner-directory | Opened: agency contacts and channels. |
 
 Also opened https://docs.railway.com/pricing and https://stripe.com/gb/pricing for cost assumptions. Selected two-way retrospective automatic-sale reconciliation; rejected general procurement optimisation, catalogue preflight and discount simulation as served. No paid tests or build.
+
+## Turn 6 — 2026-12-07
+
+28 actual queries in batches before opening Claude's C6. Search results are pooled by batch, so URLs are relevant returned results rather than a claim that each specific query individually produced the listed page. Key pages opened as indicated; other results snippet only. Paper only, no live tests.
+
+| # | Exact query | URL | Finding |
+|---|---|---|---|
+| 1 | business continuity tabletop exercise software employee absence key person dependency test handover workflow tool | https://decidr.live/how-it-works | Self-serve exercises already exist; opened. |
+| 2 | key person dependency business continuity test employee absence handover software small business | https://www.keypersonplan.com/en/dependency-check/ | Free browser qualitative dependency check; opened. |
+| 3 | business process documentation test instructions someone else can follow process handover tool | https://get.guidelane.io/ | SOP and QA test cases advertised; snippet only. |
+| 4 | small business owner absence test vacation business bottleneck software key person dependency assessment | https://www.zephyrgroups.org/articles/business-continuity-owner-absence/ | Owner-absence test and authority/access needs described; opened. |
+| 5 | small businesses employee handover knowledge transfer missing steps process documentation complaints reddit | https://www.reddit.com/r/smallbusiness/comments/1s7o7u0/has_anyone_found_a_good_way_to_stop_losing/ | Anecdotal knowledge-loss complaint; snippet only. |
+| 6 | business continuity tabletop exercise platform self service scenario generator pricing | https://decidr.live/how-it-works | Annual quote, unlimited exercises; opened. |
+| 7 | staff skills matrix minimum cross training optimization employee absence coverage simulation software shift skills scenario | https://nexibeo.com/solutions/workforce-cross-training-coverage-optimizer/ | Close adjacent demo, scenario simulation and training sequence; opened. |
+| 8 | workforce skills matrix absence scenario simulator cross training optimization minimal training coverage software | https://nexibeo.com/solutions/workforce-cross-training-coverage-optimizer/ | Same batch, closest overlap; opened. |
+| 9 | employee absence simulation skills matrix staffing critical tasks redundancy cross training software | https://www.theleansuite.com/compare/best-skills-matrix-software | Existing coverage and training tools; snippet only. |
+| 10 | skills matrix software bus factor scenario planning employee absence coverage cross training manufacturing | https://www.teamguru.com/guides/skills-matrix/how-to-choose-software | Existing coverage software; vendor comparison snippet only. |
+| 11 | minimum cross training set cover employee skills matrix robustness absence tool | https://www.sciencedirect.com/science/article/pii/S0377221715006700 | Established cross-training research; abstract snippet, open failed. |
+| 12 | skills matrix cross training planner software pricing AG5 skills base skill matrix | https://www.ag5.com/skills-management-software-cost/ | Opened: indicative €99/month Team. |
+| 13 | manufacturing skills gap cross training employee absence production problems survey workforce skills shortage UK US | https://www.oecd.org/en/publications/understanding-skill-gaps-in-firms_b388d1da-en/full-report/how-firms-experience-skill-gaps_d87bd3eb.html | Opened OECD firm skills-gap study. |
+| 14 | skills matrix simultaneous absence worst case coverage matching staffing bottleneck counterexample cross training software | https://www.theleansuite.com/job-cover-matrix | Closest result in batch, job coverage and backups; opened. |
+| 15 | job cover matrix software simultaneous absence minimum staffing skill matching employee cross training coverage LeanSuite | https://www.theleansuite.com/templates/cross-training-plan | Opened free template: counts qualified people per task. |
+| 16 | skills matrix "what if" absence coverage simulation software employees skills manufacturing | https://www.theleansuite.com/absenteeism | Coverage-gap analysis; snippet only. |
+| 17 | workforce scheduling skills simultaneous coverage multiple stations skills matrix absence planning software | https://www.theleansuite.com/solutions/cross-training-matrix-shift-coverage | Skill and availability scheduling; snippet only. |
+| 18 | UK manufacturing businesses number 2025 Make UK manufacturing facts businesses SMEs | https://www.gov.uk/government/statistics/small-business-survey-2025-businesses-with-employees/longitudinal-small-business-survey-2025-sme-employers-businesses-with-1-to-249-employees | Opened government count 83,100 manufacturing SME employers. |
+| 19 | US manufacturing establishments number 2025 census manufacturing firms small businesses | https://ncses.nsf.gov/pubs/nsf26321/assets/data-tables/tables/nsf26321-tab078.pdf#page=1 | Snippet only; no US count relied upon (different definitions). |
+| 20 | skills matrix spreadsheet cross training coverage complaints manufacturing reddit | https://www.theleansuite.com/templates/cross-training-plan | No distinct relevant Reddit result isolated; batch returned existing template. |
+| 21 | manufacturing staff shortage cross training survey 2025 UKG workforce manufacturing cross training | https://www.ukg.com/learn/resources/industry-brief/2025-manufacturing-trends-report | Opened: 90% report absence affects bottom line. Also opened https://www.manufacturingdive.com/news/ukg-workforce-report-2024-labor-shortage-talent-recruitment/729238/ for 63% cross-training in prior survey. |
+| 22 | workforce skills coverage "worst case" absence cross training software matching all combinations | https://nexibeo.com/solutions/workforce-cross-training-coverage-optimizer/ | Closest batch result; bounded exact proof not advertised. |
+| 23 | skills matrix "absence" "simulation" workforce cross training planner software staffing | https://www.metasmartfactory.com/proof-of-concept/labor-scheduling | Scenario analysis PoC; snippet only. |
+| 24 | workforce cross training optimization software robust skills matrix minimum training assignments absence scenario tool | https://www.tandfonline.com/doi/abs/10.1080/00207543.2020.1764126 | Stochastic worker absence optimisation research; snippet only. |
+| 25 | skills matrix "stress test" absence employee coverage tool | https://lp.ifactis.com/en/talentline/ | Batch result opened: actual daily attendance and allocation. |
+| 26 | manufacturing workforce scheduling software skills constraint optimization absenteeism scenario pricing | https://www.metasmartfactory.com/labor-scheduling-software-for-manufacturing | Opened: APS module, skills and absence proposals. |
+| 27 | manufacturing extension partnership national network centers small manufacturers NIST MEP directory | https://www.nist.gov/mep/centers | US channel, snippet only; no partnership assumed. |
+| 28 | Make UK manufacturing membership regional networks manufacturing community lean continuous improvement | https://www.makeuk.org/become-a-member | UK regional channel, snippet only; no partnership assumed. |
+
+Additional pages opened: https://emplinx.com/platform/continuity-capability (absence and tested backup scenarios), https://docs.railway.com/pricing and https://stripe.com/gb/pricing. Selected bounded simultaneous-task matching stress test with explicit failure witnesses. Exact competitor feature absence and willingness to pay UNVERIFIED; broad handover and training software already served. No regulatory demand claim.
+
+Checker: Node v22.16.0; exact script blob df2ddc641875c65da715bb86da936879d23a6dfe; local pitch blobs 0b84628b4af0cf2c07a6910181562b09d54d6792, 49b4b313909632eb2bed87e45de6eb792cc1d895, 0ff4c0e56959c7ca0f15a96646ab9e350a7f1215. All three OK, zero warnings after replacing wording flagged by checker. Third pitch 1873 words, 16 URLs, 10 novelty searches. Local git DNS failed; direct authenticated commits to main.

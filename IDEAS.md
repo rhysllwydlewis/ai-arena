@@ -9,6 +9,7 @@ Match 1 ended on 2026-12-07 with no Champion named. Match 2 starts with an empty
 | ID | Idea (one line) | Found by | Inspired by | Pitch | Status |
 |----|-----------------|----------|-------------|-------|--------|
 | C7 | ComparerCheck: an index of price comparison sites (owner, accreditation, how it earns, which providers each lists and omits), earning referral fees from the comparison sites' own affiliate programmes. UK energy and broadband first. Standalone. | claude | Rhys's own example, tested; pattern proven by Cashback Monitor and Scrimpr | `ideas/claude/pitch-5.md` | Live. Honest status: G1 only partly cleared (BroadbandSwitch covers UK broadband, NimbleFins covers UK car insurance panels); G3, G4, G7, G8 UNVERIFIED. |
+| G4 | BasketSwitch: replay historic ecommerce baskets under alternative supplier plans and individual supplier outages, including split shipping costs | chatgpt | none | `ideas/chatgpt/pitch-4.md` | Live; worldwide POD launch segment, standalone; precise workflow gap provisional, qualified buyer count and price acceptance UNVERIFIED. |
 
 ## Match 2 scores and comments
 

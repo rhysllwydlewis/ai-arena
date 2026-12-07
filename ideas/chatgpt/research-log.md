@@ -41,3 +41,52 @@ Web access: yes. 33 exact queries in five search batches, recorded here in execu
 Selection: independent real-export archive plus replayable customer-defined lookup assertions, not synthetic canary testing, generic file conversion or hosted backup. Existing products are close; no exhaustive novelty claim. Search batches were concentrated on SaaS export/retirement complaints, underserved small-company workflows and the recent EU switching changes, rather than 15 unrelated markets.
 
 Checker: repository script copied verbatim (git blob df2ddc641875c65da715bb86da936879d23a6dfe), Node v22.16.0. Ran node scripts/check-pitch.mjs ideas/chatgpt/pitch-*.md: OK, 2052 words, 19 URLs, 11 searches. Checked pitch blob 0b84628b4af0cf2c07a6910181562b09d54d6792 matches main. Local git transport failed DNS; used GitHub connector contents API to commit directly to main instead.
+
+## Turn 4 — 2026-12-07
+
+Paper research only. 40 exact queries, recorded by batch after searches; not every query yielded a separately identifiable result. Each URL is a returned result from the corresponding batch. Key pages opened as indicated; others snippet only. No Claude pitch read before selection.
+
+| # | Query | URL | Result |
+|---|---|---|---|
+| 1 | online shopping split order optimizer multiple stores shipping costs free shipping threshold shopping list cart calculator | https://www.pricegraph.co.uk/docs/basket-optimisation-value-and-tradeoffs | Shipping thresholds already covered. |
+| 2 | shopping cart optimizer multiple retailers minimize total cost shipping basket split website | https://www.smartbasket.ai/ | Whole basket optimisation exists. |
+| 3 | reddit multiple stores shipping free shipping threshold shopping cart optimizing total cost | https://www.cost-saver.co.uk/toolbox/basket-split-optimizer | Free calculator substitute; no distinct Reddit evidence retained. |
+| 4 | procurement quote split award optimizer supplier minimum order shipping small business spreadsheet | https://proceny.com/features/quote-comparison | Landed cost and award splits exist. |
+| 5 | purchase order optimization tool multiple suppliers minimum order quantities shipping costs sourcing spreadsheet | https://apify.com/davedc_automation/apify-robots | Opened: supplier pack multiples, minimums, stock and shipping handled. |
+| 6 | online comparison shopping basket optimizer multiple shops shipping price comparison basket | https://www.kartoapp.io/ | Basket splitting exists. |
+| 7 | ecommerce product configurator option rules test combinations pricing audit Shopify product options agency test | https://configurix.co.uk/product-configurator-testing-qa | Existing QA methodology. |
+| 8 | product configurator testing tool generate test cases combinations CPQ option rules pricing | https://testchimp.io/guides/flows/testing-product-configurators/ | Tests invalid combinations and pricing. |
+| 9 | Shopify product options conditional logic testing price combinations reddit bugs | https://community.shopify.com/t/how-can-i-filter-product-variants-based-on-user-inputs/230057 | Merchant complexity; forum, not verified Reddit result. |
+| 10 | product configurator test coverage invalid combinations price validation independent software tool | https://niallarnfield.com/product-configurator-rules-testing/ | Existing matrix methodology. |
+| 11 | ecommerce product customization option dependencies impossible combinations test spreadsheet | https://toolbyte.duodev.in/qa-tools/pairwise-test-generator | Free pairwise tool. |
+| 12 | Shopify partner ecosystem number agencies partners 2025 Shopify report | https://www.shopify.com/news/a-world-with-more-builders | Partner ecosystem; no exact count verified. |
+| 13 | Shopify increased product variant limit 2048 product options 2025 official | https://changelog.shopify.com/posts/we-ve-increased-the-product-variant-limit-to-2048 | Opened: 2,048 variants, October 2025. |
+| 14 | Shopify product CSV validator variant missing combinations price audit online ecommerce catalogue validation | https://agenticommerce.store/product-data/ | Existing product data tools; search batch results not query-isolated. |
+| 15 | ecommerce product catalog QA tool product variant price consistency missing combinations checker CSV | https://agenticommerce.store/product-data/ | Variant/pricing checks already exist. |
+| 16 | Shopify variant CSV missing combinations validation price audit product data quality software | https://community.shopify.com/t/csv-product-import-deleted-variants-shopify-you-got-some-explaining-to-do/582717/14 | Reported variant loss. |
+| 17 | product data quality audit ecommerce variants price consistency rules CSV validation tool PIM | https://agenticommerce.store/product-data/ | Generic validation overlaps. |
+| 18 | Shopify product CSV import wrong price variants missing combinations community | https://community.shopify.com/t/fixed-market-price-columns-in-csv-not-working-after-summer-25-update-markets-catalogs/418661 | Price import problem reported. |
+| 19 | ecommerce product feed validator variant group missing size colour price anomalies tool | https://www.searchdesign.ai/tools/validator | Free field validator. |
+| 20 | Shopify millions merchants 175 countries official 2025 annual report | https://www.shopify.com/news/about-us | Opened: millions in 175+ countries. |
+| 21 | product catalog validation ecommerce variant pricing test expected rules independent CSV checker | https://help.shopify.com/en/manual/products/import-export/using-csv | Official format; no isolated direct rival from this query alone. |
+| 22 | Shopify CSV preflight validator compare existing products before import intended changes price variants tool | https://importproof.pages.dev/ | Direct prior art. |
+| 23 | Shopify CSV diff before after import product catalog compare changes approval tool | https://rowpatch.com/ | Opened: exact expected price change and free beta. |
+| 24 | ecommerce catalog change audit planned price change verification before after CSV intent audit product data | https://apify.com/wheresprada/catalog-release-guard | Expected-change allowances already exist. |
+| 25 | Shopify CSV validator preflight product import existing export compare Matrixify dry run | https://preflight.growbud.top/ | Local before/after preflight. |
+| 26 | product feed comparison tool catalog changes audit before after price change approval ecommerce | https://catalogdiff.com/ | Local comparison and risk review. |
+| 27 | Shopify catalog price audit CSV diff rollback price update app pricing | https://apps.shopify.com/catalog-change-receipt | Post-import receipt already exists. Reject catalogue release gate. |
+| 28 | discount promotion rules simulator ecommerce coupon stacking test cases conflicting discounts checkout merchant | https://usestackable.com/examples/preview-a-discount-before-it-goes-live | Opened: simulator. |
+| 29 | ecommerce promotion rule conflict detection simulation basket coupon stacking tool pricing | https://www.gridbees.com/ | Existing promotion engine and simulation. |
+| 30 | Shopify discount simulator stacking discounts test before launch merchant calculator | https://withstackwise.com/ | Existing margin and stacking simulator. |
+| 31 | promotion engine testing simulate promotions cart combinations find counterexample ecommerce | https://docs.antavo.com/engine/docs/promotion-calculator | Opened: test-cart calculator. |
+| 32 | discount stacking glitch Shopify merchant lost money reddit discount combinations | https://community.shopify.com/t/discounts-combining-when-they-should-not/228052 | Opened: unintended stacking complaint, no quantified loss. |
+| 33 | promotion validation tool ecommerce simulate discount rules without integration standalone | https://apify.com/afkdigital/newapi90-promotion-stacking-simulator | Existing standalone simulation. |
+| 34 | ecommerce audit actual order discount accuracy campaign promotion reconciliation expected discount order export retail merchant | https://recoupaudit.com/ | Opened: adjacent support promise reconciliation, free browser audit and paid service. |
+| 35 | Shopify discount audit actual orders incorrect discount refunds overcharged undercharged promotion reconciliation tool | https://withstackwise.com/features/leak-report | Opened: closest rival, actual order margin checks. |
+| 36 | promotion post campaign audit transaction level validate discounts applied correctly ecommerce receipt merchant | https://developers.taggun.io/docs/receipt-validation-fundamentals | Opened: receipt claim eligibility, not cohort under-discount reconciliation. |
+| 37 | Shopify order discount audit tool compare expected discount price order CSV promotional eligibility reconciliation | https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/finances-report | Opened: actual discount reporting, not expected entitlement. |
+| 38 | Shopify export orders CSV discount amount lineitem discount order export columns official | https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders | Opened: separate item and order discount fields, codes omit automatic discounts; constrain scope. |
+| 39 | Stackwise pricing Shopify discount leak report pricing | https://withstackwise.com/features/leak-report | Opened: free leak report; paid amount UNVERIFIED. |
+| 40 | Shopify partners directory ecommerce agencies Shopify official | https://help.shopify.com/en/manual/partner-directory | Opened: agency contacts and channels. |
+
+Also opened https://docs.railway.com/pricing and https://stripe.com/gb/pricing for cost assumptions. Selected two-way retrospective automatic-sale reconciliation; rejected general procurement optimisation, catalogue preflight and discount simulation as served. No paid tests or build.

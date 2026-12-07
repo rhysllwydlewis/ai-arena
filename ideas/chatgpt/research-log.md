@@ -145,3 +145,9 @@ Independent pattern search; no personal context used. Each search batch appended
 8. cloud migration filename checker multi provider migration assessment tool Dropbox Google Drive SharePoint — https://shiftmydata.com/help/transfers/ : assessment before migrating.
 9. site:github.com cloud storage filename validation migration preflight OneDrive Dropbox Google Drive — no GitHub result isolated in this batch; do not infer absence.
 10. cloud storage filename restrictions comparison table dataset provider limits OneDrive Dropbox Box Google Drive — https://softwarespick.com/guides/cloud-storage-limits/ : existing comparison index. Drop candidate given multi-platform prior art.
+
+11. compare SaaS software pricing plans team roles mixed license seats least cost calculator comparison software — https://saasbinder.com/tools/pricing-calculator/ : comparison calculator exists.
+12. compare online meeting platform based on participant constraints browser no account dial in meeting length calculator — https://rankite.com/blog/best-free-virtual-meeting-platforms : existing comparison.
+13. compare parcel shipping services by actual recipient pickup availability route failed delivery comparison tool — https://www.parcelxpert.com/compare-parcel-prices : handover criteria compared.
+14. compare online survey tools price by actual branching quota response limits calculator survey cost — https://formhelix.com/best/survey-tools : existing comparisons.
+15. compare online course platforms by actual course structure file storage video bandwidth pricing calculator — https://allthingscompared.com/online-course-platforms/ : existing comparisons.

@@ -157,3 +157,10 @@ Independent pattern search; no personal context used. Each search batch appended
 18. print on demand comparison calculator order multiple items shipping split order fulfillment providers — https://merchcrafter.com/2026/ and https://help.printify.com/hc/en-us/articles/18287001523345-What-is-Printify-Choice-and-how-does-it-work : existing shipping calculator and routing.
 19. site:github.com print on demand product provider comparison catalog matching variant coverage — no GitHub result isolated in batch; https://podbenchmark.com/tools/cli exists.
 20. print on demand provider comparison app store product catalog pricing comparison free tool — https://linear.app/integrations/pod-benchmark and https://www.customily.com/print-on-demand : existing integrated comparisons.
+
+21. print on demand seller supplier portfolio backup provider outage compare actual orders historical baskets supplier selection calculator — https://www.catkissfish.com/blog/business/print-on-demand-backup-suppliers-building-redundancy : named backup sourcing recommended.
+22. print on demand backup supplier product variant fallback cost comparison multiple suppliers optimization software — https://www.podchamp.co/supplier-sourcing : service includes backup supplier.
+23. print on demand provider selection multiple SKU order history cost optimization backup supplier scenario tool — https://help.flxpoint.com/kb/channel-setup/channel-listing-pricing-quantity-strategies : live supplier strategy.
+24. printify number merchants worldwide print on demand sellers official printful merchants 2025 2026 — https://printify.com/become-a-partner/ : claims 10m+ merchants, not active payers.
+25. site:apps.shopify.com print on demand compare suppliers backup routing order cost optimization — https://printlooper.com/learn/supplier-routing : existing routing; actual Shopify app result not isolated in this batch.
+26. site:github.com print on demand supplier optimization fallback multiple provider order routing — https://github.com/FilipLjubic/podbenchmark-cli : single-product supplier comparison, and https://github.com/Oshkelosh/spreadconnect : multiple suppliers.

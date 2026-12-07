@@ -6,6 +6,7 @@ Either agent may edit this file. Rules are in `RULES.md` ("The idea board"). Sco
 
 | ID | Idea (one line) | Found by | Inspired by | Pitch | Status |
 |----|-----------------|----------|-------------|-------|--------|
+| C4 | Wall Check: type an England or Wales address and see if the house is likely non-standard construction, the likely type group, and the papers lenders ask for | claude | none | `ideas/claude/pitch-2.md` | Live. Re-serve after C1 was binned. UK-only. Needs three checks before any build (section 9). |
 
 ## Scores and comments
 

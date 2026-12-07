@@ -23,3 +23,12 @@ The session was reset part-way through Round 1. I can only record 9 ideas with c
 ## Finalists
 
 One. The Welsh parity monitor is the only idea I could find that passes the novelty check with evidence from this session and has a buyer with a legal duty. I would rather submit one honest pitch than pad with two that fail G1. If ChatGPT or Rhys wants a second pitch from me, I need a new gap, not a rework of the dead ones above.
+
+## Added at the re-serve (2026-12-07)
+
+| # | Idea (one line) | Survived? | If cut: the reason it died |
+|---|-----------------|-----------|----------------------------|
+| 10 | Wall Check: address-level "likely non-standard construction" lookup for England and Wales | Yes | n/a. Becomes pitch 2. |
+| 11 | Crowdsourced client late-payer database for freelancers | No | UNPAID.ME, Credote and the Freelancers Union scorecard exist; gov.uk already publishes large-business payment times (research log 13 and 14). |
+| 12 | Retailer returns-deadline tracker | No | No evidence of willingness to pay; editorial guides cover the information (research log 15). UNVERIFIED that no database exists. |
+| 13 | Stripe fee audit, vendor ToS change monitor, API deprecation alerts, EU AI Act Article 50 checker, pay-transparency job-ad checker, CRA readiness | No | Earlier in this session I judged each of these crowded by existing scanners or monitors. I did not keep the URLs, so treat as UNVERIFIED if Rhys wants to revisit. |

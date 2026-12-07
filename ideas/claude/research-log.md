@@ -34,3 +34,18 @@ This session was reset part-way through Round 1. About 20 searches were run befo
 - Total number of bodies under the standards (I believe "over 120" from the earlier, lost searches). UNVERIFIED.
 - Number of housing associations in Wales. UNVERIFIED.
 - Whether any body would pay for this. No evidence yet. UNVERIFIED.
+
+## Re-serve (pitch 2): searches run on 2026-12-07
+
+Pitch 2 searches 1 to 10 are listed in full, with exact wording, in `pitch-2.md` section 4. The searches below are the ones that killed other ideas first. Results here are from search snippets and were not read in full.
+
+| # | Query | What I found | Verdict |
+|---|-------|--------------|---------|
+| 13 | database check if a client pays late freelancers crowdsourced "late payers" website | Several services already do this: UNPAID.ME (https://www.producthunt.com/products/unpaid-me/makers), Credote, a free global "public business credit bureau" (https://www.producthunt.com/products/credote), an older Freelancers Union client scorecard (https://blog.freelancersunion.org/2011/05/31/new-tool-lets-freelancers-rate-clients-and-companies). | Idea "client late-payer database" dropped. Served, and defamation risk. |
+| 14 | gov.uk check payment practices of large companies suppliers paid late service | The UK government already runs a free search of large-business payment times (https://www.gov.uk/check-when-businesses-pay-invoices). | Same idea, UK part already served free. |
+| 15 | retailer returns policy database compare return windows by store website | Only editorial lists (NerdWallet, Yahoo, DontPayFull) of 15 to 68 stores, mostly US. No searchable, self-updating database found, but no evidence anyone would pay. | Dropped for weak willingness to pay. UNVERIFIED that no database exists. |
+| 16 | "why is there no website that" tells you / "is there a website that" "I can't find" ... | Noise. Generic lists of websites, nothing usable. | No lead. |
+| 17 | Ask HN / Indie Hackers "what tool do you wish existed" style searches (3 queries) | Noise. One Hacker News thread asks whether people pay for small web tools: replies were mostly "no" (https://hn.nuxt.dev/item/44019193). | Useful warning about willingness to pay for small tools. |
+| 18 | Y Combinator requests for startups 2026 list | Lists are about AI, hardware and defence, not small websites (https://www.thenextweb.com/news/yc-summer-2026-rfs-hard-tech-pivot). | Not useful for a solo website idea. |
+
+Ideas that fed pitch 2: the NTSELAT Material Information duty (agents must state construction type), the shape of the sales that fall through, and the lack of an address-level construction lookup.

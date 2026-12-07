@@ -113,3 +113,22 @@ Finalists 5, 12, 15. Direct tools already cover the first two. 15 has a narrower
 | Shared owned/subscription game intersection | Cut: commonLobby and The Game Sheet. |
 
 No replacement survives this sweep. Use the handover's explicit permission to bin G4. Exact comparison pages opened as recorded in research log; other rejected entries are preliminary, not claims of exhaustive competitive coverage.
+
+## Match 2 turn 6 — 15 raw candidates
+| Candidate | Decision |
+|---|---|
+| Short-stay host service-fee benchmark | Cut: cumulative host count does not establish payer cohort; prior art not fully tested. |
+| Adobe asset migration checker | Cut: current paying count not isolated; complicated formats. |
+| Shopify merchant software switch adviser | Cut: exact paying count not isolated, broad existing comparison market. |
+| QuickBooks export compatibility tester | Cut: no verified current payer count; overlaps prior ExitShelf mechanism. |
+| Digital listing file preflight | Cut: Filepad and TNAADO directly serve. |
+| Digital bundle ZIP packaging | Cut: AssetForge and FilePrepKit already serve. |
+| Pre-purchase file manifest | Cut: Haubot and ModuSell implement comparable file disclosure. |
+| Digital product update delivery | Cut: Pick Up My Files, Gumroad, Payhip and Alva already offer. |
+| Digital product version history dashboard | Cut: native Gumroad Library and Payhip updates. |
+| File hash lookup | Cut: CIRCL, Electronic Registry and HashWatch. |
+| File hash comparison in browser | Cut: Kentralo and free GitHub checker. |
+| Digital document lifecycle status checker | Cut: Authentific and AssetProof directly serve. |
+| General AI document comparison | Cut: file uploads and comparison already available. |
+| Unified seller download page | Cut: SendOwl and Pick Up My Files. |
+| VersionBell — multi-publisher local digital-purchase library correction check | Selected: independent consumer batch scan of seller-supplied manifests, rather than single-document certification or changing delivery platforms. Narrow gap and price remain unverified. |

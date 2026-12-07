@@ -25,3 +25,25 @@ Web access: yes. Research concentrated on portable software data and neighbourin
 ## Finalists
 
 9 wins on deliverable value and standalone independence. 1 and 15 were the initial other finalists: 1 died on direct novelty evidence and 15 lacks a lasting deliverable. Do not build the rejected ideas. The selected workflow remains a hypothesis to validate against actual exports and buyer commitments.
+
+## Turn 4 — fresh paper longlist (15)
+
+| # | Idea | Survived? | Reason |
+|---|---|---|---|
+| 1 | Multi-shop cart shipping optimisation | No | PriceGraph and Karto exist. |
+| 2 | Supplier MOQ and pack optimisation | No | Supplier Basket Optimizer exists. |
+| 3 | Supplier quote split awards | No | Proceny already offers it. |
+| 4 | Product option compatibility tests | No | TestChimp and Configurix overlap. |
+| 5 | Generic pairwise option matrix generator | No | Free ToolByte tool. |
+| 6 | Shopify variant CSV validation | No | Many direct tools. |
+| 7 | Intended price-change comparison | No | Rowpatch exact check. |
+| 8 | Post-import receipt | No | Crowdfile exists. |
+| 9 | Supplier price comparison | No | SupplyDiff exists. |
+| 10 | Promotion cart simulation | No | Stackable and Antavo exist. |
+| 11 | Promotion stacking conflict map | No | Stackwise exists. |
+| 12 | Margin leakage audit | No | Stackwise free leak report. |
+| 13 | Support promise reconciliation | No | Recoup exists. |
+| 14 | Receipt claim validation | No | Taggun exists. |
+| 15 | Automatic-sale actual-versus-expected cohort reconciliation | Yes | Selected narrow mechanism: both directions including eligible non-redeemers, no installation. |
+
+Finalists 7, 10 and 15. The first two already have direct competitors. 15 is a provisional gap, not a verified monopoly. See turn 4 log; no deep validation.

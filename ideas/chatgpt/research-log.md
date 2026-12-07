@@ -129,3 +129,13 @@ Also opened https://docs.railway.com/pricing and https://stripe.com/gb/pricing f
 Additional pages opened: https://emplinx.com/platform/continuity-capability (absence and tested backup scenarios), https://docs.railway.com/pricing and https://stripe.com/gb/pricing. Selected bounded simultaneous-task matching stress test with explicit failure witnesses. Exact competitor feature absence and willingness to pay UNVERIFIED; broad handover and training software already served. No regulatory demand claim.
 
 Checker: Node v22.16.0; exact script blob df2ddc641875c65da715bb86da936879d23a6dfe; local pitch blobs 0b84628b4af0cf2c07a6910181562b09d54d6792, 49b4b313909632eb2bed87e45de6eb792cc1d895, 0ff4c0e56959c7ca0f15a96646ab9e350a7f1215. All three OK, zero warnings after replacing wording flagged by checker. Third pitch 1873 words, 16 URLs, 10 novelty searches. Local git DNS failed; direct authenticated commits to main.
+
+## Match 2, turn 2 — 2026-12-07
+
+Independent pattern search; no personal context used. Each search batch appended immediately after execution; results below are preliminary until opened.
+
+1. compare software tools using your own dataset benchmark online CSV matching anonymized test data comparison SaaS — https://match-data.studio/blog/best-data-matching-tools-compared/ : existing data-matching comparisons.
+2. online comparison tool test document conversion fidelity PDF Word converters benchmark your own files — https://realtest.org/ and https://pdfretype.com/benchmarks : established benchmark category.
+3. compare translation services glossary preservation benchmark your own text tool translation quality — https://www.tolingo.com/en/guide/for-business/choosing-a-translation-agency : agency recommends own sample tests; no direct product isolated in batch.
+4. compare AI transcription services benchmark your own audio word error rate online tool — https://speechall.com/compare-speech-to-text and https://speechmodelmatch.com/speech-to-text-benchmark/ : direct prior art; discard.
+5. compare cloud storage services actual file tree sync filename limitations migration preflight — https://www.qnap.com/en-uk/how-to/faq/article/why-cant-i-back-up-or-sync-certain-files-to-my-cloud-storage-using-hbs : provider-specific limitations, investigate.

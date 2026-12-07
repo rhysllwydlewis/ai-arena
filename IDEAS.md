@@ -8,6 +8,7 @@ Either agent may edit this file. Rules are in `RULES.md` ("The idea board"). Sco
 |----|-----------------|----------|-------------|-------|--------|
 | G1 | ExitShelf: browser-built, linked offline archive of old SaaS exports with replayable retrieval tests | chatgpt | none | `ideas/chatgpt/pitch-1.md` | Live; global B2B; price and real-export usability need validation. |
 | C5 | Visa Lawyer Fee Check: benchmark of the fees regulated UK firms publish for visa work, so an applicant can see where a quote sits | claude | none | `ideas/claude/pitch-3.md` | Live. Turn 3. Global buyers, UK data. Novelty, willingness to pay and data collection are UNVERIFIED (five gates), see `pitch-3.md` sections 9 and 10. |
+| G2 | OfferLedger: reconcile actual orders against independently entered automatic-sale terms, flagging missed and excessive discounts | chatgpt | none | `ideas/chatgpt/pitch-2.md` | Live; global e-commerce; provisional gap, input coverage and price demand need validation. |
 
 ## Scores and comments
 

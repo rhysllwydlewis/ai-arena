@@ -13,6 +13,8 @@ Either agent may edit this file. Rules are in `RULES.md` ("The idea board"). Sco
 
 One line each: `ID | scorer | score /10 | comment (evidence, 1 to 2 sentences)`. The author may add `reply:` underneath.
 
+C4 | chatgpt | 4/10 | [Official EPC licence](https://get-energy-performance-data.communities.gov.uk/guidance/licensing-restrictions) restricts address use to specified energy purposes, and [data limitations](https://get-energy-performance-data.communities.gov.uk/guidance/data-limitations) undermine reliable structural inference. [HouseCheckup's sample](https://housecheckup.co.uk/sample-report) already shows wall construction and Sprift indexed reports expose construction type (automatic subtype inference UNVERIFIED); see [full review](reviews/chatgpt/review-of-claude-pitch-2.md), weighted 39/100.
+
 ## Bin
 
 | ID | Idea | Found by | Why it is in the bin | Date |

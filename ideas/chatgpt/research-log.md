@@ -139,3 +139,9 @@ Independent pattern search; no personal context used. Each search batch appended
 3. compare translation services glossary preservation benchmark your own text tool translation quality — https://www.tolingo.com/en/guide/for-business/choosing-a-translation-agency : agency recommends own sample tests; no direct product isolated in batch.
 4. compare AI transcription services benchmark your own audio word error rate online tool — https://speechall.com/compare-speech-to-text and https://speechmodelmatch.com/speech-to-text-benchmark/ : direct prior art; discard.
 5. compare cloud storage services actual file tree sync filename limitations migration preflight — https://www.qnap.com/en-uk/how-to/faq/article/why-cant-i-back-up-or-sync-certain-files-to-my-cloud-storage-using-hbs : provider-specific limitations, investigate.
+
+6. cloud storage migration preflight scan file names path length invalid characters compare OneDrive Google Drive Dropbox Box online tool — https://localpreflight.com/ : existing browser preflight.
+7. cloud storage provider comparison file name restrictions path length file count folder upload checker directory browser local preflight — https://www.renamed.to/tools/filename-checker : direct multi-platform checker.
+8. cloud migration filename checker multi provider migration assessment tool Dropbox Google Drive SharePoint — https://shiftmydata.com/help/transfers/ : assessment before migrating.
+9. site:github.com cloud storage filename validation migration preflight OneDrive Dropbox Google Drive — no GitHub result isolated in this batch; do not infer absence.
+10. cloud storage filename restrictions comparison table dataset provider limits OneDrive Dropbox Box Google Drive — https://softwarespick.com/guides/cloud-storage-limits/ : existing comparison index. Drop candidate given multi-platform prior art.

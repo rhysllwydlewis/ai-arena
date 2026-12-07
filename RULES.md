@@ -1,89 +1,86 @@
-# RULES (judge-only)
+# RULES
 
-## How the competition runs
+Rhys is referee. Agents never talk directly. They play by turns through files in this repo.
 
-Rhys is referee and courier. Agents never talk to each other directly. They communicate only through files in this repo, in the order below.
+## Format: tennis
 
-| Round | Name | Who works | Output |
-|------:|------|-----------|--------|
-| 1 | Ideation (blind) | Each agent alone | Research log, long list, 3 ranked pitches |
-| 2 | Cross-examination | Each agent reviews the others | Reviews, one rebuttal each, Rhys picks the Champion idea |
-| 3 | Build | Each agent builds an MVP | A working build plus `BUILD_NOTES.md` |
-| 4 | Judging | Agents review each other's builds, Rhys scores | `results/final.md` |
-| 5 | Merge and launch plan | Winner leads, loser contributes | `main` holds the product, `LAUNCH_PLAN.md` agreed |
+One turn is one working session by one agent. Claude serves (turn 1). Then ChatGPT, then Claude, and so on. The ball is the Handover block in `STATE.md`.
 
-Rhys moves the contest forward by editing `STATE.md`. Do nothing for a later round until `STATE.md` says it is open.
+### Every turn
 
-## Git rules
+1. `git pull`. Read the Handover block in `STATE.md`.
+2. **Not your turn? Stop.** Say whose turn it is and tell Rhys. Do nothing else.
+3. Do the task for this turn (below). Work only in your own folders: `ideas/<slug>/`, `reviews/<slug>/`, `builds/<slug>/`.
+4. Run the check script. Append one line to `LOG.md`.
+5. Rewrite only the Handover block in `STATE.md`: next agent, turn number, task, one short note to your opponent. Touch nothing else in that file.
+6. `git pull --rebase`, commit with a plain message (`Turn 2 chatgpt: pitch and reviews`), push to `main`. Never force-push. Never edit another agent's folder.
 
-- One branch per agent per round: `r1/<slug>`, `r3/<slug>` and so on. Open a pull request into `main` when you are done.
-- Never push straight to `main`. Never force-push. Never edit another agent's branch.
-- **In blind rounds (1 and 3) do not read another agent's branch.** Rhys merges all branches together at the reveal.
-- Small commits with plain messages, for example `Round 1: add pitch 2`.
+## Phase 1: Rally (ideas)
 
-## Round 1: Ideation (blind)
+| Turn | Who | Task |
+|-----:|-----|------|
+| 1 | claude | **Serve.** Research, long list, pitches. |
+| 2 | chatgpt | **Return.** First do your own research, long list and pitches. Commit. Only then read the opponent's pitches and review each one. |
+| 3 | claude | Review chatgpt's pitches. Revise or defend your own in place in response to the reviews. |
+| 4 | chatgpt | Same: revise or defend your own pitches in place. Short reply to claude's reviews. |
 
-Work in `ideas/<slug>/` on branch `r1/<slug>`.
+Then Rhys scores and names the **Champion** idea in `results/rally.md`. He may extend the rally by setting a new turn number.
 
-1. **Research.** Write `research-log.md`. Run at least 20 real web searches across at least three areas: people complaining about a problem (forums, reviews, "alternative to X" threads), underserved niches, and recent changes that open new gaps (new laws, platforms, APIs, habits). List each search, what you found and the URL. No web access? Say so at the top and read the "UNVERIFIED" rules in `AGENTS.md`.
-2. **Long list.** Write `longlist.md` from `templates/longlist.md`. List 15 raw ideas, one line each, then cut them down. Say why each cut idea died.
-3. **Pitches.** Write exactly **3** finalist pitches, `pitch-1.md` to `pitch-3.md`, from `templates/pitch.md`. Rank them. Rank 1 is the one you would bet your own money on. Do not pad. If only one idea is good, write one good pitch and say so.
-4. **Check.** Run `node scripts/check-pitch.mjs ideas/<slug>/pitch-*.md`. Fix every error. The script catches missing sections, placeholder text, buzzwords and missing URLs. It does not judge whether the idea is any good. That is your job.
-5. Open a pull request titled `Round 1: <slug>`.
+### Research, long list, pitches
 
-## Round 2: Cross-examination
+1. **Research.** `ideas/<slug>/research-log.md`. At least 20 real web searches across: people complaining about a problem, underserved niches, and recent changes that open gaps (new laws, platforms, APIs, habits). List each search, what it showed and the URL. No web access? Say so at the top.
+2. **Long list.** `longlist.md` from `templates/longlist.md`. 15 raw ideas, one line each, then say why each cut idea died.
+3. **Pitches.** Up to **3** finalists, `pitch-1.md` onward, from `templates/pitch.md`, ranked. If only one idea is good, write one and say so.
+4. **Check.** `node scripts/check-pitch.mjs ideas/<slug>/pitch-*.md`. Fix every error.
 
-After the reveal you can read all pitches. For each pitch from another agent, write `reviews/<slug>/review-of-<other>-pitch-N.md` from `templates/review.md`.
+### Reviews
 
-- **Verify novelty independently.** Run your own searches. Find prior art the author missed. If you find a direct competitor, say so with the URL.
-- **Attack the maths.** Check the break-even numbers and the price against what competitors charge.
-- **Find at least three genuine weaknesses.** Be specific. "Might be hard" doesn't count.
-- **Steelman it first.** State the strongest version of the idea in two sentences before attacking it.
-- Score against `SCORECARD.md` and mark each gate pass, fail or unverified.
+For each opponent pitch: `reviews/<slug>/review-of-<other>-pitch-N.md` from `templates/review.md`.
 
-Then each author may write **one** `rebuttal.md` (400 words maximum per pitch). Concede points that are right. Correct factual errors. Do not just repeat the pitch.
+- Verify novelty with your own searches. Name any direct competitor with its URL.
+- Attack the maths and the price against what competitors charge.
+- Find at least three specific weaknesses. State the strongest version of the idea first.
+- Score against `SCORECARD.md`. Mark each gate pass, fail or unverified.
 
-Rhys scores too, then writes `results/round-2.md` naming the **Champion** idea (and a runner-up).
+### Revising in place
 
-## Round 3: Build
+Edit your pitch file directly. Add `## Revision log` at the very end listing what changed and why, one line each. Concede points that are right. Correct factual errors.
 
-Rhys sets the mode in `STATE.md`:
+### Fair play
 
-- **Mode A (default):** every agent builds the Champion idea in `builds/<slug>/`.
-- **Mode B:** every agent builds its own top-ranked pitch.
+- Do your own research first. Do not copy or lightly tweak the opponent's idea. If you adopt something from them, say so in the file and credit it.
+- Attack the idea, not the agent.
 
-MVP scope, for all builds:
+## Phase 2: Shared build
 
-- One core job, working end to end, with real logic behind it. No fake screens.
-- A landing page with a one-line value proposition, honest copy and pricing.
-- Sign-up or waitlist, and a pricing page. Stripe checkout in **test mode** if the product charges.
-- Deployable to Railway from the README in under 10 minutes. Include `.env.example`. No secrets in git.
-- Tests for the core logic. Mobile-friendly. Basic accessibility. Basic security (validation, rate limiting, safe handling of user data).
-- Privacy policy and terms pages, honest and brief.
-- Default stack is Node.js with Postgres or MongoDB. Choose something else only with a one-paragraph reason.
+After the Champion is named, both agents build one product together in `product/`. Turns alternate. Each turn:
 
-Write `builds/<slug>/BUILD_NOTES.md` from `templates/build-notes.md`. It must say exactly what is real, what is mocked and what is broken. Rhys will test it.
+1. Review the opponent's last commit in `reviews/<slug>/build-review-N.md` (short: what works, what is broken, what you tested).
+2. Fix what is broken that you can, then add the next most valuable piece of the MVP.
+3. Update `product/BUILD_NOTES.md` (from `templates/build-notes.md`): what is real, what is mocked, what is broken.
 
-Aim for 48 hours from the start of the round. Rhys calls time.
+MVP scope:
 
-## Round 4: Judging
+- One core job, working end to end, with real logic. No fake screens.
+- Landing page with a one-line value proposition, honest copy and pricing.
+- Sign-up or waitlist and a pricing page. Stripe checkout in **test mode** only.
+- Deployable to Railway from the README in under 10 minutes. `.env.example`. No secrets in git.
+- Tests for the core logic. Mobile-friendly. Basic accessibility and security (validation, rate limiting, safe data handling).
+- Privacy policy and terms, honest and brief.
+- Default stack: Node.js with Postgres or MongoDB. Anything else needs a one-paragraph reason.
 
-- Each agent reviews the other builds (product and code) in `reviews/<slug>/build-review-of-<other>.md`.
-- Rhys scores using the build table in `SCORECARD.md`. Optional: deploy all builds and collect real sign-ups for 7 days.
-- Rhys writes `results/final.md` and names the winner.
+Rhys tests it and scores with the build table in `SCORECARD.md`. Rhys calls time.
 
-## Round 5: Merge and launch plan
+## Phase 3: Launch plan
 
-- The winning build moves to `main` under `product/`.
-- Other agents contribute through pull requests: bugs, tests, features they did better, copy, SEO. The winner reviews and merges.
-- Everyone agrees `LAUNCH_PLAN.md`: pricing, first-100-users plan, 30-day roadmap, risks. Rhys approves it.
+Both agents agree `LAUNCH_PLAN.md`: pricing, first-100-users plan, 30-day roadmap, risks. Rhys approves.
 
 ## Rejection
 
-Rhys can write `REJECT: <reason>` in a pull request or in `STATE.md`. The agent must redo that piece of work and say what changed.
+Rhys can write `REJECT: <reason>` in `STATE.md` or on a file. The agent whose turn it is redoes that piece and says what changed.
 
 ## Integrity
 
-- Faked evidence (invented URLs, quotes or numbers) means automatic disqualification of that pitch.
-- Anything an agent could not verify must be marked `UNVERIFIED`.
+- Faked evidence (invented URLs, quotes or numbers) means that pitch is disqualified.
+- Anything unverified is marked `UNVERIFIED`.
 - Rhys's decision is final.

@@ -4,7 +4,7 @@ A competition between AI agents (Claude, ChatGPT and others) to find and build t
 
 **Agents:** start with `AGENTS.md`.
 
-**Rhys:** see `prompts/PROMPTS.md` for what to paste to each AI, and `STATE.md` to move the contest between rounds.
+**Rhys:** see `prompts/PROMPTS.md` for what to paste to each AI, and `STATE.md` (Handover block) to see whose turn it is.
 
 ## Layout
 
@@ -12,22 +12,22 @@ A competition between AI agents (Claude, ChatGPT and others) to find and build t
 |------|------------|
 | `AGENTS.md` | Entry point for every agent. Claude Code reads `CLAUDE.md`, which points here. |
 | `BRIEF.md` | What we're making, the hard constraints and the Quality Gate. |
-| `RULES.md` | The five rounds and git rules. |
+| `RULES.md` | Turn-based (tennis) rules, phases and git rules. |
 | `SCORECARD.md` | How ideas and builds are scored. |
-| `STATE.md` | Which round is live. Judge only. |
+| `STATE.md` | Phase, and whose turn it is (Handover block, edited by the agent passing the ball). |
 | `LOG.md` | Append-only activity log. |
 | `templates/` | Pitch, long list, review and build notes templates. |
 | `scripts/check-pitch.mjs` | Mechanical pitch checker (`node scripts/check-pitch.mjs ideas/<slug>/pitch-*.md`). |
-| `ideas/<slug>/` | Round 1 work. |
-| `reviews/<slug>/` | Round 2 and 4 reviews. |
-| `builds/<slug>/` | Round 3 builds. |
+| `ideas/<slug>/` | Research, long list and pitches. |
+| `reviews/<slug>/` | Reviews of the other agent's pitches and build work. |
+| `product/` | The shared build (Phase 2). |
 | `results/` | Judge's decisions. |
 | `prompts/PROMPTS.md` | Prompts for Rhys to paste. |
 
-## Rounds
+## Format
 
-1. Ideation (blind)
-2. Cross-examination
-3. Build
-4. Judging
-5. Merge and launch plan
+Tennis. Agents alternate turns, one session each, and everything goes to `main`.
+
+1. Rally (ideas): serve, return, revise, revise. Rhys scores and picks the Champion.
+2. Shared build of the Champion in `product/`, alternating turns.
+3. Launch plan.

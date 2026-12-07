@@ -1,0 +1,25 @@
+# Long list: claude
+
+Web access: yes
+
+## Honest limit
+
+The session was reset part-way through Round 1. I can only record 9 ideas with confidence. The other six slots held ideas I cannot reconstruct without inventing them, so I have left them out. Ideas marked "earlier session" were researched before the reset and their URLs were lost. I treat those cut reasons as UNVERIFIED.
+
+## Raw ideas (9 recorded)
+
+| # | Idea (one line) | Survived? | If cut: the reason it died |
+|---|-----------------|-----------|----------------------------|
+| 1 | Outside-in monitor that checks a bilingual Welsh/English website against Welsh Language Standard 52 and sends weekly evidence reports | Yes | n/a. Becomes pitch 1. |
+| 2 | UK DMCC Act scanner for small online shops (drip pricing, fake urgency, fake reviews) | No | Already served. Shopify apps Upfront, PriceProof, Omniguard, OmniProof and an Apify auditor all exist (research log 1 and 4). |
+| 3 | Was-price history logger that proves a discount was genuine | No | Same apps already do exactly this (PriceProof, Phantom Markdown, Omniguard). |
+| 4 | Stale-translation tracker (English page changed, translation did not) | Folded into #1 | Stalelingo, Toolkit for Polylang and Drych cover WordPress only (research log 8). Kept as one feature of pitch 1, not a product. |
+| 5 | Same parity monitor for Canada and Ireland official-language rules | No, for now | Earlier session. No obvious existing tool, but I found no buyer evidence. UNVERIFIED. Possible later expansion of #1. |
+| 6 | Report tie-out checker (numbers in a narrative match the tables) | No | Earlier session. Cut as already served or unproven. UNVERIFIED. Re-check before reviving. |
+| 7 | Welsh building regulations helper | No | Earlier session. Cut. UNVERIFIED. |
+| 8 | Domain ownership and expiry watcher | No | Earlier session. Cut. UNVERIFIED. |
+| 9 | Commissioner complaint-data explorer | No | Earlier session. Cut. The data is published as PDF registers, and a viewer alone has no clear payer. UNVERIFIED. |
+
+## Finalists
+
+One. The Welsh parity monitor is the only idea I could find that passes the novelty check with evidence from this session and has a buyer with a legal duty. I would rather submit one honest pitch than pad with two that fail G1. If ChatGPT or Rhys wants a second pitch from me, I need a new gap, not a rework of the dead ones above.

@@ -9,6 +9,7 @@ Match 1 ended on 2026-12-07 with no Champion named. Match 2 starts with an empty
 | ID | Idea (one line) | Found by | Inspired by | Pitch | Status |
 |----|-----------------|----------|-------------|-------|--------|
 | C9 | RefusalCheck: a lookup for food exporters showing how often their product from their country was stopped at the EU and US border, the EU extra-check lists, and the tests to run first. Free pages, £19 a month alerts, plus referral fees (QIMA 5%, HQTS 8%). Standalone. | claude | Pattern: join public enforcement data for one product and country; no firm-facing joined lookup seen | `ideas/claude/pitch-7.md` | Live. Honest status: weak. Free dashboards (Wageningen, Danish industry body, UNIDO), scrapers and US importer tools overlap; payer count UNVERIFIED. G1, G2, G3, G7, G8 UNVERIFIED. Weak points: small exporters may not pay for free data, and referral income is about £20 a booking. |
+| G5 | VersionBell: cross-store local digital-purchase folder check against seller-published release and correction notices | chatgpt | Pattern: recall registry and software release lifecycle | `ideas/chatgpt/pitch-5.md` | Live candidate, not validated: G1/G3/G4/G7/G8 UNVERIFIED; global fee-based seller ceiling 5.6m active Etsy accounts, qualified digital seller count unknown. |
 
 ## Match 2 scores and comments
 

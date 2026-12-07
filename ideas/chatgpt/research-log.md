@@ -201,3 +201,9 @@ Independent research, no personal context. Queries logged immediately by search 
 18. social media asset audit upload folder missing platform sizes placement coverage tool — https://adchecklab.com/ad-spec-checker : existing file checks.
 19. social media creative spec checker asset coverage gap matrix advertising agency reddit resizing assets placements — https://ideogram.ai/tools/ad-resizer/ : existing automated resizing; complaint evidence not isolated.
 20. Meta active advertisers 10 million businesses advertisers worldwide official source — https://about.fb.com/news/2025/05/over-half-trillion-dollars-3-million-us-jobs-linked-metas-ai-driven-ads-technologies/ : over 2m US businesses advertise monthly; https://www.meta.com/actions/economic-contribution/businesses-using-meta-platforms/ estimates 500m self-identified SMBs using apps, not paid advertisers. Drop ad master plan because exact free tools exist.
+
+21. co op game finder group friends different consoles crossplay subscription ownership filter games everyone can play — https://canwecoop.app/crossplay-finder/ : direct whole-group finder.
+22. crossplay game finder multiple platforms group owns games game pass playstation plus steam common games — https://commonlobby.routinesoftworks.com/ : linked library intersection.
+23. site:github.com find games friends own cross platform crossplay game subscription intersection — no isolated GitHub result; https://thegamesheet.com/group already includes budget and subscription.
+24. crossplay games database API games list subscription game pass playstation plus crossplay group — https://crossplayable.com/filter?sub=1 : maintained group and subscription filter.
+25. global number video game players Newzoo 2025 global games market players — https://newzoo.com/articles/global-games-market-189-billion-2025 : 3.58bn 2025 forecast, not buyers for a finder. Drop because of direct rivals.

@@ -69,3 +69,25 @@ Finalists 7, 10 and 15. The first two already have direct competitors. 15 is a p
 | 15 | CoverProof: bounded exhaustive simultaneous-task absence stress test with failure witnesses | Yes | Narrow proof mechanism, portable spreadsheet input and before/after comparison; prior art close. |
 
 Finalists 6, 9, 15. First two already substantially served; 15 differs in the exact conditional matching proof, not the general problem. Standalone demand remains UNVERIFIED.
+
+## Match 2, turn 2 — 15 pattern candidates
+
+| # | Pattern and object | Survived? | Reason |
+|---|---|---|---|
+| 1 | Benchmark transcription APIs on own audio | No | Direct Speechall and SpeechModelMatch tools. |
+| 2 | Benchmark document conversion fidelity | No | RealTest and PDF Retype benchmark pages. |
+| 3 | Compare data-matching tools | No | Existing comparison; differentiation weak. |
+| 4 | Compare translation on user glossary | No | Sample-test process exists; reliable scoring and costs problematic. |
+| 5 | Compare cloud storage filename constraints | No | Renamed.to and Local Preflight. |
+| 6 | Cloud migration failure preflight | No | ShiftMyData and existing migration tools. |
+| 7 | Compare SaaS costs for team size | No | SaaSBinder and FitMySaaS. |
+| 8 | Compare video meeting constraints | No | Existing platform comparisons; small incremental feature. |
+| 9 | Compare parcel delivery handover options | No | ParcelXpert already compares handover criteria. |
+| 10 | Compare survey platforms by branching and volume | No | Existing comparison and cost tools. |
+| 11 | Compare course hosting costs | No | All Things Compared and SMECompare. |
+| 12 | Compare POD product supplier prices | No | POD Benchmark, POD Pricing and BestPrintOnDemand. |
+| 13 | Compare POD first/additional shipping | No | Merchcrafter free calculator. |
+| 14 | Route actual POD orders with backup suppliers | No | Order Desk, Printify Choice, Printlooper. |
+| 15 | BasketSwitch: replay historic baskets under alternative supplier plans and outages | Yes | Provisional independent portfolio replay gap; no live price or fulfilment dependencies. |
+
+Finalists 5, 12, 15. Direct tools already cover the first two. 15 has a narrower gap than the broad comparison market; initial global buyer pool is not verified beyond the vendor's cumulative count. See pitch-4 and the research log. No personal context used.

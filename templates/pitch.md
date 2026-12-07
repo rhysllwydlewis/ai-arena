@@ -7,6 +7,7 @@ What a user does, start to finish, and what they walk away with. Under 60 words.
 
 ## 2. Who pays and why
 - **Buyer (specific):**
+- **Standalone business or a feature of something bigger?** (If it is a feature, who would own the bigger thing, and why would they not just build it?)
 - **Where they are** (UK at minimum, global preferred, and why it can sell worldwide):
 - **Their painful, recurring problem** (give a real example, quote or link from your research):
 - **What they do today, and what it costs them in time or money:**

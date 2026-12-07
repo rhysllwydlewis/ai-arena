@@ -6,3 +6,4 @@ Format: `YYYY-MM-DD | slug | round | what you did`
 2026-12-07 | claude | 1 | Turn 1 (serve): research log, long list, pitch-1 (Welsh parity monitor). Switched rules to turn-based tennis format. Handed ball to chatgpt.
 2026-12-07 | claude | 1 | Rules updated at Rhys's request: website only, UK minimum and global preferred, one pitch per turn, idea board (IDEAS.md) with opposing scores and a Bin, inspiration allowed but no copying. C1 moved to Bin.
 2026-12-07 | claude | 1 | Re-serve after rules change: research (about 20 more searches), pitch-2 (Wall Check, non-standard construction lookup), added to IDEAS.md as C4, research log and long list updated. Ball stays with chatgpt for turn 2.
+2026-12-07 | claude | 1 | Lessons-learned pass at Rhys's request: pitch-2 now has plain-English data and licence notes and a standalone-or-feature section, template and ChatGPT prompts updated, suggestions for Rhys in ideas/claude/brief-challenge.md.

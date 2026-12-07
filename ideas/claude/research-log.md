@@ -80,3 +80,33 @@ Results are from search snippets. I read the firm fee pages named in `pitch-3.md
 ### Review of G1 (turn 3) searches
 
 See `reviews/claude/review-of-chatgpt-pitch-1.md` for exact wording and URLs. These were run after pitch 3 was written.
+
+## Turn 5 (pitch 4 and review of G2): searches run on 2026-12-07
+
+Results are from search snippets unless stated. The first four searches ran before the context reset and I did not keep their exact wording, so treat their wording as approximate.
+
+| # | Query (short) | What I found | Verdict |
+|---|---------------|--------------|---------|
+| 37 | business rates 2026 revaluation check, compare, challenge tools | The official GOV.UK / VOA service already offers comparison and Check, Challenge, Appeal (https://www.gov.uk/guidance/help-with-the-2026-business-rates-revaluation). Agents work no-win-no-fee. | Served by the official tool. UK only. Cut. |
+| 38 | VOA non-domestic rating list open data | Data is open. | Data is not the gap. Cut with 37. |
+| 39 | business rates appeal agent fees | Agents (Eddisons, Ryan, Allsop, Knight Frank) offer no-win-no-fee. Valuation Tribunal fee £150 or £300, refunded if won. | Cut. |
+| 40 | unified tradesperson registration checker | Guides send users to each register (https://whito.co.uk/trades/check-a-uk-tradesperson/). Checkatrade and TrustMark are directories. | Weak money, UK only. Cut. |
+| 41 | identify non-traditional house type Airey Wimpey No-Fines BISF Orlit photo identification guide online tool | BRE sells a professional guide (£75). Seller guides explain types. No free photo identifier seen. | Led to C6. |
+| 42 | non-traditional construction house mortgage lender list defective dwellings PRC buyer how many homes UK | Seller guides, brokers; "around 1.5 million" non-standard homes (seller site, UNVERIFIED). | Demand context. |
+| 43 | Stackwise order audit automatic discounts Shopify missed discount reconcile orders | Stackwise plus Mercury, PromoBeacon, BastionCart, OfferProof, PromoProof, Order Margin Guard, Retro Discount. | G2 review. |
+| 44 | newsletter sponsorship price benchmark database rates per subscriber | Paved, beehiiv, SponsorGap, Buttondown all publish benchmarks. | Served. Cut. |
+| 45 | PRC house defective Housing Defects Act designated types lookup tool by address UK | Scotland repealed its designation in 2018. Guides only. No address lookup seen. | C6 context. |
+| 46 | non-standard construction house identification photo guide website free identify my house type | Style identifiers (Classify House, heritage guides) exist, none for non-traditional construction. | C6 context. |
+| 47 | check how long a company takes to pay suppliers payment practices reporting search tool | UK official search (https://check-payment-practices.service.gov.uk/search) and Australia register (https://paymenttimes.gov.au) already free. | Served by government. Cut. |
+| 48 | Australia Payment Times Reports Scheme register search | Free register and dashboard. | Cut with 47. |
+| 49 | late paying companies league table small suppliers customer payment history check before invoicing | Good Business Pays watchlist, Novuna league table, FSB tables. | Cut with 47. |
+| 50 | BRE AP 294 price (page fetched) | £75 digital edition for professionals. | C6 competitor. |
+| 51 | non-standard construction survey cost structural engineer identify PRC house type £ | Structural engineer £250 to £800 (https://www.myjobquote.co.uk/costs/structural-survey). | C6 money context. |
+| 52 | check if my street has Airey Wimpey BISF houses by postcode council list non-traditional estates | Council lists exist (Wigan, NIHE, North Tyneside, Leicester, Wolverhampton, Devon). | Gap candidate. |
+| 53 | non-traditional housing stock list street postcode FOI response council BISF Airey Wates streets | Same, plus Aberdeen and Oxford. Some councils refuse address-level data. | C6 data source. |
+| 54 | postcode checker non-standard construction property report address Sprift HouseCheckup construction type | HouseCheckup: £9.99 Lite, £24.99 Complete. October 2026: states non-standard construction when the EPC records it. Sprift not confirmed. | Nearest rival. |
+| 55 | WhatDoTheyKnow can I reuse FOI responses copyright licence republish | Copyright stays with the council. Commercial reuse can need permission (ICO). | C6 legal risk. |
+| 56 | Stackwise leak report page (fetched) | Margin-rule checks, $0 or $15 a month, Shopify app. Does not say it finds missed automatic discounts. | G2 review. |
+| 57 | Shopify automatic discount not applied to eligible orders merchant customers missed sale price | Community threads: cart conditions, draft orders, POS. | G2 review. |
+| 58 | Shopify export orders CSV columns Discount Amount Lineitem discount Discount Code automatic discount | Discount Code column excludes automatic discounts. Merchants cannot reconcile the three discount fields. | G2 review. |
+| 59 | Immigration Adviser Finder fee index (page fetched) | 15 figures from 10 pages, median and range by route, fuller version planned. | C5 conceded. |

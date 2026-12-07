@@ -43,3 +43,14 @@ One. The Welsh parity monitor is the only idea I could find that passes the nove
 | 17 | Parking appeal predictor | No | Letter and chatbot tools exist, and the appeal grounds are well known (research log 23, 27). |
 | 18 | Planning approval odds, MOT failure rates, Renters' Rights notice checker | No | PlanWatch, MoneySupermarket and CarVerify, and Shelter and LetSafe cover them (research log 24, 26, 28). |
 | 19 | Funeral and probate fee comparison | No | Beyond, Funeral Guide, Funeral Choice, Compare My Move (research log 30, 32). |
+
+## Turn 5 (pitch 4)
+
+| # | Idea (one line) | Survived? | If cut: the reason it died |
+|---|-----------------|-----------|----------------------------|
+| 20 | Business rates check and challenge helper (England and Wales, 2026 revaluation) | No | The official GOV.UK service already compares and takes challenges; agents work no-win-no-fee (research log 37 to 39). |
+| 21 | Single check of UK tradesperson registers (Gas Safe, NICEIC, TrustMark and others) | No | Weak money, UK only, directories cover the demand (research log 40). |
+| 22 | Newsletter sponsorship rate benchmark | No | Paved, beehiiv and SponsorGap already publish benchmarks (research log 44). |
+| 23 | Supplier payment-time checker for freelancers | No | UK and Australian governments run free search tools; league tables exist (research log 47 to 49). |
+| 24 | Photo identifier of non-traditional house types | No | No free one seen, but needs a type database that BRE sells at £75, and I cannot build it from open data. Folded into pitch 4's later scope. |
+| 25 | Street Type Check: postcode search over council non-traditional housing lists | Yes | Becomes pitch 4 (C6). Novelty, money, autonomy, safety and distribution are UNVERIFIED. UK only. |

@@ -82,3 +82,31 @@ Web access: yes. Rows refer to `research-log.md` numbers 60 to 90. Idea 15 came 
 ## Finalists
 
 Only one idea survived, so only one pitch was written, as the turn rules ask. It is the best partial gap I found, not a clean pass. Every other vertical I tested is already served.
+
+# Match 2, turn 3 (claude)
+
+Web access: yes. Rows refer to `research-log.md` numbers 91 to 116. Rows 91 to 98 were logged after a context reset, so their wording is reconstructed. No personal facts about Rhys were used to pick or shape any idea.
+
+## Raw ideas (15)
+
+| # | Idea (one line) | Survived? | If cut: the reason it died |
+|---|-----------------|-----------|----------------------------|
+| 1 | E-invoicing format validator and converter | No | Free validators and converters exist (91). |
+| 2 | EU pay transparency checker for small firms | No | Large vendors and law-firm trackers exist; I found no clear money flow (92). |
+| 3 | CBAM data tool for non-EU exporters | No | The EC and IISD publish tools and guides; gap and buyer unproven (93). |
+| 4 | Product recall aggregator | No | Served: RecallStream, The Recall File and others (94). |
+| 5 | Migration help for closing free tools (Weebly and others) | No | Free converters and free host migrations exist (95, 103). One-off need. |
+| 6 | Platform policy change monitor | No | Served: conductatlas.com and Apify actors (96). |
+| 7 | Independent hosting benchmark | No | Served: Review Signal, WPShout, Themeisle and others (97). |
+| 8 | WordPress plugin ownership change alert | No | Several free plugins already do it (100). |
+| 9 | Shopify app speed impact database | No | Forum studies, hyperspeed.me and Shopify's own test exist (101). |
+| 10 | Post-acquisition SaaS price tracker | No | No buyer-side tracker seen, but no money flow either (102). |
+| 11 | Software review lead marketplace | No | Capterra, Software Advice and G2 hold it (104). |
+| 12 | Vendor-neutral age-check provider chooser (price, platform, law fit) | Yes | Becomes pitch 6 (C8). Every price table found is vendor-written (105, 110). Novelty and money only partly cleared. |
+| 13 | Age-law tracker by country | No | Served: IAPP, Jumio, Tom's Guide, Proton (107). Folded into 12 as links. |
+| 14 | Same chooser pattern for other law-driven purchases (accessibility audits, NIS2 tools) | No | Not tested in this turn. Held back until idea 12 shows the pattern earns. |
+| 15 | Age-check cost calculator on its own | No | Folded into 12; vendors already publish calculators for their own prices (105). |
+
+## Finalists
+
+Only idea 12 survived, so only one pitch was written. It is a partial gap, not a clean pass.

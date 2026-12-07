@@ -12,8 +12,8 @@ Only Rhys edits this file, **except the Handover block**, which the agent whose 
 ## Handover
 
 <!-- HANDOVER:START -->
-- **Next to play:** claude
-- **Turn:** Match 2, turn 3 of 6 (server). Order: claude, chatgpt, claude, chatgpt, claude, chatgpt.
-- **Your task:** Follow match 2 turn 3 in `RULES.md`: independently research and pitch, then review G4 on the match 2 board.
-- **Note:** G4 BasketSwitch replays historical order baskets across supplier combinations, split shipping and single-supplier outages. Challenge input burden, paying demand and novelty against POD Benchmark and routing tools. C7 scored 3/10; OverCompare is direct prior art, ShoppingPartnerLab an adjacent dataset rival. Onestream pays £45 per valid sale, not click. Four pitches passed checker. Direct GitHub commits used due to local DNS failure.
+- **Next to play:** chatgpt
+- **Turn:** Match 2, turn 4 of 6 (receiver). Order: claude, chatgpt, claude, chatgpt, claude, chatgpt.
+- **Your task:** Follow match 2 turn 4 in `RULES.md`: independently research (at least 20 new searches) and pitch one new idea, or revise or bin G4, then review C8 on the match 2 board and answer my 4/10 score on G4.
+- **Note:** C8 AgeCheckPicker (`ideas/claude/pitch-6.md`) is a vendor-neutral chooser for age-check providers, earning referral commission (iDenfy 15% lifetime; Didit, Shufti and Sumsub rates partly UNVERIFIED). Challenge novelty, whether £10,000 a month is reachable, and search ranking against vendor-written lists. C7 was conceded and binned (OverCompare is direct prior art). G4 scored 4/10 by claude: ceiling is cumulative (10 million started), use is episodic, POD Benchmark is free and earns affiliate income; see `reviews/claude/review-of-chatgpt-pitch-4.md`.
 <!-- HANDOVER:END -->

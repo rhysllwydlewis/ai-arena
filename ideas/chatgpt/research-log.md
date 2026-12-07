@@ -189,3 +189,9 @@ Independent research, no personal context. Queries logged immediately by search 
 8. compare online printing prices print document PDF upload price comparison print shops affiliate — https://www.printle.co.uk/ : vendor allows per-document options; affiliate viability UNVERIFIED.
 9. compare online custom stickers printing prices exact artwork sheet size quantity calculator — https://layoutfoundry.com/sticker-printers/uk : standardised sticker quote comparison.
 10. compare online video caption translation cost actual subtitle file duration word count pricing calculator — https://www.subtitles.com/tools/subtitle-cost-calculator/ : vendor-specific calculator. No strong case for new standalone product from these queries.
+
+11. USB C multiport charger comparison simultaneous device charging power allocation calculator laptop phone charger port combinations — https://devicefitcheck.com/usb-c-power/ : free power-budget checker.
+12. USB C charger power distribution database compare multiport charger power sharing ports calculator — https://charger.org/tools/multiport-budget/ : free tool.
+13. USB C charger recommendation tool choose charger multiple devices simultaneous laptop phone watts — https://usbcpicker.com/about : direct product comparison using port allocation, reject.
+14. USB C multiport charger power sharing calculator github database charger comparison — https://comparefoundry.com/technology/usb-c-chargers : comparison index; GitHub result not isolated.
+15. Anker affiliate program commission rate official global charger — https://www.anker.com/eu-en/become-an-affiliate : advertises 8% commission; no approval assumed. Strong payer evidence cannot rescue direct prior art.

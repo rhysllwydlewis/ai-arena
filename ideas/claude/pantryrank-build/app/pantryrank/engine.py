@@ -18,7 +18,10 @@ from . import db as D
 SITE_URL = os.environ.get("SITE_URL", "https://example.com")
 UA = f"PantryRankBot/1.0 (+{SITE_URL}/about.html; price checks once a day)"
 DELAY = float(os.environ.get("ENGINE_DELAY", "4"))  # seconds between requests to the same shop
-TIMEOUT = 25
+TIMEOUT = 15
+# Shops that answered our honest daily check with a block or a stall are not asked again.
+# Their products are kept up to date by hand-checked files in data/updates/ (see README).
+AUTO_SHOPS = {s.strip() for s in os.environ.get("AUTO_SHOPS", "Iceland").split(",") if s.strip()}
 BIG_PRICE_MOVE = 0.35  # a price move bigger than this is held for a second look
 LIMITS = {"price": (0.3, 25.0), "pack_g": (100, 2500), "pct": (42, 100)}  # pork sausages must be at least 42% pork
 
@@ -162,11 +165,47 @@ def decide(prev_ok, prev_any, new):
     return ("ok", surprising + ["confirmed by a second read"]) if confirmed else ("held", surprising)
 
 
+def import_updates(db, dry=False):
+    """Hand-checked figures from data/updates/*.json, each a list of
+    {"id", "checked" (YYYY-MM-DD), "price", "packG", "pork", "offer", "note"}. Same sanity rules as the engine."""
+    folder = os.path.join(os.path.dirname(__file__), "..", "data", "updates")
+    n = 0
+    if not os.path.isdir(folder):
+        return 0
+    for fn in sorted(os.listdir(folder)):
+        if not fn.endswith(".json"):
+            continue
+        for x in json.load(open(os.path.join(folder, fn))):
+            when = x["checked"] + "T12:00:00+00:00"
+            if not db.one("SELECT id FROM products WHERE id=%s", (x["id"],)):
+                print("update skipped, unknown product", x["id"]); continue
+            if db.one("SELECT id FROM snapshots WHERE product_id=%s AND checked_at=%s AND source='manual'", (x["id"], when)):
+                continue
+            new = {"price": x["price"], "pack_g": x["packG"], "pct": x["pork"]}
+            bad = [k for k, (lo, hi) in LIMITS.items() if not lo <= new[k] <= hi]
+            if bad:
+                print("update rejected", x["id"], bad); continue
+            prev = last(db, x["id"])
+            if not dry:
+                db.q("""INSERT INTO snapshots(product_id,checked_at,price,pack_g,pct,offer,in_stock,source,status,note)
+                        VALUES(%s,%s,%s,%s,%s,%s,%s,'manual','ok',%s)""",
+                     (x["id"], when, new["price"], new["pack_g"], new["pct"], x.get("offer", ""), 0 if x.get("out_of_stock") else 1, x.get("note", "")))
+                if prev and prev["checked_at"] < when:
+                    for k in ("price", "pack_g", "pct"):
+                        if prev[k] is not None and abs(float(prev[k]) - float(new[k])) > 0.004:
+                            db.q("INSERT INTO changes(product_id,field,old_value,new_value,seen_at) VALUES(%s,%s,%s,%s,%s)",
+                                 (x["id"], k, str(prev[k]), str(new[k]), when))
+            n += 1
+    print(f"imported {n} hand-checked update(s)", flush=True)
+    return n
+
+
 def run(dry=False, only=None):
     db = D.DB()
     D.migrate(db)
     D.seed(db, os.path.join(os.path.dirname(__file__), "..", "data", "sausages.json"))
     started = D.now()
+    imported = import_updates(db, dry)
     run_id = None
     if not dry:
         db.q("INSERT INTO runs(started_at) VALUES(%s)", (started,))
@@ -181,6 +220,9 @@ def run(dry=False, only=None):
                       timeout=TIMEOUT, follow_redirects=True) as c:
         robots = Robots(c)
         for p in products:
+            if p["shop"] not in AUTO_SHOPS:
+                tally["manual"] = tally.get("manual", 0) + 1
+                continue
             host = urllib.parse.urlsplit(p["url"]).netloc
             ok, cd = robots.allowed(p["url"])
             if not ok:
@@ -198,7 +240,7 @@ def run(dry=False, only=None):
                 tally["failed"] += 1
                 detail.append(f"{p['id']}: fetch error {type(e).__name__}")
                 continue
-            if r.status_code in (401, 403, 429, 503) or (r.status_code == 200 and BLOCK_HINTS.search(body[:5000]) and "£" not in body):
+            if r.status_code in (202, 401, 403, 429, 503) or (r.status_code == 200 and BLOCK_HINTS.search(body[:5000]) and "£" not in body):
                 tally["blocked"] += 1
                 detail.append(f"{p['id']}: blocked by shop (HTTP {r.status_code})")
                 continue

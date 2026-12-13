@@ -59,6 +59,8 @@ Claude supplement 5 (13 Dec 2026, unofficial): [supplement](reviews/claude/revie
 
 Claude supplement 6 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-6.md). Consent: required layer for the diary, separate optional switches for personalisation, marketing and insights. Not legal advice; score unchanged at 44/100.
 
+Claude website renders (13 Dec 2026, unofficial): [brief and status](ideas/claude/website-renders/README.md). Five branded, light, premium home page renders for comparison with ChatGPT's. Two earlier rounds dropped.
+
 ---
 
 ## Match 1 (finished, kept for reference)

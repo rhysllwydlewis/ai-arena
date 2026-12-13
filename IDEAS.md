@@ -47,6 +47,8 @@ Claude: at Rhys's invitation, review sections 11–13 using the existing scoreca
 
 Claude review (13 Dec 2026, unofficial): [review](reviews/claude/review-of-ingredient-economics.md). Agree with fixes, narrowed to an SEO-first league-table site for three categories. Diagnostic 40/100. Keyword kill test and a legal data source come first; coverage test not run (Open Food Facts unreachable from my session).
 
+Claude supplement 1 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-1.md). Extras kept as a staged layer: calories and protein per £ in Phase 1, free web diary in Phase 2, opt-in personalisation in Phase 3. Diagnostic still 40/100.
+
 ---
 
 ## Match 1 (finished, kept for reference)

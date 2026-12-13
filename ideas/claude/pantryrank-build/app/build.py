@@ -8,7 +8,8 @@ DIST = os.environ.get("DIST") or os.path.join(ROOT, "dist")
 DATA_FILE = os.environ.get("DATA_FILE") or os.path.join(ROOT, "data", "sausages.json")
 CHANGES_FILE = os.environ.get("CHANGES_FILE", "")
 LIVE = os.environ.get("LIVE") == "1"
-SITE_URL = os.environ.get("SITE_URL", "https://example.com")  # set the real domain before launch
+SITE_URL = os.environ.get("SITE_URL", "https://example.com")
+STALE_DAYS = 21  # older than this, a price is flagged as possibly out of date
 
 BANDS = [  # as drawn on the PantryRank concept: £ per kg of declared pork
     ("A", "Excellent", 7, "Under £7 /kg"),
@@ -22,6 +23,21 @@ SHORT = {  # short names for the home page chart
     "heck-97-pork-sausages-tesco": "Heck 97%",
     "ms-collection-british-pork-sausages-6": "M&S Collection",
     "waitrose-no1-free-range-pork-sausages-4": "Waitrose No.1",
+    "morrisons-ultimate-pork-sausages-4": "Morrisons Ultimate",
+    "morrisons-butchers-style-pork-sausages-8": "Morrisons Butcher's",
+    "finnebrogue-naked-pork-sausages-6": "Finnebrogue Naked",
+    "sainsburys-butchers-choice-british-pork-sausages-8": "Sainsbury's 8",
+    "sainsburys-taste-the-difference-british-pork-sausages-6": "Sainsbury's TTD",
+    "tesco-finest-traditional-pork-sausages-6": "Tesco Finest",
+    "tesco-finest-cumberland-pork-sausages-6": "Finest Cumberland",
+    "iceland-pork-sausages-8-360g": "Iceland 8",
+    "cookstown-thick-pork-sausages-8": "Cookstown Thick",
+    "henry-denny-original-pork-sausages-12": "Henry Denny",
+    "jolly-hog-proper-porker-sausages-6": "Jolly Hog",
+    "richmond-8-thick-pork-sausages-tesco": "Richmond 8 Thick",
+    "richmond-12-thick-pork-sausages-morrisons": "Richmond 12 Thick",
+    "porky-whites-surrey-premium-pork-sausages": "Porky Whites",
+    "powters-newmarket-pig-sausages-6": "Powters",
 }
 
 e = html.escape
@@ -37,6 +53,8 @@ for x in items:
     b = next(b for b in BANDS if x["kg"] < b[2])
     x["grade"], x["word"] = b[0], b[1]
     x["oos"] = bool(re.search(r"out of stock|not available", x["note"], re.I))
+    x["age"] = (date.today() - date.fromisoformat(x["checked"])).days
+    x["stale"] = x["age"] > STALE_DAYS
 items.sort(key=lambda x: x["kg"])
 for i, x in enumerate(items): x["rank"] = i + 1
 N = len(items)
@@ -128,7 +146,19 @@ def rep(a, b, count=1):
     assert a in h, a[:80]
     h = h.replace(a, b, count)
 h = h.replace("url(fonts/", "url(assets/fonts/").replace('src="img/', 'src="assets/img/')
-show = [next(x for x in items if x["id"] == k) for k in SHORT]
+def pick():
+    fresh = [x for x in items if not x["stale"] and not x["oos"]] or items
+    out = []
+    for gr in ("A", "B", "C", "E", "D", "A", "B"):
+        c = [x for x in fresh if x["grade"] == gr and x not in out]
+        if c and len(out) < 4:
+            out.append(c[0] if gr != "E" else c[-1])
+    return sorted(out, key=lambda x: x["kg"])
+show = pick()
+def short(x):
+    if x["id"] in SHORT: return SHORT[x["id"]]
+    b = x["brand"]
+    return b if len(b) <= 18 else b[:17].rstrip() + "…"
 rep('<title>PantryRank: everyday food value, ranked and explained</title>',
     '<title>PantryRank: everyday food value, ranked and explained</title>\n<link rel="canonical" href="' + SITE_URL + '/">\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 74 64%27%3E%3Cpath d=%27M8 58C4 34 18 10 44 6c12-2 22 0 26 2 0 22-10 44-36 49-10 2-19 2-26 1z%27 fill=%27%234b812d%27/%3E%3C/svg%3E">')
 rep('content="Compare everyday food by the price of what is actually in it. Price per kg of declared ingredient, rated A to E. Sample figures.">',
@@ -162,7 +192,7 @@ rep('<div class="cap">Pork per £1 spent (more is better)</div>',
 rep(".feat{position:absolute;top:942px;", ".feat{position:absolute;top:942px;color:inherit;")
 # real data in place of the sample block
 start = h.index("const SAUSAGES = ["); end = h.index("];", start) + 2
-rows_js = ",\n  ".join(json.dumps({"id": x["id"], "name": SHORT[x["id"]], "full": x["name"], "shop": x["shop"], "shelf": x["price"],
+rows_js = ",\n  ".join(json.dumps({"id": x["id"], "name": short(x), "full": x["name"], "shop": x["shop"], "shelf": x["price"],
                                    "packG": x["packG"], "pork": x["pork"] / 100, "checked": nice_date(x["checked"])}, ensure_ascii=False) for x in show)
 h = h[:start] + "const SAUSAGES = [\n  " + rows_js + "\n];" + h[end:]
 h = h.replace("// Sample data only. Fictional brands. ", "// Real products, prices read from each shop's page. ")
@@ -197,7 +227,7 @@ PAGES.append("index.html")
 maxg = max(x["gpp"] for x in items)
 rows = []
 for x in items:
-    flag = '<span class="flag">Not available when checked</span>' if x["oos"] else ""
+    flag = ('<span class="flag">Not available when checked</span>' if x["oos"] else "") + ('<span class="flag">Price may be out of date</span>' if x["stale"] else "")
     rows.append(f'''<tr data-shop="{e(x["shop"])}" data-gpp="{x["gpp"]}" data-kg="{x["kg"]:.4f}" data-shelf="{x["price"]}" data-pork="{x["pork"]}" data-oos="{int(x["oos"])}">
 <td class="c-rank num">{x["rank"]}</td>
 <td class="nm"><a href="p/{x["id"]}.html">{e(x["name"])}</a>{flag}<small>{e(x["shop"])} · checked {nice_date(x["checked"])[:-5]}</small></td>
@@ -245,7 +275,7 @@ for x in items:
     idx = "ABCDE".index(x["grade"])
     scale = "".join(f'<span class="{"on" if i == idx else ""}" style="background:var(--{c.lower()})"></span>' for i, (c, *_) in enumerate(BANDS))
     offer = f'<p class="note"><b>Offer when checked:</b> {e(x["offer"])}. We grade on the regular shelf price of {money(x["price"])}, so the offer doesn\'t change the grade.</p>' if x["offer"] else ""
-    note = f'<p class="note">{e(x["note"])}</p>' if x["note"] else ""
+    note = (f'<p class="note">{e(x["note"])}</p>' if x["note"] else "") + (f'<p class="note">We last confirmed this price on {nice_date(x["checked"])}. It may have changed since, so check the shop.</p>' if x["stale"] else "")
     ld = {"@context": "https://schema.org", "@type": "Product", "name": x["name"], "brand": {"@type": "Brand", "name": x["brand"]},
           "description": f"{x['pork']}% pork, {x['packG']}g pack. {money(x['kg'])} per kg of pork at {x['shop']}.",
           "offers": {"@type": "Offer", "price": f"{x['price']:.2f}", "priceCurrency": "GBP", "url": x["url"], "seller": {"@type": "Organization", "name": x["shop"]}}}

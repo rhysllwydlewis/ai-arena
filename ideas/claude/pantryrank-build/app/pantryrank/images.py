@@ -125,25 +125,45 @@ class OFFClient:
         self.t[kind] = time.time()
 
     def search(self, terms):
+        """Open Food Facts' classic search; when it's busy (it often answers 503), their newer search service."""
         self._wait("search", SEARCH_GAP)
-        r = self.c.get(f"{OFF}/cgi/search.pl", params={
-            "search_terms": terms, "search_simple": 1, "action": "process", "json": 1, "page_size": 50, "fields": FIELDS,
-            "tagtype_0": "countries", "tag_contains_0": "contains", "tag_0": "united-kingdom"})
-        r.raise_for_status()
-        return r.json().get("products", [])
+        try:
+            r = self.c.get(f"{OFF}/cgi/search.pl", params={
+                "search_terms": terms, "search_simple": 1, "action": "process", "json": 1, "page_size": 50, "fields": FIELDS,
+                "tagtype_0": "countries", "tag_contains_0": "contains", "tag_0": "united-kingdom"})
+            r.raise_for_status()
+            return [flat(c) for c in r.json().get("products", [])]
+        except (httpx.HTTPStatusError, httpx.TransportError, ValueError):
+            self._wait("search", SEARCH_GAP)
+            r = self.c.get("https://search.openfoodfacts.org/search", params={
+                "q": terms, "page_size": 50, "langs": "en", "fields": FIELDS})
+            r.raise_for_status()
+            return [flat(c) for c in r.json().get("hits", [])]
 
     def product(self, code):
         self._wait("read", READ_GAP)
         r = self.c.get(f"{OFF}/api/v2/product/{code}", params={"fields": FIELDS})
         r.raise_for_status()
         j = r.json()
-        return j.get("product") if j.get("status") == 1 else None
+        return flat(j["product"]) if j.get("status") == 1 and j.get("product") else None
 
     def image(self, url):
         self._wait("image", IMAGE_GAP)
         r = self.c.get(url)
         r.raise_for_status()
         return r.content
+
+
+def flat(c):
+    """Field values as plain strings, whichever search service answered."""
+    out = {}
+    for k, v in (c or {}).items():
+        if isinstance(v, dict):
+            v = v.get("en") or v.get("main") or next(iter(v.values()), "")
+        if isinstance(v, list):
+            v = ", ".join(str(x) for x in v)
+        out[k] = "" if v is None else (v if isinstance(v, str) else str(v))
+    return out
 
 
 def square_jpeg(raw, size=480):
@@ -201,8 +221,10 @@ def due(db, key, force):
     if not r:
         return True
     import datetime as dt
-    age = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(r["tried_at"])).days
-    return age >= (REFRESH_DAYS if r["status"] == "ok" else RETRY_DAYS)
+    hours = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(r["tried_at"])).total_seconds() / 3600
+    if r["status"] == "error":  # the other side was busy or down: try again at the next daily run
+        return hours >= 0.5
+    return hours >= 24 * (REFRESH_DAYS if r["status"] == "ok" else RETRY_DAYS)
 
 
 def config():
@@ -265,7 +287,11 @@ def product_photos(db, off, cfg, force=False, only=None, log=print):
             if not best:
                 bkey = norm(row["brand"]).strip()
                 if bkey not in pool_cache:
-                    pool_cache[bkey] = off.search(f"{row['brand']} pork sausages")
+                    try:
+                        pool_cache[bkey] = off.search(f"{row['brand']} pork sausages")
+                    except httpx.HTTPError as e:
+                        log(f"photo search for {row['brand']} failed: {e}")
+                        pool_cache[bkey] = []
                 pool = {c["code"]: c for c in pool_cache[bkey] if c.get("code")}
                 for c in off.search(re.sub(r"\b\d+\s*(pack|g)\b|\bx\d+\b", "", row["name"], flags=re.I)):
                     if c.get("code"):

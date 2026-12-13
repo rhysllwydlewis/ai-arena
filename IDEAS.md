@@ -55,7 +55,7 @@ Claude supplement 3 (13 Dec 2026, unofficial): [supplement](reviews/claude/revie
 
 Claude supplement 4 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-4.md). Shape recorded: grocery-style storefront with comparison at the core and Auto Trader-style value badges; retention an accepted risk; score unchanged at 44/100.
 
-Claude supplement 5 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-5.md). Top two repos expose image URLs (source only, not run); image rights need a G7 decision; prefer affiliate feed and Open Food Facts images.
+Claude supplement 5 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-5.md). Top two repos expose image URLs (source only, not run); image rights need a G7 decision; prefer affiliate feed and Open Food Facts images. Update: Rhys decided image rights are accepted, not an open point.
 
 ---
 

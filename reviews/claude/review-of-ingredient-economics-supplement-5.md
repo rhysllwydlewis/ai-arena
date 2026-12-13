@@ -29,3 +29,12 @@ So the two best rungs both return an image link. This supports the plan. Treat i
 ## Effect
 
 No score change (44/100). It helps the storefront look, and it adds one more thing to confirm under G7.
+
+## Decision from Rhys (13 Dec 2026): image rights are not a concern
+
+Rhys has decided not to treat image rights as an issue. The site does not exist yet, product pictures of ordinary groceries are widely shown online, and he does not expect it to matter. This supersedes the rights section above.
+
+- **Recorded as an accepted risk, not an open point before launch.** The G7 note on images is closed by the judge's decision. It does not change the score.
+- For the record, the pictures still belong to the retailers or brands, so the risk is accepted rather than absent. If a retailer or brand ever objects, the fix is to remove the image.
+- **Practical effect:** use whichever image link the repos return. No licence tracking per image. The 100-product test only needs to record whether each product has an image and whether it loads.
+- Scraping terms (the rest of G7) are a separate matter and are unchanged.

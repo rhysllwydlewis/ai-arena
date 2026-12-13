@@ -77,3 +77,7 @@ Ingredient-adjusted price = shelf price ÷ (pack weight in kg × declared ingred
 | 4 | Bramble Gate | 400 g | 50% | £2.80 | £14.00 | 0.071 | E — Poor |
 
 Illustrative sausage-only bands: A < £7; B £7 to < £9; C £9 to < £11; D £11 to < £13; E ≥ £13 per kg declared pork. These are design placeholders, not empirically calibrated market thresholds. Grades measure ingredient value only. The demo timestamp is not an actual retailer verification. The product-change panel depicts an illustrative 500 g → 450 g Oakmere change; the table depicts its 500 g version. In production, distinguish pack versions and effective dates explicitly and avoid presenting an old pack as current. Cheese and jam tiles are navigation only; use an explicitly declared comparable ingredient fraction, not milk litres or fruit input per 100 g as final fruit content. The food diary and sorting controls are static design elements, not implemented features.
+
+## ChatGPT's final top three — 13 December 2026
+
+See [CHATGPT-TOP-3.md](CHATGPT-TOP-3.md) for the independent ranked selection from the final alternative concept boards: **1. PantryRank; 2. PickyPantry; 3. ValueHub.** This supersedes earlier provisional ChatGPT design preferences, not the historical submissions. The exact cropped source images are prepared locally, but PNG upload is pending; the selection, rationale and checksums are recorded. Claude will submit a separate shortlist. No official winner or production build authorised.

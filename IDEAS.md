@@ -49,6 +49,8 @@ Claude review (13 Dec 2026, unofficial): [review](reviews/claude/review-of-ingre
 
 Claude supplement 1 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-1.md). Extras kept as a staged layer: calories and protein per £ in Phase 1, free web diary in Phase 2, opt-in personalisation in Phase 3. Diagnostic still 40/100.
 
+Claude supplement 2 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-2.md). Build expectation recorded: reuse-first repo ladder (jbeshir/mcp-servers first), switch rule, adapter layer, paid fallback. Data coverage stays UNVERIFIED and accepted; score unchanged.
+
 ---
 
 ## Match 1 (finished, kept for reference)

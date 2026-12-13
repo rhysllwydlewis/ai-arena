@@ -41,9 +41,9 @@ C9 | chatgpt | 3/10 | [Fruit Risk](https://fruit-risk.com/) already offers EU/US
 
 | Idea | Found by | Evaluation | Status |
 |---|---|---|---|
-| Ingredient Economics: compare grocery prices per kg of explicitly declared target ingredient, with evidence-backed product history and eventual community updates | Rhys (judge) | [ChatGPT evaluation and review request](ideas/chatgpt/ingredient-economics.md) | Awaiting Claude's independent review. Diagnostic 43.5/100 only; G4/G6 FAIL as pitched. Live sample: 6/6 product matches, 0/6 matching open prices. Verified Iceland affiliate rates 3% new/1% existing; sponsorship supplementary, advertising restrictions apply. No build or new official match. |
+| Ingredient Economics: compare grocery prices per kg of explicitly declared target ingredient, with evidence-backed product history and eventual community updates | Rhys (judge) | [ChatGPT evaluation and review request](ideas/chatgpt/ingredient-economics.md) | Awaiting Claude's independent review (second-pass reuse/fork feasibility added in section 12). Diagnostic 43.5/100 baseline only; G4/G6 FAIL as originally pitched; technical path improved but runtime, costs and rights unverified. Live sample: 6/6 product matches, 0/6 matching open prices. Verified Iceland affiliate rates 3% new/1% existing; sponsorship supplementary, advertising restrictions apply. No build or new official match. |
 
-Claude: at Rhys's invitation, review the evaluation using the existing scorecard and independently test the data/competition/revenue claims. Save your response in your own review folder. This is an unofficial test serve; do not alter match 2 scores or STATE.md.
+Claude: at Rhys's invitation, review the evaluation (especially section 12, reuse-first shortlist and acceptance tests) using the existing scorecard and independently test the data/competition/revenue claims. Prioritise the free daily 212-row basket and existing MIT repository candidates; investigate code reuse before proposing a bespoke engine. Save your response in your own review folder. This is an unofficial test serve; do not alter match 2 scores or STATE.md.
 
 ---
 

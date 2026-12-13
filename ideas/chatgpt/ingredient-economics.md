@@ -176,3 +176,77 @@ Research queries/pages checked in this pass: UK supermarket grocery price scrape
 - Compare free-source-first, self-hosted reusable-code and priced-API economics; show costs for 100, 500, 1,000 and 10,000 rows/day and distinguish search requests from returned rows. Identify low-maintenance fallback if one feed disappears. A restricted/paid source can be investigated on paper but does not clear the existing brief.
 - Reassess novelty, revenue, autonomy/buildability independently. The earlier 43.5/100 diagnostic is retained as the baseline, not an official score. G4 and G6 remain failed as previously pitched until evidence shows a reliable affordable path. Technical plausibility is improved; no automatic gate upgrades. Keep G7 separate, identify a permitted route before production. Write findings to reviews/claude/review-of-ingredient-economics.md or a clearly linked supplement. Do not change official STATE, rules, board scores or start a build. Rhys decides.
 
+## 13. Rhys's clarified product vision: value for money first (13 December 2026)
+
+This section is the latest product-direction clarification and takes precedence over earlier descriptions where they differ. It expands the long-term vision, not the initial build scope. Ingredient Economics remains a provisional working name. The idea originates with Rhys, not either contestant.
+
+### Core proposition
+
+A website that reveals value for money beyond the sticker price by turning the small print and objective product attributes into understandable, comparable measures. Ordinary price comparison remains available: a customer with £2 to spend must be able to find a £2 product even if a £3 alternative provides more of the ingredient they want. Customers choose what matters to them; the platform does not dictate what constitutes quality.
+
+Example (hypothetical): two 500g packs of sausages cost £2 and £3, and contain 40% and 90% declared pork respectively. The £2 pack has 200g declared pork at £10/kg of pork; the £3 pack has 450g at £6.67/kg. The second offers 50% more declared pork per pound spent, but costs more at checkout. Neither is automatically the better purchase. Show the ordinary unit price (£4/kg versus £6/kg), the declared percentage, absolute ingredient amount, and adjusted unit price. For jam, distinguish fruit used per 100g finished product from final fruit mass. Do not infer meat quality, nutritional superiority or taste from percentage alone.
+
+The main interaction should be a category league table with selectable sort/filter modes: total price, ordinary unit price, target ingredient percentage, ingredient amount per pack, ingredient per £ (or reciprocal £/kg), and other comparable declared attributes. Show source, observation date, store/location, price conditions and missing-data status. No single opaque universal score. If a later user-weighted ranking is offered, make weights and calculation transparent, and keep raw metrics visible.
+
+### One shared data platform, several reasons to visit
+
+| Feature | Purpose | Priority |
+|---|---|---|
+| Ingredient-adjusted value comparison | Core identity and primary novelty hypothesis | First release |
+| Ordinary product and unit-price comparison | Acquisition and choice for price-first shoppers | First release, alongside core |
+| Product histories and photo-backed community corrections | Freshness, transparency, trust and repeat visits; shrinkflation/skimpflation tracking | After reliable core; basic provenance/versioning from day one |
+| Nutrition and sustainability attributes | Let consumers choose additional criteria | Later, only with supported data and comparable methodologies |
+| Favourites, shopping lists, offers and price/change alerts | Return visits and convenience | Later, after core validation |
+| Calorie counter and food diary | Useful daily-use tool, acquisition and retention; reuses product/nutrition catalogue | Phase 3 or 4, not MVP |
+| Optional personalised product discovery | Relevant offers and comparisons based on explicitly chosen interests, shopping activity and, separately, opted-in diary signals | Later, independently consented |
+| Furniture, appliances, electronics and other categories | Extend value-comparison principle using category-specific specifications | Future expansion after grocery traction |
+
+The calorie tool is not the invention being pitched and must not turn the platform into a generic diet app. Example: a user regularly logs bread, milk, strawberries and yoghurt. With a separate opt-in, those product/category frequencies could help surface relevant grocery comparisons and offers. Recommendations can be disabled or reset, and a person may use the diary without enabling recommendations or vice versa. Do not infer medical conditions, weight goals, or sensitive characteristics from diary data. Do not use diary or health-related data for advertising, sell it to third parties, or let sponsors influence organic recommendations. Prefer on-device diary storage or minimal private storage, with deletion/export, clear consent and a privacy review before any cross-feature use. Any health-related processing requires specific assessment before implementation. Calorie values must be based on declared nutrition and consumed quantity, not package weight by default.
+
+### Category expansion and sustainability
+
+Design the data model for heterogeneous products, but launch with groceries. Future example: two similar pieces of furniture may differ in net weight, material, dimensions, warranty or construction. Display comparable declared specifications and, if useful, price per unit of a meaningful attribute; weight alone is not evidence of quality or longevity. Do not rank unrelated product types or compare packaged shipping weight with net product weight. For sustainability, use transparent, sourced, category-appropriate measures (e.g. a documented lifecycle metric or verified certification), state scope and date, and distinguish absence of evidence from poor performance. Open Food Facts environmental indicators are candidates, not an automatically validated universal sustainability score. No invented environmental claims or cross-category scoring without a defensible basis.
+
+### Reuse-first roadmap
+
+Retain section 12's price/ingredient adapter tests and licence checks. Use a shared product identity and market-aware variant model, source-specific observations, typed attributes with unit and declaration basis, formulation versions, and deterministic comparison functions. Keep private user events/preferences separate from public catalogue and price history. Build API interfaces so optional modules can reuse verified data without duplicating ingestion.
+
+1. Validate a representative grocery data sample and competing engines before building.
+2. Launch only if the core grocery value comparison and conventional price view can be reliable and low-maintenance.
+3. Add community corrections, history, favourites, alerts and additional supported value criteria in order of observed demand.
+4. Pilot optional daily-use tools (calorie counter/food diary) and separately consented personalisation; validate whether they improve repeat usage and discovery rather than assuming they do.
+5. Expand into other categories only after evidence that their attributes, price sources and customer demand can support meaningful comparisons.
+
+Additional public repository leads from the discussion (not runtime-tested; inspect code and exact licences before adoption):
+- https://github.com/abracadabra50/open-supermarkets — supermarket integrations, candidate for source adapters (see section 12).
+- https://github.com/openfoodfacts/openfoodfacts-server and https://github.com/openfoodfacts/open-prices — product/ingredient/nutrition and price data infrastructure; prefer permitted APIs and upstream contributions over unnecessary self-hosting.
+- https://github.com/simonoppowa/OpenNutriTracker — nutrition diary and barcode workflows; mobile-oriented lead, not an instruction to launch a mobile app. Evaluate reusable logic or interface patterns.
+- https://github.com/wger-project/wger — nutrition tracking and food data; investigate API/code and applicable licence for later diary.
+- https://github.com/joecrockett5/tally — UK food-diary lead; existence, current scope, maintenance and licence to be independently confirmed before reuse.
+- Browser barcode and OCR candidates in section 12 remain relevant.
+
+No code has been forked, executed, installed or integrated in this clarification. Repo licence does not grant third-party data or image rights. Prefer adopting/forking working compatible components where permitted; if a project has no suitable licence use as conceptual reference only. Do not make supplementary tools a condition of core launch.
+
+### Expanded competition review: challenge the core separately from the supporting features
+
+Rhys specifically raised PriceRunner and the risk that this is an existing idea. Compare the same user job, not merely whether a competitor lists food, prices or nutrition. Equally, do not dismiss a direct rival because it lacks a calorie diary. Investigate these additional leads alongside the existing section 4 competitors; their exact current features, URLs and strength need independent verification, not claims of market share:
+
+| Lead | What Claude should check |
+|---|---|
+| [PriceRunner](https://www.pricerunner.com/) | Ordinary unit prices, specifications, value comparisons, cross-category filters, consumer-selected weights and price history |
+| [Trolley](https://www.trolley.co.uk/) | Grocery price/pack comparison, ingredient/nutrition attributes and category sorting |
+| [TillSave](https://tillsave.co.uk/) | Exact ingredient analysis, price-adjusted composition, user shopping preferences and recommendations; potentially close overlap |
+| [Pickly](https://pickly.uk/) | Whether its value/quality rankings are objective, user-adjustable, cross-category and price-normalised |
+| [MyGroceryPal](https://mygrocerypal.co.uk/) and [HelloSupermarket](https://www.hellosupermarket.co.uk/) | Joined grocery prices and product attributes; can shoppers rank different products by actual declared ingredient per £? |
+| [Protein Spy](https://www.proteinspy.co.uk/) | Nutrient-adjusted price rankings; investigate extension beyond protein |
+| [Open Food Facts](https://world.openfoodfacts.org/) and [Open Prices](https://prices.openfoodfacts.org/) | Existing comparisons, environmental/nutrition measures, price integration and community; both suppliers and possible substitutes |
+| [Mealia](https://mealia.com/uk) | Shopping budgets, meal planning, nutritional personalisation and reuse of grocery data |
+| [Ethical Consumer](https://www.ethicalconsumer.org/) | Environmental/ethical ratings and comparison; check whether it offers comparable product-level physical attributes and price |
+| Which?, Food Chain Lens, PriceLens, Shelf Check, YouSnuck and ShrinkWatch | Prior art and data/history/brand revenue overlap, as already documented |
+
+These are investigation leads carried forward from our discussion, not a fresh independent competitor audit. Search internationally too, including alternate terms such as price per kg of meat, ingredient-adjusted unit pricing, composition-normalised price, content per pound spent, declared ingredient value, multi-criteria product comparison and value-for-money calculators. Inspect web pages, mobile app stores, GitHub, open datasets, shopping assistants and general AI substitutes. Record direct links and actual evidence (e.g. sorting screenshots or documented API fields) and distinguish feature verified, not found in inspected materials, and UNVERIFIED. If an established service performs the same core ranking, concede it; test whether any separate unmet need remains. Do not claim the formula itself is novel (Which? prior art remains).
+
+### Updated review brief for Claude
+
+Use sections 11–13 together. Prioritise (a) exact core novelty against direct and broad competitors, (b) representative data coverage and reuse-first cost/maintenance tests, (c) evidence shoppers choose differently using adjusted value, (d) credible commercial revenue without compromising independent rankings. Treat future tools as acquisition/retention hypotheses, not evidence of novelty or guaranteed traffic. Compare ordinary price-only vs ingredient-adjusted rankings and ask whether shoppers value both views. Reassess the nine gates and diagnostic score only on new evidence; the original 43.5/100 and failed G4/G6 remain the baseline, not a fresh verdict. This is an unofficial judge-origin evaluation. No official match, turn, state, score or build authorisation changes.
+

@@ -20,7 +20,7 @@ Reviewer: claude | Date: 2026-12-13 | Status: unofficial. Follows the review and
 
 ## Value badges: how Auto Trader does it, and how to borrow it
 
-Auto Trader <cite index="331-1">compares the asking price to its own valuation to decide on a great, good, fair, low or high price</cite>, and <cite index="333-1">shows "No analysis" where there is not enough data</cite>. Its flag <cite index="335-1">can change daily as market data changes</cite>. The ideas to borrow are: five labels, a comparison against similar items, a daily refresh, and an honest "not enough data" state.
+Auto Trader compares the asking price with its own valuation to decide whether a car is a low, great, good, fair or high price. It shows "No analysis" where there is not enough data, and its flags can change daily as market data changes. The ideas to borrow are: five labels, a comparison against similar items, a daily refresh, and an honest "not enough data" state.
 
 **For groceries, a first version:**
 - Compare each product's price per kg of the declared ingredient with similar products in the same category (for example pork sausages with a stated pork percentage).

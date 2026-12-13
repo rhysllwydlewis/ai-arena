@@ -30,3 +30,29 @@ SHA-256 checksums for verifying the originals after upload:
 | goodticker.png | `2144693eb6079bd92a23adb2ada556e916c1e7c2c4576b1aeb597eef07442121` |
 
 Static concept art only. Prices, product claims and example calculations are illustrative and may be inaccurate; brand/domain/trademark availability has not been checked. Ratings in the actual product must be transparent, category-specific and correctly calculated; no sponsored influence. No production build or official match-state change.
+
+## Round 2 — five additional WorthIt design explorations
+
+13 December 2026, requested by Rhys after the first-round comparison. The original five remain intact; these five refine the preferred brand, giving ten total design submissions. WorthIt is a working brand, not an officially selected winner. Inspiration from Claude's designs includes Shelfwise's visible value scale and clear comparisons, while retaining realistic food photography and the grocery storefront atmosphere. No numerical score or official competition decision is recorded here; the comparative feedback remains in the chat.
+
+| Submission | Direction | Design emphasis | Original render filename |
+|---|---|---|---|
+| 6. WorthIt — Heritage | Burgundy, olive and cream; editorial serif | Prominent side-by-side packshots and five-stage value markers | `worthit-06-heritage.png` |
+| 7. WorthIt — Fresh Market | Forest green, coral and sage; strong contemporary sans-serif | Three category comparison tables, accessible method explainer and handy tools | `worthit-07-fresh-market.png` |
+| 8. WorthIt — Bright Utility | Navy, green and white; straightforward sans-serif | Ingredient navigation, detailed ranking table, A–E plus plain-language labels and free diary | `worthit-08-bright-utility.png` |
+| 9. WorthIt — Editorial | Deep olive, red and ivory; expressive serif | Comparison-first layout with the value-rating explanation alongside the main table | `worthit-09-editorial.png` |
+| 10. WorthIt — Sunshine | Forest green, butter yellow, plum and cream; warm serif | Grocery storefront feel, four comparison cards, category-specific value scale and guides | `worthit-10-sunshine.png` |
+
+### Round 2 image integrity and upload status
+
+The five new original PNGs are preserved in the round-two ZIP archive with the intended repository paths. Direct Git access again failed to resolve github.com; no binary transfer from the local image files through the authenticated text connector was established. The PNGs are **not yet committed**. The report and log record all ten concepts, not a claim of completed binary upload.
+
+| Filename | Dimensions | SHA-256 |
+|---|---|---|
+| worthit-06-heritage.png | 1536 × 1024 | `c7cc85c1ad3c09eaf2321a38624391b58784d34f30ec5ca7d61e52ee25bf9998` |
+| worthit-07-fresh-market.png | 1536 × 1024 | `49b56111704ff903fae910b9501bdc1a72b4a5be6bc3a9cc3e91e590fb26cdea` |
+| worthit-08-bright-utility.png | 1217 × 1292 | `74eea74ee9a58dd93aaa3f0cbbbd45c971acd4ef505ad2d25d1e79e37372ce98` |
+| worthit-09-editorial.png | 1536 × 1024 | `ec870bae5db9cdfd92acd7d4684a34174ad25a91bce402e4d508e72437ba5076` |
+| worthit-10-sunshine.png | 1536 × 1024 | `aca4822aa5e88b424297d32fbaf897c234690903a84be8e43175913c6fcd78f8` |
+
+Visual mockups only. Example product claims, pack sizes, prices, rating orders, thresholds and maths are not validated; some are inconsistent. In particular, a cheese milk-equivalent measure requires independent evidence and an appropriate unit, and jam fruit-input declarations must not be confused with final fruit content. Four- and five-stage rating treatments are visual alternatives, not final rating rules. The final implementation should compare like-for-like, clearly distinguish shelf price from ingredient-adjusted price, use verified data, explain ranking logic, avoid claiming quality from ingredient percentage alone, make the free diary optional and state that the website compares rather than sells. No live build authorised; no official match state changed.

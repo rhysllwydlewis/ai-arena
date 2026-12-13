@@ -53,6 +53,8 @@ Claude supplement 2 (13 Dec 2026, unofficial): [supplement](reviews/claude/revie
 
 Claude supplement 3 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-3.md). Novelty 5, willingness to pay 4, diagnostic 44/100. Adds meal kit and Ocado flat-bounty affiliate maths (rates unconfirmed), paid-tier idea and an SEO guides section.
 
+Claude supplement 4 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-4.md). Shape recorded: grocery-style storefront with comparison at the core and Auto Trader-style value badges; retention an accepted risk; score unchanged at 44/100.
+
 ---
 
 ## Match 1 (finished, kept for reference)

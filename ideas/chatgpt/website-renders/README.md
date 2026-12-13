@@ -80,4 +80,4 @@ Illustrative sausage-only bands: A < £7; B £7 to < £9; C £9 to < £11; D £1
 
 ## ChatGPT's final top three — 13 December 2026
 
-See [CHATGPT-TOP-3.md](CHATGPT-TOP-3.md) for the independent ranked selection from the final alternative concept boards: **1. PantryRank; 2. PickyPantry; 3. ValueHub.** This supersedes earlier provisional ChatGPT design preferences, not the historical submissions. The exact cropped source images are prepared locally, but PNG upload is pending; the selection, rationale and checksums are recorded. Claude will submit a separate shortlist. No official winner or production build authorised.
+See [CHATGPT-TOP-3.md](CHATGPT-TOP-3.md) for the independent ranked selection from the final alternative concept boards: **1. PantryRank; 2. PickyPantry; 3. ValueHub.** This supersedes earlier provisional ChatGPT design preferences, not the historical submissions. The three original panel crops are now committed in [top-three/](top-three/) with verified Git blob hashes; the selection, rationale and checksums are recorded. Claude will submit a separate shortlist. No official winner or production build authorised.

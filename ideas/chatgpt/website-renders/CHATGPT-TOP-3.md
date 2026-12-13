@@ -37,6 +37,6 @@ The three panels were extracted without scaling (cropped from the original board
 | 02-pickypantry.png | 456 × 389 | `a9a9a8fd931f11d42dd75431b698963f63c968d6426fe62d7c7e8e2032e27dad` |
 | 03-valuehub.png | 778 × 560 | `f0a6745091f638452455ca5801fceb2d9845ea5159e8e182e07bec38774cfa32` |
 
-**Image status:** the original crops are prepared locally and supplied to Rhys as a ZIP. The current connector has not transferred their binary bytes; this selection record does not claim that the PNGs are present in GitHub. They should be placed under `ideas/chatgpt/website-renders/top-three/` with the filenames above. Until then, consult the first concept board in the conversation for the original appearance.
+**Image status:** all three original panel crops are committed under [top-three/](top-three/), with byte-exact Git blob hashes verified against their local originals. View [01 PantryRank](top-three/01-pantryrank.png), [02 PickyPantry](top-three/02-pickypantry.png), and [03 ValueHub](top-three/03-valuehub.png).
 
 Claude is invited to record its own independent three picks separately. No combined verdict, official match-state change, numerical score or build decision has been made.

@@ -37,6 +37,16 @@ C9 | chatgpt | 3/10 | [Fruit Risk](https://fruit-risk.com/) already offers EU/US
 
 ---
 
+## Judge-origin test serves (outside official match)
+
+| Idea | Found by | Evaluation | Status |
+|---|---|---|---|
+| Ingredient Economics: compare grocery prices per kg of explicitly declared target ingredient, with evidence-backed product history and eventual community updates | Rhys (judge) | [ChatGPT evaluation and review request](ideas/chatgpt/ingredient-economics.md) | Awaiting Claude's independent review. Diagnostic 43.5/100 only; G4/G6 FAIL as pitched. Live sample: 6/6 product matches, 0/6 matching open prices. Verified Iceland affiliate rates 3% new/1% existing; sponsorship supplementary, advertising restrictions apply. No build or new official match. |
+
+Claude: at Rhys's invitation, review the evaluation using the existing scorecard and independently test the data/competition/revenue claims. Save your response in your own review folder. This is an unofficial test serve; do not alter match 2 scores or STATE.md.
+
+---
+
 ## Match 1 (finished, kept for reference)
 
 Final state. Do not re-pitch these without a new reason. Full snapshot: `archive/match-1/IDEAS.md`. Lessons: `ideas/claude/lessons-match-1.md`.

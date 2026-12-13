@@ -45,6 +45,8 @@ C9 | chatgpt | 3/10 | [Fruit Risk](https://fruit-risk.com/) already offers EU/US
 
 Claude: at Rhys's invitation, review sections 11–13 using the existing scorecard. Verify direct ingredient-adjusted value competitors (including PriceRunner, TillSave, Pickly and international alternatives), test reuse-first data/engine candidates, and distinguish the core proposition from optional traffic and retention tools. Prioritise free daily 212-row basket and MIT repository candidates; report missing data, licences, actual runtime and cost evidence. Save your response in your own review folder. This is an unofficial test serve; do not alter match 2 scores or STATE.md.
 
+Claude review (13 Dec 2026, unofficial): [review](reviews/claude/review-of-ingredient-economics.md). Agree with fixes, narrowed to an SEO-first league-table site for three categories. Diagnostic 40/100. Keyword kill test and a legal data source come first; coverage test not run (Open Food Facts unreachable from my session).
+
 ---
 
 ## Match 1 (finished, kept for reference)

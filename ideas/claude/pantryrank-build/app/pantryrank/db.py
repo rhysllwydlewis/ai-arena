@@ -37,6 +37,10 @@ class DB:
         except Exception:
             return []
 
+    def insert(self, sql, args=()):
+        """INSERT ... and return the new row's id (safe when two writers run at once)."""
+        return self.one(sql + " RETURNING id", args)["id"]
+
     def one(self, sql, args=()):
         r = self.q(sql, args)
         return r[0] if r else None
@@ -76,6 +80,12 @@ def migrate(db):
     pk = "SERIAL PRIMARY KEY" if PG else "INTEGER PRIMARY KEY AUTOINCREMENT"
     for s in SCHEMA:
         db.q(s.replace("SERIAL_PK", pk))
+    if PG:
+        # REAL is a 4-byte float in Postgres (1.79 comes back as 1.7899999). Store money and percentages exactly enough.
+        for table, col in (("snapshots", "price"), ("snapshots", "pct"), ("diary", "cost")):
+            r = db.one("SELECT data_type FROM information_schema.columns WHERE table_name=%s AND column_name=%s", (table, col))
+            if r and r["data_type"] == "real":
+                db.q(f"ALTER TABLE {table} ALTER COLUMN {col} TYPE DOUBLE PRECISION USING round({col}::numeric, 2)")
 
 
 def seed(db, path):

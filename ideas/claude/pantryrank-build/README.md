@@ -48,6 +48,13 @@ Email and password (argon2 hashed), a session cookie, a required diary consent b
 - Automatic prices for Tesco, Sainsbury's, Morrisons, Ocado and Waitrose. They block automated checks. Options: a licensed price feed, affiliate product feeds, or regular hand-checked update files.
 - No custom domain. The site runs on a Railway address.
 - No password reset or emails. That needs an email provider account.
+- Sign-up limits per IP address trust the forwarded address, which a determined person can fake. Login is also limited per email.
+- The home page still carries the old pop-up code from the concept page. Nothing opens it now; it can be removed when the home page is next reworked.
+- `site/` is a static snapshot from before the engine and accounts. The live site is built from `app/`.
+
+## Tests
+
+From `app/`: `python3 tests/test_engine.py` (parser, decisions, robots, hand-checked updates, run record) and `python3 tests/test_web.py` (accounts, diary, bad input, path traversal, 404 links, every internal link). Both use a throwaway SQLite file.
 - No affiliate links yet. Shop links are plain links.
 - Photos are AI images taken from ChatGPT's render, cleaned and enlarged. Replace them with licensed photos before launch.
 - Real brands carry grades such as "E – Poor" (value only, with the sum shown). Worth a legal check before launch.

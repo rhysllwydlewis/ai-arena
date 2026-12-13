@@ -11,7 +11,7 @@ It never tries to get round blocks, logins or bot checks. A blocked page keeps i
 Run: python -m pantryrank.engine            (all products)
      python -m pantryrank.engine --dry-run  (fetch and parse only, write nothing)
 """
-import os, re, sys, json, time, html as H, random, urllib.parse, urllib.robotparser
+import os, re, sys, json, time, html as H, random, urllib.parse, urllib.robotparser, datetime as dt
 import httpx
 from . import db as D
 
@@ -26,7 +26,9 @@ BIG_PRICE_MOVE = 0.35  # a price move bigger than this is held for a second look
 LIMITS = {"price": (0.3, 25.0), "pack_g": (100, 2500), "pct": (42, 100)}  # pork sausages must be at least 42% pork
 
 BLOCK_HINTS = re.compile(r"access denied|are you a robot|captcha|request unsuccessful|incapsula|pardon our interruption|unusual traffic|bot detection", re.I)
-GONE_HINTS = re.compile(r"out of stock|currently unavailable|not available|isn't available|no longer available", re.I)
+GONE_HINTS = re.compile(r"(?:product|item)(?:'s| is)? (?:currently )?out of stock|currently out of stock|sorry, this (?:item|product) is not available|no longer available|currently unavailable", re.I)
+# Product pages often list other products lower down. Prices, "was" prices and offers are read only above these markers.
+TAIL = re.compile(r"you might also like|customers also bought|related products|similar products|rest of shelf|frequently bought|recently viewed|more from", re.I)
 
 
 def text_of(html):
@@ -66,6 +68,8 @@ def parse(html, prev):
     """Return (fields, notes). fields may hold price, pack_g, pct, offer, in_stock. Missing = not found."""
     notes, f = [], {}
     txt = text_of(html)
+    cut = TAIL.search(txt)
+    main = txt[:cut.start()] if cut else txt
     # ---- pack size: label lines first, then the page title
     m = re.search(r"(?:Pack size|Net (?:Contents|weight)|Net Weight)\s*:?\s*(\d{2,4})\s*g\b", txt, re.I)
     if not m:
@@ -82,10 +86,10 @@ def parse(html, prev):
     if m:
         f["pct"] = float(m.group(1))
     # ---- prices: shelf prices that agree with a unit price shown on the page
-    units = [money(u) for u in re.findall(r"£\s?(\d+\.\d{2})\s*(?:/|per)\s*(?:1\s*)?(?:kg|kilo(?:gram)?)\b", txt, re.I)]
-    per100 = [money(u) * 10 for u in re.findall(r"£\s?(\d+\.\d{2})\s*(?:/|per)\s*100\s*g\b", txt, re.I)]
+    units = [money(u) for u in re.findall(r"£\s?(\d+\.\d{2})\s*(?:/|per)\s*(?:1\s*)?(?:kg|kilo(?:gram)?)\b", main, re.I)]
+    per100 = [round(money(u) * 10, 2) for u in re.findall(r"£\s?(\d+\.\d{2})\s*(?:/|per)\s*100\s*g\b", main, re.I)]
     units = [u for u in units + per100 if u]
-    cands = {money(p) for p in re.findall(r"£\s?(\d+\.\d{2})", txt)}
+    cands = {money(p) for p in re.findall(r"£\s?(\d+\.\d{2})", main)}
     for prod in ld_products(html):
         offers = prod.get("offers") or []
         for o in offers if isinstance(offers, list) else [offers]:
@@ -93,9 +97,15 @@ def parse(html, prev):
                 cands.add(money(o["price"]))
     cands.discard(None)
     consistent = sorted({p for p in cands if pack and any(abs(p / (pack / 1000) - u) <= max(0.02 * u, 0.02) for u in units)})
-    was = [money(w) for w in re.findall(r"\bwas\s*£\s?(\d+\.\d{2})", txt, re.I)]
+    # A "was" price counts only when a current price for this pack sits just before it and is lower.
+    was = []
+    for m in re.finditer(r"\bwas\s*£\s?(\d+(?:\.\d{2})?)", main, re.I):
+        w = money(m.group(1))
+        near = [money(x) for x in re.findall(r"£\s?(\d+(?:\.\d{2})?)", main[max(0, m.start() - 120):m.start()])]
+        if w and any(x and x in consistent and x < w <= 3 * x for x in near):
+            was.append(w)
     regular = None
-    if was and pack:
+    if was:
         regular = max(was)
         notes.append("regular price from 'was' price")
     elif consistent:
@@ -107,13 +117,13 @@ def parse(html, prev):
         f["price"] = regular
     # ---- offers (shown, never used for grades)
     offer = ""
-    m = re.search(r"(?:Clubcard|Nectar|More Card) Price\s*:?\s*£\s?\d+(?:\.\d{2})?|(?:Buy )?any \d+ for £\s?\d+(?:\.\d{2})?|Now £\s?\d+(?:\.\d{2})?,? was £\s?\d+(?:\.\d{2})?", txt, re.I)
+    m = re.search(r"(?:Clubcard|Nectar|More Card) Price\s*:?\s*£\s?\d+(?:\.\d{2})?|(?:Buy )?any \d+ for £\s?\d+(?:\.\d{2})?|Now £\s?\d+(?:\.\d{2})?,? was £\s?\d+(?:\.\d{2})?", main, re.I)
     if m:
         offer = m.group(0).strip()
     elif regular and consistent and min(consistent) < regular:
         offer = f"Offer price £{min(consistent):.2f}"
     f["offer"] = offer
-    f["in_stock"] = 0 if GONE_HINTS.search(txt[:20000]) else 1
+    f["in_stock"] = 0 if GONE_HINTS.search(main) else 1
     return f, notes
 
 
@@ -128,9 +138,14 @@ class Robots:
             rp = urllib.robotparser.RobotFileParser()
             try:
                 r = self.c.get(base + "/robots.txt")
-                rp.parse(r.text.splitlines() if r.status_code == 200 else [])
+                if r.status_code == 200:
+                    rp.parse(r.text.splitlines())
+                elif r.status_code >= 500:
+                    rp.disallow_all = True
+                else:
+                    rp.parse([])
             except Exception:
-                rp.parse([])
+                rp.disallow_all = True
             self.cache[base] = rp
         rp = self.cache[base]
         return rp.can_fetch(UA, url), (rp.crawl_delay(UA) or 0)
@@ -175,8 +190,17 @@ def import_updates(db, dry=False):
     for fn in sorted(os.listdir(folder)):
         if not fn.endswith(".json"):
             continue
-        for x in json.load(open(os.path.join(folder, fn))):
-            when = x["checked"] + "T12:00:00+00:00"
+        try:
+            with open(os.path.join(folder, fn)) as fh:
+                rows = json.load(fh)
+        except Exception as ex:
+            print("update file unreadable", fn, repr(ex)); continue
+        for x in rows:
+            try:
+                when = dt.date.fromisoformat(str(x["checked"])).isoformat() + "T12:00:00+00:00"
+                x["price"], x["packG"], x["pork"] = float(x["price"]), int(x["packG"]), float(x["pork"])
+            except Exception as ex:
+                print("update line rejected", fn, x.get("id") if isinstance(x, dict) else x, repr(ex)); continue
             if not db.one("SELECT id FROM products WHERE id=%s", (x["id"],)):
                 print("update skipped, unknown product", x["id"]); continue
             if db.one("SELECT id FROM snapshots WHERE product_id=%s AND checked_at=%s AND source='manual'", (x["id"], when)):
@@ -208,14 +232,29 @@ def run(dry=False, only=None):
     imported = import_updates(db, dry)
     run_id = None
     if not dry:
-        db.q("INSERT INTO runs(started_at) VALUES(%s)", (started,))
-        run_id = db.one("SELECT max(id) AS id FROM runs")["id"]
+        run_id = db.insert("INSERT INTO runs(started_at) VALUES(%s)", (started,))
     tally = {"ok": 0, "held": 0, "failed": 0, "blocked": 0}
     detail = []
-    last_hit = {}
     products = db.q("SELECT * FROM products WHERE active=1 ORDER BY shop, id")
     if only:
         products = [p for p in products if p["id"] in only]
+    try:
+        _fetch_all(db, products, tally, detail, dry)
+    finally:
+        if not dry:
+            db.q("UPDATE runs SET finished_at=%s, ok=%s, held=%s, failed=%s, blocked=%s, detail=%s WHERE id=%s",
+                 (D.now(), tally["ok"], tally["held"], tally["failed"], tally["blocked"],
+                  (f"imported {imported} hand-checked; manual-only {tally.get('manual', 0)}\n" + "\n".join(detail))[:20000], run_id))
+    print("SUMMARY", json.dumps(tally), flush=True)
+    for d in detail:
+        if ": ok" not in d:
+            print("  ", d, flush=True)
+    db.close()
+    return tally
+
+
+def _fetch_all(db, products, tally, detail, dry):
+    last_hit = {}
     with httpx.Client(headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-GB"},
                       timeout=TIMEOUT, follow_redirects=True) as c:
         robots = Robots(c)
@@ -268,15 +307,6 @@ def run(dry=False, only=None):
                     if a is not None and b is not None and abs(float(a) - float(b)) > 0.004:
                         db.q("INSERT INTO changes(product_id,field,old_value,new_value,seen_at) VALUES(%s,%s,%s,%s,%s)",
                              (p["id"], label, str(a), str(b), D.now()))
-    if not dry:
-        db.q("UPDATE runs SET finished_at=%s, ok=%s, held=%s, failed=%s, blocked=%s, detail=%s WHERE id=%s",
-             (D.now(), tally["ok"], tally["held"], tally["failed"], tally["blocked"], "\n".join(detail)[:20000], run_id))
-    print("SUMMARY", json.dumps(tally), flush=True)
-    for d in detail:
-        if ": ok" not in d:
-            print("  ", d, flush=True)
-    db.close()
-    return tally
 
 
 if __name__ == "__main__":

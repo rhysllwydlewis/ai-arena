@@ -17,7 +17,6 @@ const table = $("#rank");
 if (table) {
   const tbody = $("tbody", table);
   const rows = $$("tr", tbody);
-  const shops = new Set();
   const sortSel = $("#sort"), hide = $("#hideoos");
   const keyOf = {gpp: r => -+r.dataset.gpp, kg: r => +r.dataset.kg, shelf: r => +r.dataset.shelf, pork: r => -+r.dataset.pork};
   function apply() {
@@ -71,13 +70,14 @@ const api = async (method, path, body) => {
 };
 let ME = null;
 const ready = LIVE ? api("GET", "/api/me").then(j => (ME = j)).catch(() => null) : Promise.resolve(null);
-ready.then(() => { if (ME) $$(".hdr .btn").forEach(b => b.textContent = "My account"); });
+const markSignedIn = () => $$(".hdr .btn").forEach(b => b.textContent = "My account");
+ready.then(() => { if (ME) markSignedIn(); });
 
 const accOut = $("#acc-out");
 if (accOut) {
   const msg = (id, t, bad) => { const m = $(id); m.textContent = t; m.className = "small " + (bad ? "err" : "ok"); };
   const showIn = () => {
-    accOut.hidden = true; $("#acc-in").hidden = false; $("#acc-h").textContent = "Your account";
+    accOut.hidden = true; $("#acc-in").hidden = false; $("#acc-h").textContent = "Your account"; markSignedIn();
     $("#acc-email").textContent = ME.email; $("#p-sug").checked = !!ME.suggestions; $("#p-mkt").checked = !!ME.marketing;
   };
   ready.then(() => { if (ME) showIn(); });
@@ -85,9 +85,11 @@ if (accOut) {
     e.preventDefault(); const f = e.target;
     try { ME = await api("POST", "/api/signup", {email: f.email.value, password: f.password.value, diary_consent: f.diary.checked, suggestions: f.suggestions.checked, marketing: f.marketing.checked});
       const local = store.get("pantryrank-diary-v1", []);
-      for (const x of local) { try { await api("POST", "/api/diary", {day: x.date, meal: x.meal, food: x.food, cost: x.cost || null, kcal: x.kcal || null}); } catch (err) {} }
-      if (local.length) store.set("pantryrank-diary-v1", []);
+      const left = [];
+      for (const x of local) { try { await api("POST", "/api/diary", {day: x.date, meal: x.meal, food: x.food, cost: x.cost || null, kcal: x.kcal || null}); } catch (err) { left.push(x); } }
+      if (local.length) store.set("pantryrank-diary-v1", left);
       showIn();
+      if (left.length) msg("#m-signup", left.length + " diary entries couldn't be moved into your account. They're still saved in this browser.", true);
     } catch (err) { msg("#m-signup", err.message, true); }
   });
   $("#f-login").addEventListener("submit", async e => {
@@ -115,7 +117,9 @@ if (diary) {
   const remote = () => !!ME;
   async function load() {
     if (remote()) {
-      const j = await api("GET", "/api/diary");
+      let j;
+      try { j = await api("GET", "/api/diary"); }
+      catch (err) { $("#d-where").textContent = "We couldn't load your diary just now. Please refresh the page."; $("#d-where").className = "small err"; return; }
       entries = j.entries.map(x => ({id: x.id, date: x.day, meal: x.meal, food: x.food, cost: x.cost ?? "", kcal: x.kcal ?? ""}));
       prefs = {suggest: !!ME.suggestions, email: !!ME.marketing};
       $("#d-where").textContent = "Your diary is saved in your account (" + ME.email + ").";
@@ -179,22 +183,19 @@ if (diary) {
     try { await navigator.clipboard.writeText(csv); $("#d-copy").textContent = "Copied"; } catch (err) { $("#d-copy").textContent = "Copy not allowed here"; }
     setTimeout(() => $("#d-copy").textContent = "Copy as CSV", 2000);
   });
-  $("#d-clear").addEventListener("click", async () => {
+  const clearBtn = $("#d-clear");
+  clearBtn.addEventListener("click", async () => {
     if (!entries.length) return;
+    if (!clearBtn.dataset.armed) {
+      clearBtn.dataset.armed = "1"; clearBtn.textContent = "Press again to delete every entry";
+      setTimeout(() => { delete clearBtn.dataset.armed; clearBtn.textContent = "Clear diary"; }, 4000);
+      return;
+    }
+    delete clearBtn.dataset.armed; clearBtn.textContent = "Clear diary";
     if (remote()) { try { await api("DELETE", "/api/diary"); } catch (err) { alert(err.message); return; } }
     entries = []; if (!remote()) store.set(KEY, entries); render();
   });
   ready.then(load);
 }
 
-// ---------- header search on inner pages ----------
-$$("form[data-search]").forEach(f => f.addEventListener("submit", e => {
-  e.preventDefault();
-  const q = $("input", f).value.trim().toLowerCase();
-  if (!q) return;
-  const hit = D.items.find(x => x.name.toLowerCase().includes(q));
-  if (/saus|pork|banger/.test(q) && !hit) location.href = root + "sausages.html";
-  else if (hit) location.href = root + "p/" + hit.id + ".html";
-  else location.href = root + "sausages.html";
-}));
 }

@@ -83,9 +83,9 @@ def footer(r):
 <nav aria-label="Footer"><a href="{r}about.html">About</a><a href="{r}contact.html">Contact</a><a href="{r}terms.html">Terms</a><a href="{r}privacy.html">Privacy</a></nav>
 </div></footer>'''
 
-def page(path, title, desc, body, cur="", jsonld=None, search=""):
-    depth = path.count("/")
-    r = "../" * depth
+def page(path, title, desc, body, cur="", jsonld=None, search="", r=None):
+    if r is None:
+        r = "../" * path.count("/")
     ld = "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in (jsonld or []))
     url = f"{SITE_URL}/{path}".replace("/index.html", "/")
     doc = f'''<!DOCTYPE html>
@@ -278,7 +278,9 @@ for x in items:
     note = (f'<p class="note">{e(x["note"])}</p>' if x["note"] else "") + (f'<p class="note">We last confirmed this price on {nice_date(x["checked"])}. It may have changed since, so check the shop.</p>' if x["stale"] else "")
     ld = {"@context": "https://schema.org", "@type": "Product", "name": x["name"], "brand": {"@type": "Brand", "name": x["brand"]},
           "description": f"{x['pork']}% pork, {x['packG']}g pack. {money(x['kg'])} per kg of pork at {x['shop']}.",
-          "offers": {"@type": "Offer", "price": f"{x['price']:.2f}", "priceCurrency": "GBP", "url": x["url"], "seller": {"@type": "Organization", "name": x["shop"]}}}
+          "offers": {"@type": "Offer", "price": f"{x['price']:.2f}", "priceCurrency": "GBP", "url": x["url"],
+                     "availability": "https://schema.org/OutOfStock" if x["oos"] else "https://schema.org/InStock",
+                     "seller": {"@type": "Organization", "name": x["shop"]}}}
     others = "".join(f'<li>{gshort(y)}<a class="grow" href="{y["id"]}.html">{e(y["name"])}</a><span class="small">{e(y["shop"])}</span><b>{money(y["kg"])}</b></li>' for y in near)
     bet = ("<h2 style='margin-top:6px'>Better value right now</h2><ul class='list'>" + "".join(f'<li>{gshort(y)}<a class="grow" href="{y["id"]}.html">{e(y["name"])}</a><b>{y["gpp"]}g per £1</b></li>' for y in better) + "</ul>") if better else "<h2>Best value in the aisle</h2><p>No pack we compare gives you more pork for your money.</p>"
     page(f"p/{x['id']}.html", f"{x['name']}: {money(x['kg'])} per kg of pork | PantryRank",
@@ -335,7 +337,7 @@ page("diary.html", "Free food diary | PantryRank",
 <section class="card"><h2>Your choices</h2>
 <label class="sw"><span><b>Food diary</b><br><span class="small">Needed to keep your meals.</span></span><input type="checkbox" checked disabled></label>
 <label class="sw"><span><b>Personal suggestions</b><br><span class="small">Swap ideas based on your diary. Off until you turn it on.</span></span><input type="checkbox" id="sw-suggest"></label>
-<label class="sw"><span><b>Offers and news by email</b><br><span class="small">Saved as a choice now. Emails start when accounts launch.</span></span><input type="checkbox" id="sw-email"></label></section>
+<label class="sw"><span><b>Offers and news by email</b><br><span class="small">{"We don't send any emails yet. This saves your choice." if LIVE else "Saved as a choice now. Emails start when accounts launch."}</span></span><input type="checkbox" id="sw-email"></label></section>
 <section class="card"><h2>Suggestions</h2><div id="d-suggest"></div></section></aside></div>''', cur="diary.html")
 
 # ---- changes and shrinkflation
@@ -349,8 +351,10 @@ def change_rows(rows):
     for c in rows:
         x = byid.get(c["id"])
         if not x: continue
-        worse = (float(c["new"]) > float(c["old"])) if c["field"] == "price" else (float(c["new"]) < float(c["old"]))
-        out.append(f'''<li><span class="g {"gE" if worse else "gA"}" style="min-width:90px">{"Worse" if worse else "Better"}</span>
+        up = float(c["new"]) > float(c["old"])
+        worse = up if c["field"] == "price" else not up
+        tag = {"price": ("Price up", "Price down"), "pack_g": ("Bigger pack", "Smaller pack"), "pct": ("More pork", "Less pork")}[c["field"]][0 if up else 1]
+        out.append(f'''<li><span class="g {"gE" if worse else "gA"}" style="min-width:120px">{tag}</span>
 <span class="grow"><a href="p/{x["id"]}.html">{e(x["name"])}</a><br><span class="small">{e(x["shop"])} · {LABEL[c["field"]]}: {fmt(c["field"], c["old"])} → <b>{fmt(c["field"], c["new"])}</b></span></span>
 <span class="small">{nice_date(c["seen"][:10])}</span></li>''')
     return "".join(out)
@@ -366,16 +370,17 @@ for path, title, h1, lede, cur, rows in [
     page(path, title, lede,
          f'''{crumbs("", ("", h1))}<h1>{h1}</h1><p class="lede">{lede}</p>
 <div class="grid2"><section class="card">{body}</section>
-<aside class="card"><h2>How it works</h2><p>Our engine checks every pack once a day. A change to pack size or the pork percentage is only shown after two checks agree, so a website glitch can't fool it.</p>
+<aside class="card"><h2>How it works</h2><p>Some shops are checked automatically each day. The rest are updated by hand, and every product shows the date it was last checked. An automatic reading that changes the pack size or pork percentage is only shown after two checks agree, so a website glitch can't fool it.</p>
 <p style="margin-top:12px">{N} pork sausages across {len(SHOPS)} shops. <a href="sausages.html">See today's ranking</a></p></aside></div>''', cur=cur)
 
 # ---- guides
 lowest_pct = min(items, key=lambda x: x["pork"]); highest_pct = max(items, key=lambda x: x["pork"])
-cheap_shelf = min(items, key=lambda x: x["price"] / x["packG"])
-heck = next(x for x in items if x["id"] == "heck-97-pork-sausages-tesco")
-rich = next(x for x in items if x["id"] == "richmond-8-thick-pork-sausages-tesco")
 over90 = [x for x in items if x["pork"] >= 90]; under50 = [x for x in items if x["pork"] < 50]
-avg = lambda xs: sum(x["kg"] for x in xs) / len(xs)
+avg = lambda xs: sum(x["kg"] for x in xs) / len(xs) if xs else 0
+# A high-pork pack and a low-pork pack to contrast: the cheapest-per-kg-of-pork pack at 90%+ and the dearest at under 50%.
+heck = min(over90, key=lambda x: x["kg"]) if over90 else items[0]
+rich = max(under50 or [items[-1]], key=lambda x: x["kg"])
+premium_wins = heck["kg"] < rich["kg"]
 guides = [
     ("guide-how-much-pork-is-in-a-sausage.html", "How much pork is really in a sausage?",
      "The legal minimum, what the label tells you, and the range we found across UK supermarket packs.",
@@ -386,15 +391,15 @@ guides = [
 <p>Across the {N} packs we checked, pork ranged from {lowest_pct["pork"]}% ({e(lowest_pct["name"])}) to {highest_pct["pork"]}% ({e(highest_pct["name"])}). {len(under50)} packs were under 50% and {len(over90)} were 90% or more.</p>
 <p>The rest of the sausage is mostly water, a filler such as rusk, rice flour or starch, salt, seasoning and preservatives.</p>
 <h2 style="margin-top:22px">Why it matters for price</h2>
-<p>A cheaper shelf price doesn't always mean cheaper pork. <a href="p/{rich["id"]}.html">{e(rich["name"])}</a> has {rich["pork"]}% pork and works out at {money(rich["kg"])} per kg of pork. <a href="p/{heck["id"]}.html">{e(heck["name"])}</a> costs more on the shelf but has {heck["pork"]}% pork, which works out at {money(heck["kg"])} per kg.</p>
+<p>A cheaper shelf price doesn't always mean cheaper pork. <a href="p/{rich["id"]}.html">{e(rich["name"])}</a> costs {money(rich["price"])} with {rich["pork"]}% pork, which works out at {money(rich["kg"])} per kg of pork. <a href="p/{heck["id"]}.html">{e(heck["name"])}</a> costs {money(heck["price"])} with {heck["pork"]}% pork: {money(heck["kg"])} per kg of pork.</p>
 <p style="margin-top:16px"><a class="btn" href="sausages.html">See all {N} ranked</a></p>'''),
     ("guide-is-the-premium-pack-worth-it.html", "Is the premium pack ever worth it?",
      "When paying more on the shelf gets you more pork for your money, using real prices.",
      f'''<p>Premium packs cost more on the shelf, but they usually contain more pork. So which gives you more pork for each pound?</p>
 <h2 style="margin-top:22px">The short answer</h2>
-<p>Sometimes. In our check on {nice_date(LATEST)}, packs with 90% pork or more averaged {money(avg(over90))} per kg of pork. Packs under 50% pork averaged {money(avg(under50))}. The cheapest pork overall came from {e(items[0]["name"])} at {money(items[0]["kg"])} per kg, with {items[0]["pork"]}% pork.</p>
-<h2 style="margin-top:22px">Where premium wins</h2>
-<p>{e(heck["name"])} ({heck["pork"]}% pork) gives you {heck["gpp"]}g of pork per £1. {e(rich["name"])} ({rich["pork"]}% pork) gives you {rich["gpp"]}g. Here the premium pack is clearly better value for the meat.</p>
+<p>Sometimes. In our latest figures, packs with 90% pork or more averaged {money(avg(over90))} per kg of pork ({len(over90)} packs). Packs under 50% pork averaged {money(avg(under50))} ({len(under50)} packs). The cheapest pork overall came from {e(items[0]["name"])} at {money(items[0]["kg"])} per kg, with {items[0]["pork"]}% pork.</p>
+<h2 style="margin-top:22px">{"Where premium wins" if premium_wins else "A close look"}</h2>
+<p>{e(heck["name"])} ({heck["pork"]}% pork) gives you {heck["gpp"]}g of pork per £1. {e(rich["name"])} ({rich["pork"]}% pork) gives you {rich["gpp"]}g. {"Here the high-pork pack is better value for the meat." if premium_wins else "Here the low-pork pack still works out cheaper per kg of pork."}</p>
 <h2 style="margin-top:22px">Where it doesn't</h2>
 <p>The highest-priced packs per kg of pork are often premium ranges with smaller packs. The pork share is high, but so is the price. Check the grade, not the label on the front.</p>
 <p class="note">These grades are about value only. A premium pack may still be worth it to you for taste, welfare or where the pork comes from.</p>
@@ -447,14 +452,15 @@ page("terms.html", "Terms of use | PantryRank", "Terms of use for PantryRank.",
 <h2 style="margin-top:16px">Grades</h2><p>Grades are our calculation of value for money on the main ingredient. They aren't a judgement of taste, quality, safety, welfare or health.</p>
 <h2 style="margin-top:16px">Links</h2><p>Links to shops may be affiliate links. We're not responsible for other websites.</p>
 <h2 style="margin-top:16px">Trade marks</h2><p>Product and shop names belong to their owners. We use them only to identify products. We're not linked to or endorsed by any shop or brand.</p></article>''')
-LIVE_PRIV = ("""<h2 style="margin-top:16px">What we keep</h2><p>If you create an account we keep your email, a scrambled copy of your password, your choices and the diary entries you add. We use one cookie to keep you signed in. We don't use advertising or tracking cookies.</p>
+LIVE_PRIV = ("""<h2 style="margin-top:16px">What we keep</h2><p>If you create an account we keep your email, a scrambled copy of your password, your choices and the diary entries you add. Keeping your diary is the reason for the account, so you agree to it when you sign up. Personal suggestions and emails are separate choices, off unless you tick them. We don't send any emails yet.</p>
+<p>We use one cookie to keep you signed in. We don't use advertising or tracking cookies. Our servers are in the EU.</p>
 <p>You can download everything we hold about you, or delete your account and diary straight away, from your account page.</p>
 <h2 style="margin-top:16px">Without an account</h2><p>The food diary is saved only in your own browser. We don't receive it.</p>""" if LIVE else
 """<h2 style="margin-top:16px">Right now</h2><p>This site doesn't use cookies or tracking. The food diary is saved only in your own browser, on your own device. We don't receive it.</p>""")
 page("privacy.html", "Privacy | PantryRank", "How PantryRank handles your data.",
      f'''{crumbs("", ("", "Privacy"))}<h1>Privacy</h1><article class="card prose"><p class="note">Draft for review before launch. Not legal advice.</p>
 {LIVE_PRIV}
-<h2 style="margin-top:16px">When accounts launch</h2><ul><li>Keeping your diary on our servers will be its own switch, explained before you turn it on.</li><li>Personal suggestions will be a separate switch, off by default.</li><li>Offers and news by email will be a separate switch, off by default.</li><li>You'll be able to download or delete your data at any time.</li></ul></article>''')
+{"" if LIVE else '<h2 style="margin-top:16px">When accounts launch</h2><ul><li>Keeping your diary on our servers will be its own switch, explained before you turn it on.</li><li>Personal suggestions will be a separate switch, off by default.</li><li>Offers and news by email will be a separate switch, off by default.</li><li>You will be able to download or delete your data at any time.</li></ul>'}</article>''')
 if LIVE:
     page("account.html", "Your account | PantryRank", "Create a free PantryRank account or sign in.",
      f'''{crumbs("", ("", "Account"))}<h1 id="acc-h">Your free account</h1>
@@ -487,8 +493,9 @@ else:
 <section class="card"><p>Until then, the <a href="diary.html">food diary</a> works now and stays in this browser. The <a href="sausages.html">rankings</a> and <a href="compare.html">compare</a> need no account.</p></section>''')
 
 # ---- 404, robots, sitemap
+R404 = "/" if LIVE else ""  # the live app serves 404.html at any depth, so its links must start at the site root
 page("404.html", "Page not found | PantryRank", "Page not found.",
-     '<h1>We couldn\'t find that page</h1><section class="card"><p><a href="index.html">Go to the home page</a> or <a href="sausages.html">see the sausage rankings</a>.</p></section>')
+     f'<h1>We couldn\'t find that page</h1><section class="card"><p><a href="{R404}index.html">Go to the home page</a> or <a href="{R404}sausages.html">see the sausage rankings</a>.</p></section>', r=R404)
 PAGES.remove("404.html")
 open(os.path.join(DIST, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
 open(os.path.join(DIST, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

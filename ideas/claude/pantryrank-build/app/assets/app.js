@@ -21,7 +21,8 @@ if (table) {
   const keyOf = {gpp: r => -+r.dataset.gpp, kg: r => +r.dataset.kg, shelf: r => +r.dataset.shelf, pork: r => -+r.dataset.pork};
   function apply() {
     const k = keyOf[sortSel.value] || keyOf.gpp;
-    const on = $$(".chip[aria-pressed=true]").map(b => b.dataset.shop);
+    const on = $$(".chip[data-shop][aria-pressed=true]").map(b => b.dataset.shop);
+    const all = $(".chip.all"); if (all) all.setAttribute("aria-pressed", on.length ? "false" : "true");
     let n = 0;
     rows.slice().sort((a, b) => k(a) - k(b)).forEach(r => {
       const show = (!on.length || on.includes(r.dataset.shop)) && !(hide.checked && r.dataset.oos === "1");
@@ -31,7 +32,9 @@ if (table) {
     });
     $("#count").textContent = n + (n === 1 ? " sausage" : " sausages");
   }
-  $$(".chip").forEach(b => b.addEventListener("click", () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); apply(); }));
+  $$(".chip[data-shop]").forEach(b => b.addEventListener("click", () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); apply(); }));
+  const allChip = $(".chip.all");
+  if (allChip) allChip.addEventListener("click", () => { $$(".chip[data-shop]").forEach(b => b.setAttribute("aria-pressed", "false")); apply(); });
   sortSel.addEventListener("change", apply);
   hide.addEventListener("change", apply);
   apply();
@@ -52,7 +55,7 @@ if (cmp) {
     if (!x) { o.innerHTML = '<p class="empty">Pick a sausage to compare.</p>'; return; }
     o.innerHTML = `<h3 style="margin-top:14px"><a href="${root}p/${x.id}.html">${esc(x.name)}</a></h3>
       <p class="small">${esc(x.shop)} · ${x.packG}g · ${x.pork}% pork · ${money(x.price)}</p>
-      <p style="margin-top:12px"><span class="g g${x.grade}">${x.grade} – ${x.word}</span></p>
+      <p class="gl"><span class="g g${x.grade}">${x.grade} – ${x.word}</span></p>
       <p class="stat" style="font-size:44px;margin-top:12px">${money(x.kg)}<small> /kg of pork</small></p>
       <div class="bar" style="width:${Math.round(100 * x.gpp / maxG)}%;background:var(--bar${x.grade})"></div>
       <p class="small"><b>${x.gpp}g</b> of pork for each £1</p>`;
@@ -81,20 +84,29 @@ if (accOut) {
     $("#acc-email").textContent = ME.email; $("#p-sug").checked = !!ME.suggestions; $("#p-mkt").checked = !!ME.marketing;
   };
   ready.then(() => { if (ME) showIn(); });
-  $("#f-signup").addEventListener("submit", async e => {
+  $$(".reveal").forEach(b => b.addEventListener("click", () => {
+    const i = b.previousElementSibling, show = i.type === "password";
+    i.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show"; b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  }));
+  const busy = async (form, label, fn) => {
+    const btn = $("button[type=submit]", form), was = btn.textContent;
+    btn.disabled = true; btn.textContent = label;
+    try { await fn(); } finally { btn.disabled = false; btn.textContent = was; }
+  };
+  $("#f-signup").addEventListener("submit", e => {
     e.preventDefault(); const f = e.target;
-    try { ME = await api("POST", "/api/signup", {email: f.email.value, password: f.password.value, diary_consent: f.diary.checked, suggestions: f.suggestions.checked, marketing: f.marketing.checked});
+    busy(f, "Creating your account...", async () => { try { ME = await api("POST", "/api/signup", {email: f.email.value, password: f.password.value, diary_consent: f.diary.checked, suggestions: f.suggestions.checked, marketing: f.marketing.checked});
       const local = store.get("pantryrank-diary-v1", []);
       const left = [];
       for (const x of local) { try { await api("POST", "/api/diary", {day: x.date, meal: x.meal, food: x.food, cost: x.cost || null, kcal: x.kcal || null}); } catch (err) { left.push(x); } }
       if (local.length) store.set("pantryrank-diary-v1", left);
       showIn();
       if (left.length) msg("#m-signup", left.length + " diary entries couldn't be moved into your account. They're still saved in this browser.", true);
-    } catch (err) { msg("#m-signup", err.message, true); }
+    } catch (err) { msg("#m-signup", err.message, true); } });
   });
-  $("#f-login").addEventListener("submit", async e => {
+  $("#f-login").addEventListener("submit", e => {
     e.preventDefault(); const f = e.target;
-    try { ME = await api("POST", "/api/login", {email: f.email.value, password: f.password.value}); showIn(); } catch (err) { msg("#m-login", err.message, true); }
+    busy(f, "Signing in...", async () => { try { ME = await api("POST", "/api/login", {email: f.email.value, password: f.password.value}); showIn(); } catch (err) { msg("#m-login", err.message, true); } });
   });
   const prefs = async () => { try { ME = await api("POST", "/api/prefs", {suggestions: $("#p-sug").checked, marketing: $("#p-mkt").checked}); } catch (err) { alert(err.message); } };
   $("#p-sug").addEventListener("change", prefs); $("#p-mkt").addEventListener("change", prefs);

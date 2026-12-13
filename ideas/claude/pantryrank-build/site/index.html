@@ -126,24 +126,6 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
 .ftr nav{position:absolute;top:23px;font-size:20px;font-weight:500}
 .ftr nav a{position:absolute;white-space:nowrap}
 
-/* modal */
-.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(20,16,10,.45);padding:20px}
-.modal.on{display:flex}
-.sheet{background:#fbf8f4;border-radius:14px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:28px 30px 26px;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative;font-size:17px;line-height:1.5}
-.sheet h3{font-family:var(--serif);font-size:28px;line-height:1.15;color:var(--green);margin-bottom:8px}
-.sheet .x{position:absolute;right:14px;top:10px;font-size:28px;line-height:1;padding:6px 10px;color:#555}
-.sheet table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15.5px}
-.sheet th,.sheet td{text-align:left;padding:7px 6px;border-bottom:1px solid #e6dfd6}
-.sheet th{font-weight:600;color:#555}
-.sheet .note{font-size:14px;color:#6a645c;margin-top:10px}
-.sheet label.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #e6dfd6}
-.sheet input[type=checkbox]{width:44px;height:24px;appearance:none;background:#cfc9c0;border-radius:4px;position:relative;cursor:pointer;flex:none}
-.sheet input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:3px;transition:left .15s}
-.sheet input[type=checkbox]:checked{background:var(--green)}
-.sheet input[type=checkbox]:checked::after{left:23px}
-.sheet .btn{padding:10px 18px;font-size:17px;margin-top:14px}
-.sheet input[type=email]{width:100%;padding:10px 12px;border:1px solid #c9c4bd;border-radius:6px;font:16px var(--sans);margin-top:10px}
-.g{display:inline-block;min-width:24px;text-align:center;color:#fff;font-weight:700;border-radius:4px;padding:0 6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2a1f;color:#fff;padding:12px 18px;border-radius:8px;font-size:16px;z-index:60;display:none;max-width:90vw}
 .toast.on{display:block}
 .hl{animation:hl 1.4s ease}
@@ -287,8 +269,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
 </div>
 </div>
 
-<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet"><button class="x" aria-label="Close" data-close>×</button><div id="mbody"></div></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 // Real products, prices read from each shop's page. £ per kg of declared pork = shelf price ÷ (pack kg × pork share).
@@ -345,56 +326,8 @@ document.querySelectorAll(".row").forEach(el => {
   el.addEventListener("mouseleave", () => tip.classList.remove("on")); el.addEventListener("blur", () => tip.classList.remove("on"));
 });
 
-// modals
-const pill = g => { const b = BANDS.find(x=>x.g===g); return `<span class="g" style="background:${b.pill}">${g}</span>`; };
-const M = {
-  diary: `<h3>Food diary (free)</h3><p>Log meals and what you spent. Your diary stays private to your account.</p>
-    <label class="sw"><span><b>Food diary</b><br><small>Needed to save your meals and spend.</small></span><input type="checkbox" checked disabled></label>
-    <label class="sw"><span><b>Personal suggestions</b><br><small>Swap ideas based on your diary. Off until you turn it on.</small></span><input type="checkbox" id="sw1"></label>
-    <label class="sw"><span><b>Offers and news by email</b></span><input type="checkbox"></label>
-    <a class="btn" href="#" data-modal="account">Start my free diary</a>
-    <p class="note">Demo only. Nothing is saved.</p>`,
-  changes: `<h3>Product changes</h3><p>Latest pack updates we have spotted. Sample entries.</p>
-    <table><tr><th>Product</th><th>Change</th><th>When</th></tr>
-    <tr><td>Oakmere sausages</td><td>500g to 450g, same price</td><td>2 days ago</td></tr>
-    <tr><td>Meadow & Mill sausages</td><td>Pork 75% to 72%</td><td>5 days ago</td></tr>
-    <tr><td>Alder & Finch sausages</td><td>£2.30 to £2.40</td><td>1 week ago</td></tr></table>
-    <p class="note">Fictional brands and sample figures.</p>`,
-  shrink: `<h3>Shrinkflation feed</h3><p>Packs that got smaller or dearer, with the real change per kg.</p>
-    <table><tr><th>Product</th><th>Was</th><th>Now</th><th>Per kg</th></tr>
-    <tr><td>Oakmere sausages</td><td>500g £4.00</td><td>450g £4.00</td><td>+11%</td></tr>
-    <tr><td>Hollin strawberry jam</td><td>454g £1.80</td><td>370g £1.80</td><td>+23%</td></tr>
-    <tr><td>Wyvern oat cereal</td><td>750g £2.50</td><td>650g £2.50</td><td>+15%</td></tr></table>
-    <p class="note">Fictional brands and sample figures.</p>`,
-  guides: `<h3>Guides</h3><table>
-    <tr><td><b>How much pork is really in a sausage?</b><br><small>Reading the percentage on the label.</small></td></tr>
-    <tr><td><b>Fruit in jam: what the label means</b><br><small>Prepared with, per 100g, and why it matters.</small></td></tr>
-    <tr><td><b>Is the premium pack ever worth it?</b><br><small>When paying more gets you more.</small></td></tr></table>`,
-  about: `<h3>About PantryRank</h3><p>We compare everyday food by the price of what is actually in it: price per kg of the declared ingredient, such as pork in sausages.</p>
-    <p style="margin-top:10px">Ratings are for value only, not taste or quality. We compare, we never sell. Some links may earn us a commission, which never changes a rating.</p>`,
-  contact: `<h3>Contact</h3><p>Questions, corrections or a pack we got wrong? Tell us and we'll check it.</p><input type="email" placeholder="Your email"><a class="btn" href="#" data-toast="Thanks. Demo only, nothing was sent.">Send</a>`,
-  terms: `<h3>Terms</h3><p>Prices and ingredient shares come from shop pages and pack labels and can change. Always check the pack before you buy. Ratings are guidance on value only.</p>`,
-  account: `<h3>Create a free account</h3><p>Save comparisons, keep a food diary and see your basket's value. Personal suggestions stay off unless you turn them on.</p><input type="email" placeholder="Your email"><a class="btn" href="#" data-toast="Demo only. No account was created.">Create free account</a>`,
-  signin: `<h3>Sign in</h3><input type="email" placeholder="Your email"><a class="btn" href="#" data-toast="Demo only. Sign in is not live.">Send me a sign-in link</a>`,
-};
-const aisle = name => `<h3>${name}</h3><p>${name} is being added. Sausages are the first aisle in this demo.</p><a class="btn" href="#chart" data-go="chart">See sausages</a>`;
-const modal = document.getElementById("modal"), mbody = document.getElementById("mbody");
 const toast = document.getElementById("toast");
 function say(t){ toast.textContent=t; toast.classList.add("on"); clearTimeout(say.t); say.t=setTimeout(()=>toast.classList.remove("on"),2600); }
-function openModal(html){ mbody.innerHTML = html; modal.classList.add("on"); }
-function closeModal(){ modal.classList.remove("on"); }
-function goChart(){ closeModal(); const c=document.getElementById("chart"); c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.remove("hl"); void c.offsetWidth; c.classList.add("hl"); }
-document.addEventListener("click", e => {
-  const t = e.target.closest("[data-modal],[data-go],[data-aisle],[data-close],[data-toast]");
-  if (!t) { if (e.target === modal) closeModal(); return; }
-  e.preventDefault();
-  if (t.dataset.close !== undefined) closeModal();
-  else if (t.dataset.go) goChart();
-  else if (t.dataset.aisle) openModal(aisle(t.dataset.aisle));
-  else if (t.dataset.modal) openModal(M[t.dataset.modal]);
-  else if (t.dataset.toast) { closeModal(); say(t.dataset.toast); }
-});
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 document.getElementById("search").addEventListener("submit", e => {
   e.preventDefault();
   const q = document.getElementById("q").value.trim().toLowerCase();

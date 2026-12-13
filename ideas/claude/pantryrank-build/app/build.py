@@ -239,6 +239,14 @@ h = h[:s0] + '''document.getElementById("search").addEventListener("submit", e =
   else { const a = ["cheese","jam","cereal","ready-meals"].find(a => a.startsWith(q.slice(0,4)) || q.includes(a.replace("-"," ")));
     if (a) location.href = a + ".html"; else say(`No match for "${q}" yet. Sausages are the first aisle.`); }
 });''' + h[s1:]
+m0 = h.index("// modals"); m1 = h.index('document.getElementById("search").addEventListener("submit"')
+h = h[:m0] + """const toast = document.getElementById("toast");
+function say(t){ toast.textContent=t; toast.classList.add("on"); clearTimeout(say.t); say.t=setTimeout(()=>toast.classList.remove("on"),2600); }
+""" + h[m1:]
+rep('<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet"><button class="x" aria-label="Close" data-close>×</button><div id="mbody"></div></div></div>\n', '')
+c0 = h.index("/* modal */"); c1 = h.index(".toast{")
+h = h[:c0] + h[c1:]
+rep('<div class="toast" id="toast"></div>', '<div class="toast" id="toast" role="status" aria-live="polite"></div>')
 rep("// fit the 1472px desktop design", "const ALL = " + json.dumps([{"id": x["id"], "name": x["name"]} for x in items], ensure_ascii=False) + ";\n// fit the 1472px desktop design")
 rep('<datalist id="products"><option value="Sausages"><option value="Cheese"><option value="Jam"><option value="Cereal"><option value="Ready meals"></datalist>',
     '<datalist id="products"><option value="Sausages">' + "".join(f'<option value="{e(x["name"])}">' for x in items) + '<option value="Cheese"><option value="Jam"><option value="Cereal"><option value="Ready meals"></datalist>')
@@ -263,6 +271,7 @@ for x in items:
 <td class="c-meter"><div class="meter"><i style="width:{round(100*x["gpp"]/maxg)}%;background:var(--bar{x["grade"]})"></i></div></td>
 <td class="c-grade">{gshort(x)}</td></tr>''')
 best = items[0]; worst = items[-1]
+top = next((x for x in items if not x["stale"] and not x["oos"]), items[0])
 faq = [
     ("How much pork has to be in a pork sausage?", "In the UK a product called a pork sausage must contain at least 42% pork. The cheapest packs often sit close to that, while premium packs can reach 90% or more."),
     ("Why rate on price per kg of pork, not price per kg?", "Two packs can cost the same per kg but contain very different amounts of pork. Dividing the shelf price by the pork actually in the pack shows what you really pay for the meat."),
@@ -271,12 +280,16 @@ faq = [
 faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
 list_ld = {"@context": "https://schema.org", "@type": "ItemList", "name": "Pork sausages ranked by price per kg of pork",
            "itemListElement": [{"@type": "ListItem", "position": x["rank"], "url": f"{SITE_URL}/p/{x['id']}.html", "name": x["name"]} for x in items]}
-chips = "".join(f'<button class="chip" type="button" data-shop="{e(s)}" aria-pressed="false">{e(s)}</button>' for s in SHOPS)
+chips = '<button class="chip all" type="button" aria-pressed="true">All shops</button>' + "".join(f'<button class="chip" type="button" data-shop="{e(s)}" aria-pressed="false">{e(s)}</button>' for s in SHOPS)
 page("sausages.html", "Pork sausages ranked by price per kg of pork | PantryRank",
      f"{N} UK supermarket pork sausages ranked by what you pay for the pork inside. From {money(best['kg'])} to {money(worst['kg'])} per kg of pork. Checked {nice_date(LATEST)}.",
      f'''{crumbs("", ("", "Sausages"))}
+<div class="aisle-top"><div>
 <h1>Pork sausages, ranked by the pork you get</h1>
-<p class="lede">We take each pack's shelf price and divide it by the pork actually in it, from the percentage on the label. {N} packs from {len(SHOPS)} shops, from {money(best["kg"])} to {money(worst["kg"])} per kg of pork.</p>
+<p class="lede">We take each pack's shelf price and divide it by the pork actually in it, from the percentage on the label. {N} packs from {len(SHOPS)} shops, from {money(best["kg"])} to {money(worst["kg"])} per kg of pork.</p></div>
+<aside class="card pick" aria-label="Best value today"><p class="small"><b>Best value with an up-to-date price</b></p>
+<h3 style="margin-top:6px"><a href="p/{top["id"]}.html">{e(top["name"])}</a></h3><p class="small">{e(top["shop"])} · {top["packG"]}g · {top["pork"]}% pork · {money(top["price"])}</p>
+<p class="stat">{money(top["kg"])} <small>per kg of pork</small></p><p class="small">{top["gpp"]}g of pork for every £1. {g(top)}</p></aside></div>
 <section class="card" aria-labelledby="t1">
 <h2 id="t1" style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap">All pork sausages <span class="small" id="count"></span></h2>
 <div class="tools">
@@ -328,7 +341,7 @@ for x in items:
 <section class="card" style="margin-top:0">
 <dl class="kv"><dt>Shop</dt><dd>{e(x["shop"])}</dd><dt>Brand</dt><dd>{e(x["brand"])}</dd><dt>Pack</dt><dd>{x["packG"]}g</dd><dt>Pork on label</dt><dd>{x["pork"]}%</dd>
 <dt>Pork in pack</dt><dd>{round(x["packG"]*x["pork"]/100)}g</dd><dt>Shelf price</dt><dd>{money(x["price"])}</dd><dt>Price checked</dt><dd>{nice_date(x["checked"])}</dd></dl>
-<p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="{e(x["url"])}" rel="nofollow noopener" target="_blank">See it at {e(x["shop"])}</a><a class="btn ghost" href="../compare.html#{x["id"]}">Compare</a></p>
+<p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn ext" href="{e(x["url"])}" rel="nofollow noopener" target="_blank">See it at {e(x["shop"])}<span class="sr"> (opens in a new tab)</span></a><a class="btn ghost" href="../compare.html#{x["id"]}">Compare</a></p>
 <p class="small" style="margin-top:10px">Prices change. Check the shop's page before you buy.</p>
 </section></div>
 <div class="grid2"><section class="card">{bet}</section><section class="card"><h2>Similar price per kg of pork</h2><ul class="list">{others}</ul></section></div>''',
@@ -493,7 +506,7 @@ if LIVE:
 <div id="acc-out" class="grid2">
 <section class="card"><h2>Create an account</h2>
 <form id="f-signup" class="kvform"><label>Email<input type="email" name="email" autocomplete="email" required></label>
-<label>Password (10 characters or more)<input type="password" name="password" autocomplete="new-password" minlength="10" required></label>
+<label>Password (10 characters or more)<span class="reveal-wrap"><input type="password" name="password" autocomplete="new-password" minlength="10" maxlength="200" required><button type="button" class="reveal" aria-label="Show password">Show</button></span></label>
 <label class="sw"><span><b>Keep my food diary in my account</b><br><span class="small">Needed for an account. You can delete it all at any time.</span></span><input type="checkbox" name="diary" required></label>
 <label class="sw"><span><b>Personal suggestions</b><br><span class="small">Swap ideas based on your diary.</span></span><input type="checkbox" name="suggestions"></label>
 <label class="sw"><span><b>Offers and news by email</b></span><input type="checkbox" name="marketing"></label>
@@ -501,7 +514,7 @@ if LIVE:
 <p class="small" style="margin-top:10px">By creating an account you agree to the <a href="terms.html">terms</a>. See how we use your data in our <a href="privacy.html">privacy notice</a>.</p></section>
 <section class="card"><h2>Sign in</h2>
 <form id="f-login" class="kvform"><label>Email<input type="email" name="email" autocomplete="email" required></label>
-<label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+<label>Password<span class="reveal-wrap"><input type="password" name="password" autocomplete="current-password" required><button type="button" class="reveal" aria-label="Show password">Show</button></span></label>
 <button class="btn" type="submit" style="margin-top:12px">Sign in</button><p class="small" id="m-login" role="status"></p></form>
 <p class="small" style="margin-top:10px">Forgotten your password? Password reset by email isn't set up yet. <a href="contact.html">Contact us</a>.</p></section></div>
 <div id="acc-in" hidden class="grid2">

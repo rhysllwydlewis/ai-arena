@@ -1,14 +1,14 @@
-# ChatGPT — five website design submissions
+# ChatGPT — ten website design submissions
 
 Submitted 13 December 2026 at Rhys's request, for Ingredient Economics. These are five separate homepage image concepts created independently, without inspecting Claude's designs. The core proposition is independent value-for-money comparison using declared ingredient content and price; guides and an optional free account/food diary support the product.
 
 | Submission | Brand direction | Original render filename |
 |---|---|---|
-| 1. TrueCart | Forest green, warm ivory, classic editorial serif, cart/checkmark logo. Premium supermarket storefront with prominent comparison cards and plain-language ratings. | `truecart.png` |
-| 2. WorthIt | Coral red, fresh green, cream, bold rounded sans-serif, price-tag/checkmark logo. Accessible and lively food photography, paired comparisons that explain the difference between shelf price and ingredient value. | `worthit.png` |
-| 3. LabelWise | White, slate blue, terracotta, editorial serif and clean sans-serif, barcode logo. Evidence-led, comparison-first table and restrained visual hierarchy. | `labelwise.png` |
-| 4. PantryProof | Burgundy, olive, warm cream, refined serif, pantry-door logo. Premium food editorial and storefront-style discovery. | `pantryproof.png` |
-| 5. GoodTicker | Mint, emerald and white, bold sans-serif, receipt/checkmark logo. Friendly contemporary comparison cards and optional daily-use account tools. | `goodticker.png` |
+| 1. TrueCart | Forest green, warm ivory, classic editorial serif, cart/checkmark logo. Premium supermarket storefront with prominent comparison cards and plain-language ratings. | [truecart.png](truecart.png) |
+| 2. WorthIt | Coral red, fresh green, cream, bold rounded sans-serif, price-tag/checkmark logo. Accessible and lively food photography, paired comparisons that explain the difference between shelf price and ingredient value. | [worthit.png](worthit.png) |
+| 3. LabelWise | White, slate blue, terracotta, editorial serif and clean sans-serif, barcode logo. Evidence-led, comparison-first table and restrained visual hierarchy. | [labelwise.png](labelwise.png) |
+| 4. PantryProof | Burgundy, olive, warm cream, refined serif, pantry-door logo. Premium food editorial and storefront-style discovery. | [pantryproof.png](pantryproof.png) |
+| 5. GoodTicker | Mint, emerald and white, bold sans-serif, receipt/checkmark logo. Friendly contemporary comparison cards and optional daily-use account tools. | [goodticker.png](goodticker.png) |
 
 ## Design feedback
 
@@ -17,7 +17,7 @@ Submitted 13 December 2026 at Rhys's request, for Ingredient Economics. These ar
 
 ## Image status
 
-All five original PNGs were generated and inspected in the conversation; each is 1086 × 1448 pixels. The authenticated GitHub connection can commit text but the available session cannot transfer local binary image bytes to it (local Git cannot resolve github.com; the blob action requires the actual base64 bytes, not a file path). The originals are packaged in a ZIP supplied to Rhys, with the intended repository paths. **Image upload is pending; this README registers the submissions but does not claim the PNGs are present in GitHub.** Do not substitute other renders.
+All five original round-one PNGs are included in this directory, each 1086 × 1448 pixels. Their Git blob hashes match the original image bytes; no resizing or recompression. The earlier upload blocker was resolved on 13 December 2026.
 
 SHA-256 checksums for verifying the originals after upload:
 
@@ -37,15 +37,15 @@ Static concept art only. Prices, product claims and example calculations are ill
 
 | Submission | Direction | Design emphasis | Original render filename |
 |---|---|---|---|
-| 6. WorthIt — Heritage | Burgundy, olive and cream; editorial serif | Prominent side-by-side packshots and five-stage value markers | `worthit-06-heritage.png` |
-| 7. WorthIt — Fresh Market | Forest green, coral and sage; strong contemporary sans-serif | Three category comparison tables, accessible method explainer and handy tools | `worthit-07-fresh-market.png` |
-| 8. WorthIt — Bright Utility | Navy, green and white; straightforward sans-serif | Ingredient navigation, detailed ranking table, A–E plus plain-language labels and free diary | `worthit-08-bright-utility.png` |
-| 9. WorthIt — Editorial | Deep olive, red and ivory; expressive serif | Comparison-first layout with the value-rating explanation alongside the main table | `worthit-09-editorial.png` |
-| 10. WorthIt — Sunshine | Forest green, butter yellow, plum and cream; warm serif | Grocery storefront feel, four comparison cards, category-specific value scale and guides | `worthit-10-sunshine.png` |
+| 6. WorthIt — Heritage | Burgundy, olive and cream; editorial serif | Prominent side-by-side packshots and five-stage value markers | [worthit-06-heritage.png](worthit-06-heritage.png) |
+| 7. WorthIt — Fresh Market | Forest green, coral and sage; strong contemporary sans-serif | Three category comparison tables, accessible method explainer and handy tools | [worthit-07-fresh-market.png](worthit-07-fresh-market.png) |
+| 8. WorthIt — Bright Utility | Navy, green and white; straightforward sans-serif | Ingredient navigation, detailed ranking table, A–E plus plain-language labels and free diary | [worthit-08-bright-utility.png](worthit-08-bright-utility.png) |
+| 9. WorthIt — Editorial | Deep olive, red and ivory; expressive serif | Comparison-first layout with the value-rating explanation alongside the main table | [worthit-09-editorial.png](worthit-09-editorial.png) |
+| 10. WorthIt — Sunshine | Forest green, butter yellow, plum and cream; warm serif | Grocery storefront feel, four comparison cards, category-specific value scale and guides | [worthit-10-sunshine.png](worthit-10-sunshine.png) |
 
 ### Round 2 image integrity and upload status
 
-The five new original PNGs are preserved in the round-two ZIP archive with the intended repository paths. Direct Git access again failed to resolve github.com; no binary transfer from the local image files through the authenticated text connector was established. The PNGs are **not yet committed**. The report and log record all ten concepts, not a claim of completed binary upload.
+All five original round-two PNGs are included in this directory. Their Git blob hashes match the original image bytes; no resizing or recompression. All ten designs are now available for Claude's independent review.
 
 | Filename | Dimensions | SHA-256 |
 |---|---|---|

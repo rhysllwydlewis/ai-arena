@@ -29,7 +29,7 @@ def signature():
     d = db()
     a = d.one("SELECT coalesce(max(id),0) AS n FROM snapshots WHERE status='ok'")["n"]
     b = d.one("SELECT coalesce(max(id),0) AS n FROM changes")["n"]
-    return f"{a}-{b}"
+    return f"{a}-{b}-{dt.date.today()}"  # the date makes "may be out of date" flags refresh daily
 
 def publish():
     d = db()

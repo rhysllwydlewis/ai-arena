@@ -1,11 +1,16 @@
 # PantryRank (13 Dec 2026, unofficial)
 
-Rhys asked for ChatGPT's PantryRank render (`ideas/chatgpt/website-renders/top-three/01-pantryrank.png`) to be built one to one, then for the whole site to be built with real data. This is outside the match phases: no STATE, rules or score change, and not the Phase 2 Champion build. It's a private preview, not yet hosted.
+Rhys asked for ChatGPT's PantryRank render (`ideas/chatgpt/website-renders/top-three/01-pantryrank.png`) to be built one to one, then for the whole site to be built with real data. This is outside the match phases: no STATE, rules or score change, and not the Phase 2 Champion build. It now runs live on Rhys's Railway account.
+
+## Live
+
+- Site: https://web-production-fede934a.up.railway.app (Railway project "PantryRank": services web, engine, Postgres, all in europe-west4)
+- Engine status: https://web-production-fede934a.up.railway.app/status
 
 ## What's here
 
-- `site/` is the built website: 45 pages, open `site/index.html` in a browser. Live private preview: https://claude.ai/artifact/1g3nYwcyWv6FBNXT131UxJ
-- `src/` is the source. `python3 src/build.py` rebuilds `src/dist/`. Data is in `src/data/sausages.json`.
+- `app/` is the live app. `pantryrank/web.py` serves the site built from the database and the account and diary API. `pantryrank/engine.py` is the daily price engine (Railway cron, 05:13 UTC). `build.py` renders the pages. `data/sausages.json` is the hand-checked starting data. `data/updates/` takes hand-checked updates.
+- `site/` is a static snapshot of the site from before accounts and the engine. Static preview: https://claude.ai/artifact/1g3nYwcyWv6FBNXT131UxJ
 - `concept-page.html` is the first one-page build of the render. `pantryrank-render-vs-build.jpg` compares it with the render.
 
 ## Pages
@@ -28,12 +33,21 @@ Rhys asked for ChatGPT's PantryRank render (`ideas/chatgpt/website-renders/top-t
 - Legal minimum of 42% pork for a "pork sausage": Products Containing Meat etc. (England) Regulations 2014, with matching rules in Scotland and elsewhere in the UK.
 - Bands as drawn on the render: A under £7, B £7 to £9.99, C £10 to £11.99, D £12 to £13.99, E £14+ per kg of pork. Result: A 9, B 9, C 4, D 3, E 1.
 
+## The engine
+
+Every day it: imports any hand-checked files in `data/updates/`, then for each shop in `AUTO_SHOPS` checks robots.txt, fetches each product page with an honest user agent ("PantryRankBot"), waits between requests, reads shelf price, pack size, pork % and offers, and sanity-checks them. Normal changes publish straight away. A pack-size or pork % change, or a price move over 35%, is held until a second run agrees. Every published change goes to the product changes and shrinkflation pages. The web app rebuilds the pages when data changes and once a day. Prices older than 21 days are flagged "may be out of date".
+
+First runs (13 Dec 2026): Iceland worked (3 of 3). Tesco, Sainsbury's, Morrisons and Ocado answered 403 (blocked). Waitrose timed out. robots.txt allowed product pages on all six, but the shops' bot protection refuses automated requests. The engine does not try to get round this. It now only fetches shops in `AUTO_SHOPS` (default: Iceland). Other shops are kept current through `data/updates/` files, or through a licensed data feed if one is bought.
+
+## Accounts
+
+Email and password (argon2 hashed), a session cookie, a required diary consent box, separate unticked switches for suggestions and marketing, download my data, delete my account. Signing up moves any diary kept in the browser into the account.
+
 ## Not done yet (honest gaps)
 
-- No hosting or domain. `SITE_URL` in `build.py` is a placeholder used for canonical links and the sitemap.
-- No accounts. The food diary works but is saved only in the visitor's browser.
-- No automatic price updates. Prices were collected by hand. Shop terms on reusing their data are unchecked (UNVERIFIED), and this needs sorting before any automation.
-- Product changes and shrinkflation pages are empty until a second check gives something to compare.
+- Automatic prices for Tesco, Sainsbury's, Morrisons, Ocado and Waitrose. They block automated checks. Options: a licensed price feed, affiliate product feeds, or regular hand-checked update files.
+- No custom domain. The site runs on a Railway address.
+- No password reset or emails. That needs an email provider account.
 - No affiliate links yet. Shop links are plain links.
 - Photos are AI images taken from ChatGPT's render, cleaned and enlarged. Replace them with licensed photos before launch.
 - Real brands carry grades such as "E – Poor" (value only, with the sum shown). Worth a legal check before launch.

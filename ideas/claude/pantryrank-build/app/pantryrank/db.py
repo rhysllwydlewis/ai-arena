@@ -1,5 +1,5 @@
 """Tiny database layer: Postgres on Railway (DATABASE_URL), SQLite for local tests."""
-import os, sqlite3, json, datetime as dt
+import os, sqlite3, json, threading, datetime as dt
 
 URL = os.environ.get("DATABASE_URL", "")
 PG = URL.startswith("postgres")
@@ -14,6 +14,7 @@ def now():
 
 class DB:
     def __init__(self):
+        self.lock = threading.RLock()  # one connection is shared by the app's threads
         if PG:
             self.c = psycopg.connect(URL, row_factory=dict_row, autocommit=True)
         else:
@@ -23,6 +24,10 @@ class DB:
             self.c.execute("PRAGMA foreign_keys=ON")
 
     def q(self, sql, args=()):
+        with self.lock:
+            return self._q(sql, args)
+
+    def _q(self, sql, args=()):
         if not PG:
             sql = sql.replace("%s", "?")
             cur = self.c.execute(sql, args)
@@ -73,13 +78,17 @@ SCHEMA = [
         id SERIAL_PK, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL,
         meal TEXT NOT NULL, food TEXT NOT NULL, cost REAL, kcal INTEGER, created_at TEXT NOT NULL)""",
     "CREATE INDEX IF NOT EXISTS diary_user ON diary(user_id, day)",
+    """CREATE TABLE IF NOT EXISTS images(
+        key TEXT PRIMARY KEY, status TEXT NOT NULL, data BLOB_T, mime TEXT, width INTEGER, height INTEGER,
+        source TEXT, source_url TEXT, credit TEXT, licence TEXT, code TEXT, detail TEXT NOT NULL DEFAULT '',
+        sha TEXT NOT NULL DEFAULT '', tried_at TEXT NOT NULL, fetched_at TEXT)""",
 ]
 
 
 def migrate(db):
     pk = "SERIAL PRIMARY KEY" if PG else "INTEGER PRIMARY KEY AUTOINCREMENT"
     for s in SCHEMA:
-        db.q(s.replace("SERIAL_PK", pk))
+        db.q(s.replace("SERIAL_PK", pk).replace("BLOB_T", "BYTEA" if PG else "BLOB"))
     if PG:
         # REAL is a 4-byte float in Postgres (1.79 comes back as 1.7899999). Store money and percentages exactly enough.
         for table, col in (("snapshots", "price"), ("snapshots", "pct"), ("diary", "cost")):

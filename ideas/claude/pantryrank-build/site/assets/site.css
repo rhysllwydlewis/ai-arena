@@ -181,3 +181,23 @@ table.rank{width:100%;border-collapse:collapse;font-size:16px}
 .kvform label:not(.sw){display:grid;gap:5px;font-size:15px;font-weight:600}
 .kvform input[type=email],.kvform input[type=password]{border:1.5px solid #cfc6ba;border-radius:6px;padding:10px 12px;font-size:16px;min-height:46px;background:#fff}
 .err{color:#9b2226}.ok{color:var(--green)}
+/* photos: real pack photos (Open Food Facts) or a plain tile */
+.th{display:block;width:48px;height:48px;flex:0 0 48px;border-radius:8px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.th.ph{display:flex;align-items:center;justify-content:center;background:#f1ebe3;box-shadow:none;color:#8b8073;font-weight:700;font-size:18px}
+.th.sm{width:36px;height:36px;flex-basis:36px;border-radius:6px;font-size:14px}
+.th.big{width:84px;height:84px;flex-basis:84px;border-radius:10px;font-size:28px}
+.th.xl{width:100%;height:auto;aspect-ratio:1;max-width:280px;border-radius:12px;font-size:16px;font-weight:600;text-align:center}
+.th.xl.ph{padding:20px}
+.pn{display:flex;align-items:center;gap:12px}
+.pick-h{display:flex;gap:14px;align-items:center;margin-top:4px}
+.pphoto{margin:0 0 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.pphoto figcaption a{color:inherit}
+.banner{margin:4px 0 18px;position:relative;border-radius:14px;overflow:hidden;background:#e9e2d8}
+.banner img{display:block;width:100%;height:clamp(160px,26vw,320px);object-fit:cover}
+.banner figcaption{position:absolute;right:10px;bottom:8px;font-size:12px;background:rgba(0,0,0,.5);border-radius:4px;padding:2px 7px}
+.banner figcaption a{color:#fff;text-decoration:none}
+.cmp .cphoto{width:120px;height:120px;flex-basis:120px;margin-top:14px;border-radius:10px;font-size:30px}
+@media (max-width:640px){.rank .th{width:40px;height:40px;flex-basis:40px}.pphoto .th.xl{max-width:200px}}
+.pphoto{align-items:center;text-align:center}
+.ptop{display:flex;gap:16px;align-items:center}.ptop-img{display:none!important}
+@media (max-width:899px){.ptop-img{display:flex!important}img.ptop-img{display:block!important}.pphoto .th.xl{display:none}.pphoto{margin-bottom:12px}}

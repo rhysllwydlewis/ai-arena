@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse, PlainTextResponse
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError, InvalidHashError
-from . import db as D
+from . import db as D, images as I
 
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE_URL = os.environ.get("SITE_URL", "https://example.com")
@@ -29,7 +29,8 @@ def signature():
     d = db()
     a = d.one("SELECT coalesce(max(id),0) AS n FROM snapshots WHERE status='ok'")["n"]
     b = d.one("SELECT coalesce(max(id),0) AS n FROM changes")["n"]
-    return f"{a}-{b}-{dt.date.today()}"  # the date makes "may be out of date" flags refresh daily
+    c = d.one("SELECT count(*) AS n, coalesce(max(fetched_at),'') AS f FROM images WHERE status='ok'")
+    return f"{a}-{b}-{c['n']}-{c['f']}-{dt.date.today()}"  # the date makes "may be out of date" flags refresh daily
 
 def publish():
     d = db()
@@ -50,18 +51,38 @@ def publish():
         json.dump(items, fh)
     with open(os.path.join(work, "changes.json"), "w") as fh:
         json.dump(changes, fh)
+    with open(os.path.join(work, "images.json"), "w") as fh:
+        json.dump(I.manifest(d), fh)
     out = os.path.join(work, "site")
     env = dict(os.environ, DATA_FILE=os.path.join(work, "items.json"), CHANGES_FILE=os.path.join(work, "changes.json"),
+               IMAGES_FILE=os.path.join(work, "images.json"),
                DIST=out, LIVE="1", SITE_URL=SITE_URL)
     subprocess.run(["python", os.path.join(APP_DIR, "build.py")], env=env, check=True, cwd=APP_DIR)
     # Keep the previous build for one more cycle so requests already reading it don't fail mid-way.
     if SITE["prev"]:
         shutil.rmtree(os.path.dirname(SITE["prev"]), ignore_errors=True)
     SITE.update(prev=SITE["dir"], dir=out, built_at=D.now())
+    PHOTO_CACHE.clear()
+
+PHOTOS = {"last": 0.0, "running": False}
+PHOTO_CACHE = {}  # key -> {"data", "mime"}; emptied whenever the site is rebuilt
+
+def photos():
+    """Fetch any missing or month-old photos (Open Food Facts packs, Unsplash aisles). Runs in its own thread."""
+    PHOTOS["running"] = True
+    try:
+        I.run(db=D.DB(), log=lambda m: print(m, flush=True))
+    except Exception as e:
+        print("photos failed:", repr(e), flush=True)
+    finally:
+        PHOTOS.update(running=False, last=time.time())
 
 def refresher():
     while True:
         try:
+            if not PHOTOS["running"] and time.time() - PHOTOS["last"] > 20 * 3600 and os.environ.get("PHOTOS", "1") == "1":
+                PHOTOS["last"] = time.time()
+                threading.Thread(target=photos, daemon=True).start()
             db().q("DELETE FROM sessions WHERE expires_at < %s", (D.now(),))
             for k in [k for k, v in HITS.items() if not v or time.time() - v[-1] > 3600]:
                 HITS.pop(k, None)
@@ -290,6 +311,23 @@ async def delete_account(req: Request):
 # ------------------------------------------------------------------ static site
 SEC_HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
                "X-Frame-Options": "SAMEORIGIN", "Permissions-Policy": "camera=(), microphone=(), geolocation=()"}
+
+@app.api_route("/img/{kind}/{name}", methods=["GET", "HEAD"])
+def photo(kind: str, name: str):
+    m = re.fullmatch(r"([a-z0-9-]{1,120})\.jpg", name)
+    if kind not in ("p", "a") or not m:
+        return Response(status_code=404, headers=SEC_HEADERS)
+    key = f"{kind}:{m.group(1)}"
+    r = PHOTO_CACHE.get(key)
+    if r is None:
+        r = db().one("SELECT data, mime FROM images WHERE key=%s AND status='ok'", (key,)) or {}
+        r = {"data": bytes(r["data"]), "mime": r["mime"]} if r.get("data") else {}
+        if r:
+            PHOTO_CACHE[key] = r
+    if not r:
+        return Response(status_code=404, headers=SEC_HEADERS)
+    return Response(r["data"], media_type=r["mime"] or "image/jpeg",
+                    headers={**SEC_HEADERS, "Cache-Control": "public, max-age=2592000"})
 
 @app.api_route("/{path:path}", methods=["GET", "HEAD"])
 def files(path: str):

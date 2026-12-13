@@ -53,7 +53,8 @@ if (cmp) {
   const draw = i => {
     const x = byId[$("#s" + i).value], o = $("#o" + i);
     if (!x) { o.innerHTML = '<p class="empty">Pick a sausage to compare.</p>'; return; }
-    o.innerHTML = `<h3 style="margin-top:14px"><a href="${root}p/${x.id}.html">${esc(x.name)}</a></h3>
+    o.innerHTML = (x.img ? `<img class="th cphoto" src="${x.img}" alt="">` : `<span class="th cphoto ph" aria-hidden="true">${esc(x.brand.slice(0, 1))}</span>`) +
+      `<h3 style="margin-top:14px"><a href="${root}p/${x.id}.html">${esc(x.name)}</a></h3>
       <p class="small">${esc(x.shop)} · ${x.packG}g · ${x.pork}% pork · ${money(x.price)}</p>
       <p class="gl"><span class="g g${x.grade}">${x.grade} – ${x.word}</span></p>
       <p class="stat" style="font-size:44px;margin-top:12px">${money(x.kg)}<small> /kg of pork</small></p>

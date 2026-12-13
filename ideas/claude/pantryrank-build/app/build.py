@@ -7,6 +7,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.environ.get("DIST") or os.path.join(ROOT, "dist")
 DATA_FILE = os.environ.get("DATA_FILE") or os.path.join(ROOT, "data", "sausages.json")
 CHANGES_FILE = os.environ.get("CHANGES_FILE", "")
+IMAGES_FILE = os.environ.get("IMAGES_FILE", "")  # photos the live app holds: real pack photos and aisle photos
 LIVE = os.environ.get("LIVE") == "1"
 SITE_URL = os.environ.get("SITE_URL", "https://example.com")
 STALE_DAYS = 21  # older than this, a price is flagged as possibly out of date
@@ -47,6 +48,9 @@ def nice_date(iso):
 
 items = json.load(open(DATA_FILE))
 CHANGES = json.load(open(CHANGES_FILE)) if CHANGES_FILE else []
+PHOTOS = json.load(open(IMAGES_FILE)) if IMAGES_FILE else {"products": {}, "aisles": {}}
+PIMG, AIMG = PHOTOS.get("products", {}), PHOTOS.get("aisles", {})
+AISLE_ALT = {k: v.get("alt", "") for k, v in json.load(open(os.path.join(ROOT, "data", "images.json"))).get("aisles", {}).items()}
 for x in items:
     x["kg"] = x["price"] / (x["packG"] / 1000 * x["pork"] / 100)
     x["gpp"] = round(1000 / x["kg"])
@@ -55,6 +59,9 @@ for x in items:
     x["oos"] = bool(re.search(r"out of stock|not available", x["note"], re.I))
     x["age"] = (date.today() - date.fromisoformat(x["checked"])).days
     x["stale"] = x["age"] > STALE_DAYS
+    ph = PIMG.get(x["id"])
+    x["img"] = f'/img/p/{x["id"]}.jpg?v={ph["v"]}' if ph else ""
+    x["imgsrc"] = ph["url"] if ph else ""
 items.sort(key=lambda x: x["kg"])
 for i, x in enumerate(items): x["rank"] = i + 1
 N = len(items)
@@ -121,6 +128,18 @@ def page(path, title, desc, body, cur="", jsonld=None, search="", r=None):
     PAGES.append(path)
 
 PAGES = []
+def thumb(x, cls="th", alt=""):
+    """A real pack photo, or a plain placeholder. Never a made-up picture."""
+    if x["img"]:
+        return f'<img class="{cls}" src="{x["img"]}" alt="{e(alt)}" loading="lazy" decoding="async" width="96" height="96">'
+    return f'<span class="{cls} ph" aria-hidden="true">{e(x["brand"][:1])}</span>'
+def credit(x):
+    return f'Pack photo: <a href="{e(x["imgsrc"])}" rel="nofollow noopener" target="_blank">Open Food Facts contributors</a>, CC BY-SA' if x["img"] else ""
+OFF_NOTE = ('<p class="small" style="margin-top:8px">Pack photos come from <a href="https://world.openfoodfacts.org" rel="noopener" target="_blank">Open Food Facts</a> contributors, '
+            'shared under CC BY-SA. Packs without a matching photo show a plain tile.</p>') if PIMG else ""
+def aisle_img(slug):
+    a = AIMG.get(slug)
+    return (f'/img/a/{slug}.jpg?v={a["v"]}', a["credit"], a["url"]) if a else None
 def ordinal(n): return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 def g(x): return f'<span class="g g{x["grade"]}">{x["grade"]} – {x["word"]}</span>'
 def gshort(x): return f'<span class="g g{x["grade"]}" title="{x["grade"]} – {x["word"]} value">{x["grade"]}</span>'
@@ -138,7 +157,7 @@ def bc_ld(*parts):
 shutil.rmtree(DIST, ignore_errors=True)
 shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(DIST, "assets"))
 data_js = {"bands": [{"g": c, "word": w, "max": m if m < 1e8 else None, "range": rng} for c, w, m, rng in BANDS],
-           "items": [{k: x[k] for k in ("id", "name", "brand", "shop", "packG", "pork", "price", "offer", "checked", "note", "grade", "word", "oos", "rank")} | {"kg": round(x["kg"], 4), "gpp": x["gpp"]} for x in items]}
+           "items": [{k: x[k] for k in ("id", "name", "brand", "shop", "packG", "pork", "price", "offer", "checked", "note", "grade", "word", "oos", "rank", "img")} | {"kg": round(x["kg"], 4), "gpp": x["gpp"]} for x in items]}
 open(os.path.join(DIST, "assets", "data.js"), "w").write("window.PR=" + json.dumps(data_js, ensure_ascii=False) + ";")
 
 # ---- home page: the 1:1 build, wired to real pages and real data
@@ -157,6 +176,19 @@ def pick():
             out.append(c[0] if gr != "E" else c[-1])
     return sorted(out, key=lambda x: x["kg"])
 show = pick()
+# home: aisle tiles use real photos (Unsplash) when the app has them, otherwise a plain coloured tile. No made-up pictures.
+TILE_BG = {"sausages": "#7a4a35", "cheese": "#9c7a2a", "jam": "#8c2f3a", "cereal": "#8a6a3c", "ready-meals": "#4f5d3a"}
+for slug in TILE_BG:
+    a = aisle_img(slug)
+    old = f'<img src="assets/img/{slug}.jpg" alt="">'
+    rep(old, f'<img src="{a[0]}" alt="{e(AISLE_ALT.get(slug, ""))}" loading="lazy">' if a else f'<i class="plain" style="background:{TILE_BG[slug]}" aria-hidden="true"></i>')
+rep('.tile:hover img{transform:scale(1.04)}', '.tile:hover img{transform:scale(1.04)}\n.tile .plain{position:absolute;inset:0;display:block;margin:0}')
+# home chart: a real pack photo (or a plain tile) beside each product
+rep('.row .nm{position:absolute;left:30px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}',
+    '.row .th{position:absolute;left:24px;top:1px;width:42px;height:42px;border-radius:7px;background:#fff;object-fit:contain;box-shadow:0 0 0 1px #e4dbd0}\n'
+    '.row .th.ph{display:flex;align-items:center;justify-content:center;background:#f1ebe3;color:#8b8073;font-size:20px;font-weight:700;box-shadow:none}\n'
+    '.row .nm{position:absolute;left:30px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}')
+
 def short(x):
     if x["id"] in SHORT: return SHORT[x["id"]]
     b = x["brand"]
@@ -193,7 +225,7 @@ rep('.ftr nav{position:absolute;top:22px;font-size:21px;font-weight:500}', '.ftr
 rep('.ftr .aff{position:absolute;left:698px;top:15px;width:450px;font-size:18.5px;', '.ftr .aff{position:absolute;left:698px;top:15px;width:410px;font-size:18px;')
 # home: name column never runs into the price; full name stays in the tooltip and label
 rep('.row .nm{position:absolute;left:30px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}',
-    '.row .nm{position:absolute;left:30px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}')
+    '.row .nm{position:absolute;left:78px;top:7px;font-size:24px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;max-width:146px;overflow:hidden;text-overflow:ellipsis}')
 # home: visible focus on the search box, and on keyboard focus generally
 rep('.search input{flex:1;min-width:0;border:0;outline:0;', '.search:focus-within{border-color:#1e4a24;box-shadow:0 0 0 3px rgba(30,74,36,.25)}\na:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2px}\n.search input{flex:1;min-width:0;border:0;outline:0;')
 # home on phones: keep the menu as a scrolling row instead of hiding it
@@ -215,7 +247,7 @@ rep('<div class="cap">Pork per £1 spent (more is better)</div>',
 rep(".feat{position:absolute;top:942px;", ".feat{position:absolute;top:942px;color:inherit;")
 # real data in place of the sample block
 start = h.index("const SAUSAGES = ["); end = h.index("];", start) + 2
-rows_js = ",\n  ".join(json.dumps({"id": x["id"], "name": short(x), "full": x["name"], "shop": x["shop"], "shelf": x["price"],
+rows_js = ",\n  ".join(json.dumps({"id": x["id"], "name": short(x), "full": x["name"], "shop": x["shop"], "shelf": x["price"], "img": x["img"], "ini": x["brand"][:1],
                                    "packG": x["packG"], "pork": x["pork"] / 100, "checked": nice_date(x["checked"])}, ensure_ascii=False) for x in show)
 h = h[:start] + "const SAUSAGES = [\n  " + rows_js + "\n];" + h[end:]
 h = h.replace("// Sample data only. Fictional brands. ", "// Real products, prices read from each shop's page. ")
@@ -225,7 +257,17 @@ rep("""    <span class="gv" style="left:${462 + w + 32}px;color:${gcol}">${Math.
   </div>`;""", """    <span class="gv" style="left:${462 + w + 32}px;color:${gcol}">${Math.round(g)}g</span>
   </a>`;""")
 rep("tip.innerHTML = `<b>${r.name}</b> · ${r.packG}g pack", "tip.innerHTML = `<b>${r.full}</b> · ${r.shop} · ${r.packG}g pack")
-rep('<small style="color:#777">Sample figures, fictional brands</small>', '<small style="color:#777">Shelf price checked ${r.checked}. Click for details.</small>')
+rep('<small style="color:#777">Sample figures, fictional brands</small>', '<small style="color:#777">Shelf price checked ${r.checked}. Click for details.${r.img ? " Pack photo: Open Food Facts contributors, CC BY-SA." : ""}</small>')
+rep("""    ${i? `<div class="grid" style="top:-3px"></div>`:""}""", """    ${i? `<div class="grid" style="top:-3px"></div>`:""}
+    ${r.img ? `<img class="th" src="${r.img}" alt="" width="42" height="42">` : `<span class="th ph" aria-hidden="true">${r.ini}</span>`}""")
+# phones: photo in its own column, spanning the name and bar lines
+rep("  .rows{position:static}.row{position:relative!important;top:auto!important;height:auto;display:grid;grid-template-columns:1fr auto 34px;gap:4px 10px;align-items:center;padding:6px 0}",
+    "  .rows{position:static}.row{position:relative!important;top:auto!important;height:auto;display:grid;grid-template-columns:44px 1fr auto 34px;gap:4px 10px;align-items:center;padding:6px 0}\n"
+    "  .row .th{position:static;grid-column:1;grid-row:1/3;width:44px;height:44px;font-size:18px}.row .nm{grid-column:2;grid-row:1;max-width:none;font-size:17px}")
+rep("  .badge{width:32px;height:26px;font-size:16px;grid-column:3;grid-row:1}", "  .badge{width:32px;height:26px;font-size:16px;grid-column:4;grid-row:1}")
+rep("  .row .pr{grid-column:2;grid-row:1}", "  .row .pr{grid-column:3;grid-row:1}")
+rep("  .bar{position:relative;left:0!important;grid-column:1/3;height:16px;top:0;width:calc(100% * var(--p))}", "  .bar{position:relative;left:0!important;grid-column:2/4;grid-row:2;height:16px;top:0;width:calc(100% * var(--p))}")
+rep("  .gv{grid-column:3;font-size:15px;left:auto!important}", "  .gv{grid-column:4;grid-row:2;font-size:15px;left:auto!important}")
 rep('.row{position:absolute;left:0;width:100%;height:49px;display:block;cursor:default}',
     '.row{position:absolute;left:0;width:100%;height:49px;display:block;cursor:pointer;color:inherit}')
 # search goes to real pages
@@ -264,7 +306,7 @@ for x in items:
     flag = ('<span class="flag">Not available when checked</span>' if x["oos"] else "") + ('<span class="flag">Price may be out of date</span>' if x["stale"] else "")
     rows.append(f'''<tr data-shop="{e(x["shop"])}" data-gpp="{x["gpp"]}" data-kg="{x["kg"]:.4f}" data-shelf="{x["price"]}" data-pork="{x["pork"]}" data-oos="{int(x["oos"])}">
 <td class="c-rank num">{x["rank"]}</td>
-<td class="nm"><a href="p/{x["id"]}.html">{e(x["name"])}</a>{flag}<small>{e(x["shop"])} · checked {nice_date(x["checked"])[:-5]}</small></td>
+<td class="nm"><div class="pn">{thumb(x)}<div><a href="p/{x["id"]}.html">{e(x["name"])}</a>{flag}<small>{e(x["shop"])} · checked {nice_date(x["checked"])[:-5]}</small></div></div></td>
 <td class="c-shelf num">{money(x["price"])}</td><td class="c-pack num">{x["packG"]}g</td><td class="c-pork num">{x["pork"]}%</td>
 <td class="c-kg num big" data-sub="{x["gpp"]}g pork per £1">{money(x["kg"])}</td>
 <td class="c-gpp num">{x["gpp"]}g</td>
@@ -288,7 +330,7 @@ page("sausages.html", "Pork sausages ranked by price per kg of pork | PantryRank
 <h1>Pork sausages, ranked by the pork you get</h1>
 <p class="lede">We take each pack's shelf price and divide it by the pork actually in it, from the percentage on the label. {N} packs from {len(SHOPS)} shops, from {money(best["kg"])} to {money(worst["kg"])} per kg of pork.</p></div>
 <aside class="card pick" aria-label="Best value today"><p class="small"><b>Best value with an up-to-date price</b></p>
-<h3 style="margin-top:6px"><a href="p/{top["id"]}.html">{e(top["name"])}</a></h3><p class="small">{e(top["shop"])} · {top["packG"]}g · {top["pork"]}% pork · {money(top["price"])}</p>
+<div class="pick-h">{thumb(top, "th big")}<div><h3 style="margin-top:6px"><a href="p/{top["id"]}.html">{e(top["name"])}</a></h3><p class="small">{e(top["shop"])} · {top["packG"]}g · {top["pork"]}% pork · {money(top["price"])}</p></div></div>
 <p class="stat">{money(top["kg"])} <small>per kg of pork</small></p><p class="small">{top["gpp"]}g of pork for every £1. {g(top)}</p></aside></div>
 <section class="card" aria-labelledby="t1">
 <h2 id="t1" style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap">All pork sausages <span class="small" id="count"></span></h2>
@@ -299,7 +341,7 @@ page("sausages.html", "Pork sausages ranked by price per kg of pork | PantryRank
 <div class="chips" role="group" aria-label="Filter by shop">{chips}</div>
 <table class="rank" id="rank" style="margin-top:14px"><thead><tr><th class="num">#</th><th>Product</th><th class="num">Shelf</th><th class="num">Pack</th><th class="num">Pork</th><th class="num">£/kg pork</th><th class="num">Pork per £1</th><th></th><th>Grade</th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table>
-<p class="small" style="margin-top:12px">Prices are regular shelf prices read from each shop's own website on the date shown. Offers and loyalty prices are listed on each product page but don't change the grade. Always check the pack before you buy.</p>
+{OFF_NOTE}<p class="small" style="margin-top:12px">Prices are regular shelf prices read from each shop's own website on the date shown. Offers and loyalty prices are listed on each product page but don't change the grade. Always check the pack before you buy.</p>
 </section>
 <div class="grid3">
 <section class="card"><h2>How we grade</h2>{bandlist()}<p class="small" style="margin-top:12px">Grades are for value only: what you pay for the pork. They say nothing about taste, welfare or quality.</p></section>
@@ -317,16 +359,17 @@ for x in items:
     note = (f'<p class="note">{e(x["note"])}</p>' if x["note"] else "") + (f'<p class="note">We last confirmed this price on {nice_date(x["checked"])}. It may have changed since, so check the shop.</p>' if x["stale"] else "")
     ld = {"@context": "https://schema.org", "@type": "Product", "name": x["name"], "brand": {"@type": "Brand", "name": x["brand"]},
           "description": f"{x['pork']}% pork, {x['packG']}g pack. {money(x['kg'])} per kg of pork at {x['shop']}.",
+          **({"image": SITE_URL + x["img"]} if x["img"] else {}),
           "offers": {"@type": "Offer", "price": f"{x['price']:.2f}", "priceCurrency": "GBP", "url": x["url"],
                      "availability": "https://schema.org/OutOfStock" if x["oos"] else "https://schema.org/InStock",
                      "seller": {"@type": "Organization", "name": x["shop"]}}}
-    others = "".join(f'<li>{gshort(y)}<a class="grow" href="{y["id"]}.html">{e(y["name"])}</a><span class="small">{e(y["shop"])}</span><b>{money(y["kg"])}</b></li>' for y in near)
-    bet = ("<h2 style='margin-top:6px'>Better value right now</h2><ul class='list'>" + "".join(f'<li>{gshort(y)}<a class="grow" href="{y["id"]}.html">{e(y["name"])}</a><b>{y["gpp"]}g per £1</b></li>' for y in better) + "</ul>") if better else "<h2>Best value in the aisle</h2><p>No pack we compare gives you more pork for your money.</p>"
+    others = "".join(f'<li>{gshort(y)}{thumb(y, "th sm")}<a class="grow" href="{y["id"]}.html">{e(y["name"])}</a><span class="small">{e(y["shop"])}</span><b>{money(y["kg"])}</b></li>' for y in near)
+    bet = ("<h2 style='margin-top:6px'>Better value right now</h2><ul class='list'>" + "".join(f'<li>{gshort(y)}{thumb(y, "th sm")}<a class="grow" href="{y["id"]}.html">{e(y["name"])}</a><b>{y["gpp"]}g per £1</b></li>' for y in better) + "</ul>") if better else "<h2>Best value in the aisle</h2><p>No pack we compare gives you more pork for your money.</p>"
     page(f"p/{x['id']}.html", f"{x['name']}: {money(x['kg'])} per kg of pork | PantryRank",
          f"{x['name']} at {x['shop']}: {x['pork']}% pork, {x['packG']}g for {money(x['price'])}. That's {money(x['kg'])} per kg of pork, rated {x['grade']} ({x['word']}) for value. Checked {nice_date(x['checked'])}.",
          f'''{crumbs("../", ("sausages.html", "Sausages"), ("", x["name"]))}
-<h1>{e(x["name"])}</h1>
-<p class="lede">{e(x["shop"])} · {x["packG"]}g pack · {x["pork"]}% pork · {money(x["price"])} shelf price</p>
+<div class="ptop">{thumb(x, "th big ptop-img")}<div><h1>{e(x["name"])}</h1>
+<p class="lede">{e(x["shop"])} · {x["packG"]}g pack · {x["pork"]}% pork · {money(x["price"])} shelf price</p></div></div>
 <div class="hero-p">
 <section class="card">
 <p style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">{g(x)}<span class="small">Ranked {ordinal(x["rank"])} of {N} pork sausages for value</span></p>
@@ -339,6 +382,7 @@ for x in items:
 <p class="small" style="margin-top:12px">Grades are for value only. They say nothing about taste, welfare or quality.</p>
 </section>
 <section class="card" style="margin-top:0">
+<figure class="pphoto">{thumb(x, "th xl", "Pack of " + x["name"]) if x["img"] else '<div class="th xl ph"><span>No pack photo yet</span></div>'}<figcaption class="small">{credit(x) or "We only show a real photo of this exact pack. We haven't found one yet."}</figcaption></figure>
 <dl class="kv"><dt>Shop</dt><dd>{e(x["shop"])}</dd><dt>Brand</dt><dd>{e(x["brand"])}</dd><dt>Pack</dt><dd>{x["packG"]}g</dd><dt>Pork on label</dt><dd>{x["pork"]}%</dd>
 <dt>Pork in pack</dt><dd>{round(x["packG"]*x["pork"]/100)}g</dd><dt>Shelf price</dt><dd>{money(x["price"])}</dd><dt>Price checked</dt><dd>{nice_date(x["checked"])}</dd></dl>
 <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn ext" href="{e(x["url"])}" rel="nofollow noopener" target="_blank">See it at {e(x["shop"])}<span class="sr"> (opens in a new tab)</span></a><a class="btn ghost" href="../compare.html#{x["id"]}">Compare</a></p>
@@ -467,12 +511,17 @@ page("guides.html", "Guides to food value | PantryRank", "Plain guides to readin
 <div class="grid3">{"".join(f'<a class="card" href="{p}" style="text-decoration:none;color:inherit;display:block"><h2 style="font-size:23px">{e(t)}</h2><p class="small">{e(d)}</p><p style="margin-top:12px;color:var(--green);font-weight:700">Read the guide ›</p></a>' for p, t, d, _ in guides)}</div>''', cur="guides.html")
 
 # ---- other aisles (coming)
+def aisle_banner(slug):
+    a = aisle_img(slug)
+    if not a: return ""
+    return (f'<figure class="banner"><img src="{a[0]}" alt="{e(AISLE_ALT.get(slug, ""))}" width="1200" height="400">'
+            f'<figcaption><a href="{e(a[2])}" rel="nofollow noopener" target="_blank">{e(a[1])}</a></figcaption></figure>')
 for slug, name, how in [("cheese", "Cheese", "price per kg, compared within each type, such as mature cheddar"),
                         ("jam", "Jam", "price per kg of fruit, using the 'prepared with Xg of fruit per 100g' line on the label"),
                         ("cereal", "Cereal", "price per kg of the main grain or the named ingredient, such as oats"),
                         ("ready-meals", "Ready meals", "price per kg of the named meat or fish, from the percentage on the label")]:
     page(f"{slug}.html", f"{name} value | PantryRank", f"{name} is being added to PantryRank.",
-         f'''{crumbs("", ("", name))}<h1>{name} is on its way</h1><p class="lede">We're adding {name.lower()} next. It will be ranked by {how}.</p>
+         f'''{crumbs("", ("", name))}{aisle_banner(slug)}<h1>{name} is on its way</h1><p class="lede">We're adding {name.lower()} next. It will be ranked by {how}.</p>
 <section class="card"><p>Sausages are the first aisle, with {N} packs ranked by what you pay for the pork.</p><p style="margin-top:14px"><a class="btn" href="sausages.html">See sausages</a></p></section>''')
 
 # ---- about, contact, terms, privacy, account
@@ -480,7 +529,10 @@ page("about.html", "About PantryRank", "PantryRank compares everyday food by the
      f'''{crumbs("", ("", "About"))}<h1>About PantryRank</h1><p class="lede">We compare everyday food by the price of what's actually in it, not just the price on the shelf.</p>
 <div class="grid2"><article class="card prose"><h2>Why</h2><p>Two packs can look the same and cost the same, but one may contain twice as much of the thing you're buying. The percentage is on the label, but it's small print. We turn it into a price you can compare.</p>
 <h2 style="margin-top:22px">How</h2><p>We divide the shelf price by the amount of the main ingredient in the pack. <a href="guide-how-we-work-out-value.html">Read the method.</a></p>
-<h2 style="margin-top:22px">Independent</h2><p>We compare, we never sell food. Some links may earn us a commission, which never changes a rating.</p></article>
+<h2 style="margin-top:22px">Independent</h2><p>We compare, we never sell food. Some links may earn us a commission, which never changes a rating.</p>
+<h2 style="margin-top:22px">Photos</h2><p>Pack photos are real photos of each pack from <a href="https://world.openfoodfacts.org" rel="noopener" target="_blank">Open Food Facts</a>, taken by its contributors and shared under a Creative Commons Attribution ShareAlike licence. We put them on a white square so they line up, and each product page links to the original. We only show a photo when it matches the exact pack. We don't copy shops' or brands' own photos.</p>
+{('<p style="margin-top:10px">Aisle photos, used under the Unsplash License: ' + "; ".join(f'<a href="{e(v["url"])}" rel="nofollow noopener" target="_blank">{e(k.replace("-", " ").capitalize())}: {e(v["credit"].replace("Photo by ", ""))}</a>' for k, v in sorted(AIMG.items())) + '.</p>') if AIMG else ""}
+<p class="small" style="margin-top:10px">The picture at the top of the home page was made with an image generator. Every other photo is a real photograph.</p></article>
 <aside class="card" style="margin-top:0"><h2>Today</h2><p>{N} pork sausages from {len(SHOPS)} shops: {e(", ".join(SHOPS))}.</p><p class="small" style="margin-top:10px">Not yet covered: Aldi, Lidl and Asda. Their websites didn't give us full prices and ingredient figures we could read reliably.</p></aside></div>''', cur="about.html")
 page("contact.html", "Contact PantryRank", "Spotted a wrong price or percentage? Tell us.",
      f'''{crumbs("", ("", "Contact"))}<h1>Contact</h1><section class="card prose"><p>Spotted a wrong price, pack size or percentage? We want to know. The pack always wins over a shop's web page.</p>

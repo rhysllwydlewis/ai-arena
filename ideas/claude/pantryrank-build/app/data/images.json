@@ -1,0 +1,12 @@
+{
+  "_about": "Photos. aisles: real Unsplash photos (Unsplash License) for the aisle tiles. pin: product id -> Open Food Facts barcode, when the automatic match is wrong or missing. block: product id -> barcodes that must never be used for it.",
+  "aisles": {
+    "sausages": {"unsplash": "k8-nS_QQbC4", "by": "Kelsey Todd", "alt": "Sausages in a cast iron pan on a wooden table"},
+    "cheese": {"unsplash": "hD6OvoKMYgM", "by": "Caroline Ross", "alt": "A wooden board with several kinds of cheese"},
+    "jam": {"unsplash": "eDQO5mc187M", "by": "Nigel Cohen", "alt": "A jar of homemade fruit jam"},
+    "cereal": {"unsplash": "xnszSJF6EYw", "by": "John Matychuk", "alt": "A bowl of cereal with a spoon on a wooden table"},
+    "ready-meals": {"unsplash": "rBhXooUziZc", "by": "Clare Andrews", "alt": "A freshly baked lasagne"}
+  },
+  "pin": {},
+  "block": {}
+}

@@ -1,0 +1,38 @@
+# Run from the app folder: python3 tests/test_images.py
+import sys
+sys.path.insert(0, ".")
+from pantryrank.images import score, grams, pork_pct, norm
+
+def P(name, brand, g, pork): return {"id": "x", "name": name, "brand": brand, "packG": g, "pork": pork}
+def C(name, brands, qty="", ing="", img="https://images.openfoodfacts.org/x.jpg"):
+    return {"code": "1", "product_name": name, "brands": brands, "quantity": qty, "ingredients_text": ing, "image_front_url": img}
+
+assert grams("454 g") == 454 and grams("0.4kg") == 400 and grams("8 x 56g") == 448 and grams("") is None
+assert pork_pct("British Pork (72%), Water, Rusk") == 72 and pork_pct("Pork 97%, salt") == 97 and pork_pct("Water") is None
+assert norm("Marks & Spencer") == " m&s " and norm("Waitrose No.1") == " waitrose no 1 "
+
+tesco8 = P("Tesco British Pork Sausages 8 Pack", "Tesco", 454, 72)
+s, why = score(tesco8, C("British Pork Sausages", "Tesco", "454 g", "British Pork (72%), water")); assert s and s >= 1.0, (s, why)
+assert score(tesco8, C("Finest 6 Traditional Pork Sausages", "Tesco", "454 g"))[0] is None          # different range
+assert score(tesco8, C("16 Pork Sausages", "Tesco", "720 g"))[0] is None                            # different pack
+assert score(tesco8, C("British Pork Sausages", "Sainsbury's", "454 g"))[0] is None                 # different brand
+assert score(tesco8, C("British Pork Sausages", "Tesco", "454 g", img=""))[0] is None               # no photo
+assert score(tesco8, C("British Pork & Caramelised Onion Sausages", "Tesco", "454 g"))[0] is None   # different flavour
+assert score(tesco8, C("British Bacon", "Tesco", "454 g"))[0] is None
+
+linc = P("Sainsbury's Butcher's Choice Lincolnshire British Pork Sausages x8", "Sainsbury's", 454, 72)
+assert score(linc, C("Butcher's Choice British Pork Sausages x8", "Sainsbury's", "454g"))[0] is None
+s, _ = score(linc, C("Butcher's Choice Lincolnshire Pork Sausages x8", "Sainsbury's", "454g")); assert s and s >= 0.6
+
+ms = P("M&S Collection British 6 Pork Sausages", "M&S Collection", 400, 90)
+s, why = score(ms, C("Collection 6 British Pork Sausages", "Marks & Spencer", "400g")); assert s and s >= 0.6, why
+assert score(P("M&S Butchers 8 Pork Sausages", "M&S", 454, 60), C("Collection 6 British Pork Sausages", "M&S", "454g"))[0] is None
+
+no1 = P("Waitrose No.1 British Free Range 4 Pork Sausages", "Waitrose No.1", 400, 85)
+s, why = score(no1, C("No.1 Free Range British Pork Sausages", "Waitrose", "400g")); assert s and s >= 0.6, why
+
+r8, r12 = P("Richmond 8 Thick Pork Sausages", "Richmond", 410, 42), P("Richmond 12 Thick Pork Sausages 615g", "Richmond", 615, 42)
+c8 = C("8 Thick Pork Sausages", "Richmond", "410 g")
+assert score(r8, c8)[0] and score(r12, c8)[0] is None
+assert score(r8, C("8 Pork Sausages", "Richmond", "410 g"))[0] is None  # thick only on ours
+print("image matching tests passed")

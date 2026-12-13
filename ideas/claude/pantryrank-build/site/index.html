@@ -75,6 +75,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
 .tile{position:absolute;top:0;height:166px;border-radius:13px;overflow:hidden;box-shadow:0 2px 6px rgba(50,30,10,.18)}
 .tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
 .tile:hover img{transform:scale(1.04)}
+.tile .plain{position:absolute;inset:0;display:block;margin:0}
 .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(18,10,4,.55) 100%)}
 .tile span{position:absolute;left:22px;bottom:15px;z-index:1;color:#fff;font-family:var(--serif);font-weight:700;font-variation-settings:"opsz" 30;font-size:31px;letter-spacing:-.6px;text-shadow:0 1px 4px rgba(0,0,0,.45)}
 .tile span i{font-style:normal;font-family:var(--sans);font-weight:600;font-size:30px;margin-left:12px}
@@ -87,7 +88,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
 .stamp{position:absolute;right:38px;top:34px;font-size:20.5px;color:#1e1d1a}
 .rows{position:absolute;left:0;top:76px;width:100%}
 .row{position:absolute;left:0;width:100%;height:49px;display:block;cursor:pointer;color:inherit}
-.row .nm{position:absolute;left:30px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.row .th{position:absolute;left:24px;top:1px;width:42px;height:42px;border-radius:7px;background:#fff;object-fit:contain;box-shadow:0 0 0 1px #e4dbd0}
+.row .th.ph{display:flex;align-items:center;justify-content:center;background:#f1ebe3;color:#8b8073;font-size:20px;font-weight:700;box-shadow:none}
+.row .nm{position:absolute;left:78px;top:7px;font-size:24px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;max-width:146px;overflow:hidden;text-overflow:ellipsis}
 .row .pr{position:absolute;right:658px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
 .row .pr em{font-style:normal;font-weight:500}
 .badge{position:absolute;left:380px;top:4px;width:56px;height:37px;border-radius:6px;color:#fff;font-weight:700;font-size:27px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
@@ -155,13 +158,14 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
   .card{margin:12px 16px 0;padding:18px 16px}
   .card h2,.bands h2{position:static!important;font-size:24px!important}
   .stamp{position:static;display:block;font-size:14px;margin:6px 0 12px;color:#555}
-  .rows{position:static}.row{position:relative!important;top:auto!important;height:auto;display:grid;grid-template-columns:1fr auto 34px;gap:4px 10px;align-items:center;padding:6px 0}
+  .rows{position:static}.row{position:relative!important;top:auto!important;height:auto;display:grid;grid-template-columns:44px 1fr auto 34px;gap:4px 10px;align-items:center;padding:6px 0}
+  .row .th{position:static;grid-column:1;grid-row:1/3;width:44px;height:44px;font-size:18px}.row .nm{grid-column:2;grid-row:1;max-width:none;font-size:17px}
   .row .nm,.row .pr,.badge,.gv{position:static;font-size:17px}
-  .badge{width:32px;height:26px;font-size:16px;grid-column:3;grid-row:1}
-  .row .pr{grid-column:2;grid-row:1}
-  .bar{position:relative;left:0!important;grid-column:1/3;height:16px;top:0;width:calc(100% * var(--p))}
+  .badge{width:32px;height:26px;font-size:16px;grid-column:4;grid-row:1}
+  .row .pr{grid-column:3;grid-row:1}
+  .bar{position:relative;left:0!important;grid-column:2/4;grid-row:2;height:16px;top:0;width:calc(100% * var(--p))}
   .row:hover{background:none}
-  .gv{grid-column:3;font-size:15px;left:auto!important}
+  .gv{grid-column:4;grid-row:2;font-size:15px;left:auto!important}
   .axis-y,.axis-x,.grid{display:none}.cap{position:static;width:auto;font-size:14px;margin-top:6px;text-align:left}
   .tip{display:none}
   .bands h2{margin-bottom:10px}
@@ -217,11 +221,11 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
   </section>
 
   <nav class="tiles" aria-label="Aisles">
-    <a class="tile" href="sausages.html" style="left:48px;width:290px"><img src="assets/img/sausages.jpg" alt=""><span>Sausages<i>›</i></span></a>
-    <a class="tile" href="cheese.html" style="left:354px;width:268px"><img src="assets/img/cheese.jpg" alt=""><span>Cheese<i>›</i></span></a>
-    <a class="tile" href="jam.html" style="left:638px;width:240px"><img src="assets/img/jam.jpg" alt=""><span>Jam<i>›</i></span></a>
-    <a class="tile" href="cereal.html" style="left:894px;width:248px"><img src="assets/img/cereal.jpg" alt=""><span>Cereal<i>›</i></span></a>
-    <a class="tile" href="ready-meals.html" style="left:1158px;width:272px"><img src="assets/img/ready-meals.jpg" alt=""><span>Ready meals<i>›</i></span></a>
+    <a class="tile" href="sausages.html" style="left:48px;width:290px"><i class="plain" style="background:#7a4a35" aria-hidden="true"></i><span>Sausages<i>›</i></span></a>
+    <a class="tile" href="cheese.html" style="left:354px;width:268px"><i class="plain" style="background:#9c7a2a" aria-hidden="true"></i><span>Cheese<i>›</i></span></a>
+    <a class="tile" href="jam.html" style="left:638px;width:240px"><i class="plain" style="background:#8c2f3a" aria-hidden="true"></i><span>Jam<i>›</i></span></a>
+    <a class="tile" href="cereal.html" style="left:894px;width:248px"><i class="plain" style="background:#8a6a3c" aria-hidden="true"></i><span>Cereal<i>›</i></span></a>
+    <a class="tile" href="ready-meals.html" style="left:1158px;width:272px"><i class="plain" style="background:#4f5d3a" aria-hidden="true"></i><span>Ready meals<i>›</i></span></a>
   </nav>
 
   <section class="card chart" id="chart" aria-labelledby="ch">
@@ -274,10 +278,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
 <script>
 // Real products, prices read from each shop's page. £ per kg of declared pork = shelf price ÷ (pack kg × pork share).
 const SAUSAGES = [
-  {"id": "tesco-british-pork-sausages-8", "name": "Tesco British", "full": "Tesco British Pork Sausages 8 Pack", "shop": "Tesco", "shelf": 1.79, "packG": 454, "pork": 0.72, "checked": "13 Dec 2026"},
-  {"id": "morrisons-ultimate-pork-sausages-4", "name": "Morrisons 4", "full": "Morrisons British Butchers Ultimate Pork Sausages 4 Pack", "shop": "Morrisons", "shelf": 2.44, "packG": 432, "pork": 0.8, "checked": "13 Dec 2026"},
-  {"id": "finnebrogue-naked-pork-sausages-6", "name": "Finnebrogue", "full": "Finnebrogue Naked 6 Pork Sausages", "shop": "Waitrose", "shelf": 3.95, "packG": 400, "pork": 0.9, "checked": "13 Dec 2026"},
-  {"id": "waitrose-no1-free-range-pork-sausages-4", "name": "Waitrose No.1", "full": "Waitrose No.1 British Free Range 4 Pork Sausages", "shop": "Waitrose", "shelf": 5.3, "packG": 400, "pork": 0.85, "checked": "13 Dec 2026"}
+  {"id": "tesco-british-pork-sausages-8", "name": "Tesco British", "full": "Tesco British Pork Sausages 8 Pack", "shop": "Tesco", "shelf": 1.79, "img": "", "ini": "T", "packG": 454, "pork": 0.72, "checked": "13 Dec 2026"},
+  {"id": "morrisons-ultimate-pork-sausages-4", "name": "Morrisons 4", "full": "Morrisons British Butchers Ultimate Pork Sausages 4 Pack", "shop": "Morrisons", "shelf": 2.44, "img": "", "ini": "M", "packG": 432, "pork": 0.8, "checked": "13 Dec 2026"},
+  {"id": "finnebrogue-naked-pork-sausages-6", "name": "Finnebrogue", "full": "Finnebrogue Naked 6 Pork Sausages", "shop": "Waitrose", "shelf": 3.95, "img": "", "ini": "F", "packG": 400, "pork": 0.9, "checked": "13 Dec 2026"},
+  {"id": "waitrose-no1-free-range-pork-sausages-4", "name": "Waitrose No.1", "full": "Waitrose No.1 British Free Range 4 Pork Sausages", "shop": "Waitrose", "shelf": 5.3, "img": "", "ini": "W", "packG": 400, "pork": 0.85, "checked": "13 Dec 2026"}
 ];
 const BANDS = [ // as shown on the PantryRank concept
   {g:"A", word:"Excellent", max:7,  range:"Under £7 /kg",      pill:"var(--a)", bar:"var(--barA)"},
@@ -303,6 +307,7 @@ document.getElementById("rows").innerHTML = rows.map((r,i) => {
   const gcol = b.g === "E" ? "#7d1a17" : "#151410";
   return `<a class="row" href="p/${r.id}.html" style="top:${i*49}px" data-i="${i}" aria-label="${r.full}: ${money(r.kg)} per kg of pork, ${Math.round(g)} grams of pork per pound, rated ${b.g} ${b.word}">
     ${i? `<div class="grid" style="top:-3px"></div>`:""}
+    ${r.img ? `<img class="th" src="${r.img}" alt="" width="42" height="42">` : `<span class="th ph" aria-hidden="true">${r.ini}</span>`}
     <span class="nm">${r.name}</span>
     <span class="pr">${money(r.kg)} <em>/kg</em></span>
     <span class="badge" style="background:${b.pill}">${b.g}</span>
@@ -318,7 +323,7 @@ document.querySelectorAll(".row").forEach(el => {
     const r = rows[+el.dataset.i], b = band(r.kg);
     tip.innerHTML = `<b>${r.full}</b> · ${r.shop} · ${r.packG}g pack · ${Math.round(r.pork*100)}% pork · shelf ${money(r.shelf)}<br>`+
       `${money(r.shelf)} ÷ (${(r.packG/1000).toFixed(3)} kg × ${Math.round(r.pork*100)}%) = <b>${money(r.kg)} per kg of pork</b><br>`+
-      `Rated <b>${b.g} – ${b.word}</b> for value only, not taste<br><small style="color:#777">Shelf price checked ${r.checked}. Click for details.</small>`;
+      `Rated <b>${b.g} – ${b.word}</b> for value only, not taste<br><small style="color:#777">Shelf price checked ${r.checked}. Click for details.${r.img ? " Pack photo: Open Food Facts contributors, CC BY-SA." : ""}</small>`;
     tip.style.top = (76 + (+el.dataset.i)*49 - 92) + "px";
     tip.classList.add("on");
   };

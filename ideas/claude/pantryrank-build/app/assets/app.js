@@ -61,18 +61,77 @@ if (cmp) {
   picks.forEach((id, i) => { const s = $("#s" + i); s.value = id; s.addEventListener("change", () => draw(i)); draw(i); });
 }
 
-// ---------- food diary (kept in this browser only) ----------
+// ---------- live site: accounts (only when served by the PantryRank app) ----------
+const LIVE = !!window.PR_LIVE;
+const api = async (method, path, body) => {
+  const r = await fetch(path, {method, credentials: "same-origin", headers: {"Content-Type": "application/json", "X-PR": "1"}, body: body ? JSON.stringify(body) : undefined});
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(j.error || ("Something went wrong (" + r.status + ")"));
+  return j;
+};
+let ME = null;
+const ready = LIVE ? api("GET", "/api/me").then(j => (ME = j)).catch(() => null) : Promise.resolve(null);
+ready.then(() => { if (ME) $$(".hdr .btn").forEach(b => b.textContent = "My account"); });
+
+const accOut = $("#acc-out");
+if (accOut) {
+  const msg = (id, t, bad) => { const m = $(id); m.textContent = t; m.className = "small " + (bad ? "err" : "ok"); };
+  const showIn = () => {
+    accOut.hidden = true; $("#acc-in").hidden = false; $("#acc-h").textContent = "Your account";
+    $("#acc-email").textContent = ME.email; $("#p-sug").checked = !!ME.suggestions; $("#p-mkt").checked = !!ME.marketing;
+  };
+  ready.then(() => { if (ME) showIn(); });
+  $("#f-signup").addEventListener("submit", async e => {
+    e.preventDefault(); const f = e.target;
+    try { ME = await api("POST", "/api/signup", {email: f.email.value, password: f.password.value, diary_consent: f.diary.checked, suggestions: f.suggestions.checked, marketing: f.marketing.checked});
+      const local = store.get("pantryrank-diary-v1", []);
+      for (const x of local) { try { await api("POST", "/api/diary", {day: x.date, meal: x.meal, food: x.food, cost: x.cost || null, kcal: x.kcal || null}); } catch (err) {} }
+      if (local.length) store.set("pantryrank-diary-v1", []);
+      showIn();
+    } catch (err) { msg("#m-signup", err.message, true); }
+  });
+  $("#f-login").addEventListener("submit", async e => {
+    e.preventDefault(); const f = e.target;
+    try { ME = await api("POST", "/api/login", {email: f.email.value, password: f.password.value}); showIn(); } catch (err) { msg("#m-login", err.message, true); }
+  });
+  const prefs = async () => { try { ME = await api("POST", "/api/prefs", {suggestions: $("#p-sug").checked, marketing: $("#p-mkt").checked}); } catch (err) { alert(err.message); } };
+  $("#p-sug").addEventListener("change", prefs); $("#p-mkt").addEventListener("change", prefs);
+  $("#b-logout").addEventListener("click", async () => { try { await api("POST", "/api/logout"); } catch (e) {} location.reload(); });
+  $("#b-export").addEventListener("click", () => { location.href = "/api/export"; });
+  $("#f-delete").addEventListener("submit", async e => {
+    e.preventDefault();
+    try { await api("POST", "/api/delete-account", {password: e.target.password.value}); location.href = "index.html"; } catch (err) { msg("#m-delete", err.message, true); }
+  });
+}
+
+// ---------- food diary: in your account when signed in, otherwise in this browser ----------
 const diary = $("#diary");
 if (diary) {
   const KEY = "pantryrank-diary-v1", PREF = "pantryrank-prefs-v1";
-  let entries = store.get(KEY, []);
-  const prefs = store.get(PREF, {suggest: false, email: false});
-  const saved = store.set(KEY + "-test", 1);
-  if (!saved) $("#nostore").hidden = false;
+  let entries = [];
+  let prefs = store.get(PREF, {suggest: false, email: false});
   const today = new Date(); const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   $("#d-date").value = iso(today);
-  $("#sw-suggest").checked = !!prefs.suggest; $("#sw-email").checked = !!prefs.email;
-  const savePrefs = () => { prefs.suggest = $("#sw-suggest").checked; prefs.email = $("#sw-email").checked; store.set(PREF, prefs); render(); };
+  const remote = () => !!ME;
+  async function load() {
+    if (remote()) {
+      const j = await api("GET", "/api/diary");
+      entries = j.entries.map(x => ({id: x.id, date: x.day, meal: x.meal, food: x.food, cost: x.cost ?? "", kcal: x.kcal ?? ""}));
+      prefs = {suggest: !!ME.suggestions, email: !!ME.marketing};
+      $("#d-where").textContent = "Your diary is saved in your account (" + ME.email + ").";
+    } else {
+      entries = store.get(KEY, []);
+      if (!store.set(KEY + "-test", 1)) $("#nostore").hidden = false;
+      if (LIVE) $("#d-where").innerHTML = 'Saved in this browser only. <a href="account.html">Create a free account</a> to keep it across devices.';
+    }
+    $("#sw-suggest").checked = !!prefs.suggest; $("#sw-email").checked = !!prefs.email;
+    render();
+  }
+  const savePrefs = async () => {
+    prefs = {suggest: $("#sw-suggest").checked, email: $("#sw-email").checked};
+    if (remote()) { try { ME = await api("POST", "/api/prefs", {suggestions: prefs.suggest, marketing: prefs.email}); } catch (e) {} } else store.set(PREF, prefs);
+    render();
+  };
   $("#sw-suggest").addEventListener("change", savePrefs); $("#sw-email").addEventListener("change", savePrefs);
   function render() {
     const list = $("#d-list");
@@ -86,7 +145,7 @@ if (diary) {
         return `<h3 style="margin-top:16px">${new Date(d + "T12:00").toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"})}
           <span class="small" style="font-weight:600"> · ${money(t)}${k ? " · " + k + " kcal" : ""}</span></h3>
           <ul class="list">${days[d].map(e => `<li><span class="small" style="width:80px">${esc(e.meal)}</span><span class="grow">${esc(e.food)}</span>
-          <span>${e.cost ? money(+e.cost) : ""}</span><span class="small">${e.kcal ? esc(e.kcal) + " kcal" : ""}</span>
+          <span>${e.cost !== "" && e.cost != null ? money(+e.cost) : ""}</span><span class="small">${e.kcal ? esc(e.kcal) + " kcal" : ""}</span>
           <button class="chip" data-del="${e.i}" aria-label="Delete ${esc(e.food)}">Delete</button></li>`).join("")}</ul>`;
       }).join("");
     }
@@ -101,20 +160,31 @@ if (diary) {
       ? `<p>You've logged sausages. These packs give the most pork for your money right now:</p><ul class="list">${best.map(x => `<li><span class="g gA">A</span><a class="grow" href="${root}p/${x.id}.html">${esc(x.name)}</a><span>${money(x.kg)}/kg pork</span></li>`).join("")}</ul>`
       : '<p class="small">No suggestions yet. Swap ideas appear when you log foods we compare. Sausages are the first aisle.</p>';
   }
-  $("#d-form").addEventListener("submit", e => {
+  $("#d-form").addEventListener("submit", async e => {
     e.preventDefault();
     const food = $("#d-food").value.trim(); if (!food) return;
-    entries.push({date: $("#d-date").value, meal: $("#d-meal").value, food, cost: $("#d-cost").value, kcal: $("#d-kcal").value});
-    store.set(KEY, entries); $("#d-food").value = ""; $("#d-cost").value = ""; $("#d-kcal").value = ""; render();
+    const x = {date: $("#d-date").value, meal: $("#d-meal").value, food, cost: $("#d-cost").value, kcal: $("#d-kcal").value};
+    if (remote()) { try { const j = await api("POST", "/api/diary", {day: x.date, meal: x.meal, food: x.food, cost: x.cost || null, kcal: x.kcal || null}); x.id = j.id; } catch (err) { alert(err.message); return; } }
+    entries.push(x); if (!remote()) store.set(KEY, entries);
+    $("#d-food").value = ""; $("#d-cost").value = ""; $("#d-kcal").value = ""; render();
   });
-  $("#d-list").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; entries.splice(+b.dataset.del, 1); store.set(KEY, entries); render(); });
+  $("#d-list").addEventListener("click", async e => {
+    const b = e.target.closest("[data-del]"); if (!b) return;
+    const x = entries[+b.dataset.del];
+    if (remote()) { try { await api("DELETE", "/api/diary/" + x.id); } catch (err) { alert(err.message); return; } }
+    entries.splice(+b.dataset.del, 1); if (!remote()) store.set(KEY, entries); render();
+  });
   $("#d-copy").addEventListener("click", async () => {
-    const csv = "date,meal,food,cost,kcal\n" + entries.map(e => [e.date, e.meal, '"' + e.food.replace(/"/g, '""') + '"', e.cost, e.kcal].join(",")).join("\n");
+    const csv = "date,meal,food,cost,kcal\n" + entries.map(e => [e.date, e.meal, '"' + String(e.food).replace(/"/g, '""') + '"', e.cost, e.kcal].join(",")).join("\n");
     try { await navigator.clipboard.writeText(csv); $("#d-copy").textContent = "Copied"; } catch (err) { $("#d-copy").textContent = "Copy not allowed here"; }
     setTimeout(() => $("#d-copy").textContent = "Copy as CSV", 2000);
   });
-  $("#d-clear").addEventListener("click", () => { if (!entries.length) return; entries = []; store.set(KEY, entries); render(); });
-  render();
+  $("#d-clear").addEventListener("click", async () => {
+    if (!entries.length) return;
+    if (remote()) { try { await api("DELETE", "/api/diary"); } catch (err) { alert(err.message); return; } }
+    entries = []; if (!remote()) store.set(KEY, entries); render();
+  });
+  ready.then(load);
 }
 
 // ---------- header search on inner pages ----------

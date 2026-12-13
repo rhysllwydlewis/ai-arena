@@ -4,9 +4,11 @@ import json, os, re, shutil, html
 from datetime import date
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-DIST = os.path.join(ROOT, "dist")
+DIST = os.environ.get("DIST") or os.path.join(ROOT, "dist")
+DATA_FILE = os.environ.get("DATA_FILE") or os.path.join(ROOT, "data", "sausages.json")
+CHANGES_FILE = os.environ.get("CHANGES_FILE", "")
+LIVE = os.environ.get("LIVE") == "1"
 SITE_URL = os.environ.get("SITE_URL", "https://example.com")  # set the real domain before launch
-TODAY = "2026-12-13"
 
 BANDS = [  # as drawn on the PantryRank concept: £ per kg of declared pork
     ("A", "Excellent", 7, "Under £7 /kg"),
@@ -27,7 +29,8 @@ def money(v): return f"£{v:.2f}"
 def nice_date(iso):
     d = date.fromisoformat(iso); return f"{d.day} {d.strftime('%b %Y')}"
 
-items = json.load(open(os.path.join(ROOT, "data", "sausages.json")))
+items = json.load(open(DATA_FILE))
+CHANGES = json.load(open(CHANGES_FILE)) if CHANGES_FILE else []
 for x in items:
     x["kg"] = x["price"] / (x["packG"] / 1000 * x["pork"] / 100)
     x["gpp"] = round(1000 / x["kg"])
@@ -88,7 +91,7 @@ def page(path, title, desc, body, cur="", jsonld=None, search=""):
 {body}
 </main>
 {footer(r)}
-<script src="{r}assets/data.js"></script>
+{"<script>window.PR_LIVE=true</script>" if LIVE else ""}<script src="{r}assets/data.js"></script>
 <script src="{r}assets/app.js"></script>
 </body>
 </html>
@@ -285,7 +288,7 @@ page("compare.html", "Compare sausages side by side | PantryRank",
 page("diary.html", "Free food diary | PantryRank",
      "A free, simple food diary: log meals and what you spent. Personal suggestions stay off unless you turn them on.",
      f'''{crumbs("", ("", "Food diary"))}<h1>Food diary</h1>
-<p class="lede">Log what you eat and what it cost. It's free. For now your diary stays in this browser on this device, and nothing is sent to us.</p>
+<p class="lede">Log what you eat and what it cost. It's free.</p><p class="small" id="d-where">{"Loading your diary..." if LIVE else "For now your diary stays in this browser on this device, and nothing is sent to us."}</p>
 <p class="note" id="nostore" hidden>This browser isn't letting us save, so your diary will clear when you leave the page.</p>
 <div class="grid2" id="diary">
 <section class="card"><h2>Add a meal</h2>
@@ -305,20 +308,36 @@ page("diary.html", "Free food diary | PantryRank",
 <label class="sw"><span><b>Offers and news by email</b><br><span class="small">Saved as a choice now. Emails start when accounts launch.</span></span><input type="checkbox" id="sw-email"></label></section>
 <section class="card"><h2>Suggestions</h2><div id="d-suggest"></div></section></aside></div>''', cur="diary.html")
 
-# ---- changes and shrinkflation (tracking starts with the first check)
-tracked = f"{N} pork sausages"
-for path, title, h1, lede, cur in [
+# ---- changes and shrinkflation
+byid = {x["id"]: x for x in items}
+LABEL = {"price": "Shelf price", "pack_g": "Pack size", "pct": "Pork on label"}
+def fmt(field, v):
+    v = float(v)
+    return money(v) if field == "price" else (f"{v:g}g" if field == "pack_g" else f"{v:g}%")
+def change_rows(rows):
+    out = []
+    for c in rows:
+        x = byid.get(c["id"])
+        if not x: continue
+        worse = (float(c["new"]) > float(c["old"])) if c["field"] == "price" else (float(c["new"]) < float(c["old"]))
+        out.append(f'''<li><span class="g {"gE" if worse else "gA"}" style="min-width:90px">{"Worse" if worse else "Better"}</span>
+<span class="grow"><a href="p/{x["id"]}.html">{e(x["name"])}</a><br><span class="small">{e(x["shop"])} · {LABEL[c["field"]]}: {fmt(c["field"], c["old"])} → <b>{fmt(c["field"], c["new"])}</b></span></span>
+<span class="small">{nice_date(c["seen"][:10])}</span></li>''')
+    return "".join(out)
+first_check = min(x["checked"] for x in items)
+for path, title, h1, lede, cur, rows in [
     ("changes.html", "Product changes | PantryRank", "Product changes",
-     "When a pack's size, recipe or price changes, it will show up here, with what it means per kg of the main ingredient.", ""),
+     "Every change we spot to a pack's price, size or recipe, newest first.", "", CHANGES),
     ("shrinkflation.html", "Shrinkflation feed | PantryRank", "Shrinkflation feed",
-     "Packs that get smaller for the same price, or cut the main ingredient, with the real change per kg.", "shrinkflation.html")]:
+     "Packs that got smaller or cut the main ingredient, so you get less for your money.", "shrinkflation.html",
+     [c for c in CHANGES if c["field"] in ("pack_g", "pct") and float(c["new"]) < float(c["old"])])]:
+    body = (f'<ul class="list">{change_rows(rows)}</ul>' if rows else
+            f'<h2>Nothing to report yet</h2><p>Our records start on {nice_date(first_check)}. When a pack changes size, recipe or price, it will appear here with the old and new figures and the date we saw it.</p>')
     page(path, title, lede,
          f'''{crumbs("", ("", h1))}<h1>{h1}</h1><p class="lede">{lede}</p>
-<div class="grid2"><section class="card"><h2>Nothing to report yet</h2>
-<p>We made our first full check on {nice_date(LATEST)}, so there's no earlier record to compare against. From the next check, any change to these will appear here:</p>
-<ul class="prose" style="margin:10px 0 0 22px"><li>pack size, for example 454g down to 400g</li><li>the percentage of the main ingredient on the label</li><li>the regular shelf price</li></ul>
-<p style="margin-top:12px">Every change will show the old and new figures, the date we saw it, and what it does to the price per kg of pork.</p></section>
-<aside class="card" style="margin-top:0"><h2>What we track</h2><p>{tracked} across {len(SHOPS)} shops. More aisles follow.</p><p style="margin-top:12px"><a href="sausages.html">See today's ranking</a></p></aside></div>''', cur=cur)
+<div class="grid2"><section class="card">{body}</section>
+<aside class="card"><h2>How it works</h2><p>Our engine checks every pack once a day. A change to pack size or the pork percentage is only shown after two checks agree, so a website glitch can't fool it.</p>
+<p style="margin-top:12px">{N} pork sausages across {len(SHOPS)} shops. <a href="sausages.html">See today's ranking</a></p></aside></div>''', cur=cur)
 
 # ---- guides
 lowest_pct = min(items, key=lambda x: x["pork"]); highest_pct = max(items, key=lambda x: x["pork"])
@@ -398,11 +417,42 @@ page("terms.html", "Terms of use | PantryRank", "Terms of use for PantryRank.",
 <h2 style="margin-top:16px">Grades</h2><p>Grades are our calculation of value for money on the main ingredient. They aren't a judgement of taste, quality, safety, welfare or health.</p>
 <h2 style="margin-top:16px">Links</h2><p>Links to shops may be affiliate links. We're not responsible for other websites.</p>
 <h2 style="margin-top:16px">Trade marks</h2><p>Product and shop names belong to their owners. We use them only to identify products. We're not linked to or endorsed by any shop or brand.</p></article>''')
+LIVE_PRIV = ("""<h2 style="margin-top:16px">What we keep</h2><p>If you create an account we keep your email, a scrambled copy of your password, your choices and the diary entries you add. We use one cookie to keep you signed in. We don't use advertising or tracking cookies.</p>
+<p>You can download everything we hold about you, or delete your account and diary straight away, from your account page.</p>
+<h2 style="margin-top:16px">Without an account</h2><p>The food diary is saved only in your own browser. We don't receive it.</p>""" if LIVE else
+"""<h2 style="margin-top:16px">Right now</h2><p>This site doesn't use cookies or tracking. The food diary is saved only in your own browser, on your own device. We don't receive it.</p>""")
 page("privacy.html", "Privacy | PantryRank", "How PantryRank handles your data.",
      f'''{crumbs("", ("", "Privacy"))}<h1>Privacy</h1><article class="card prose"><p class="note">Draft for review before launch. Not legal advice.</p>
-<h2 style="margin-top:16px">Right now</h2><p>This site doesn't use cookies or tracking. The food diary is saved only in your own browser, on your own device. We don't receive it.</p>
+{LIVE_PRIV}
 <h2 style="margin-top:16px">When accounts launch</h2><ul><li>Keeping your diary on our servers will be its own switch, explained before you turn it on.</li><li>Personal suggestions will be a separate switch, off by default.</li><li>Offers and news by email will be a separate switch, off by default.</li><li>You'll be able to download or delete your data at any time.</li></ul></article>''')
-page("account.html", "Free account | PantryRank", "Free PantryRank accounts are coming.",
+if LIVE:
+    page("account.html", "Your account | PantryRank", "Create a free PantryRank account or sign in.",
+     f'''{crumbs("", ("", "Account"))}<h1 id="acc-h">Your free account</h1>
+<div id="acc-out" class="grid2">
+<section class="card"><h2>Create an account</h2>
+<form id="f-signup" class="kvform"><label>Email<input type="email" name="email" autocomplete="email" required></label>
+<label>Password (10 characters or more)<input type="password" name="password" autocomplete="new-password" minlength="10" required></label>
+<label class="sw"><span><b>Keep my food diary in my account</b><br><span class="small">Needed for an account. You can delete it all at any time.</span></span><input type="checkbox" name="diary" required></label>
+<label class="sw"><span><b>Personal suggestions</b><br><span class="small">Swap ideas based on your diary.</span></span><input type="checkbox" name="suggestions"></label>
+<label class="sw"><span><b>Offers and news by email</b></span><input type="checkbox" name="marketing"></label>
+<button class="btn" type="submit" style="margin-top:12px">Create free account</button><p class="small" id="m-signup" role="status"></p></form>
+<p class="small" style="margin-top:10px">By creating an account you agree to the <a href="terms.html">terms</a>. See how we use your data in our <a href="privacy.html">privacy notice</a>.</p></section>
+<section class="card"><h2>Sign in</h2>
+<form id="f-login" class="kvform"><label>Email<input type="email" name="email" autocomplete="email" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+<button class="btn" type="submit" style="margin-top:12px">Sign in</button><p class="small" id="m-login" role="status"></p></form>
+<p class="small" style="margin-top:10px">Forgotten your password? Password reset by email isn't set up yet. <a href="contact.html">Contact us</a>.</p></section></div>
+<div id="acc-in" hidden class="grid2">
+<section class="card"><h2>Signed in as <span id="acc-email"></span></h2>
+<label class="sw"><span><b>Food diary in my account</b><br><span class="small">On while you have an account.</span></span><input type="checkbox" checked disabled></label>
+<label class="sw"><span><b>Personal suggestions</b></span><input type="checkbox" id="p-sug"></label>
+<label class="sw"><span><b>Offers and news by email</b></span><input type="checkbox" id="p-mkt"></label>
+<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="diary.html">Open my diary</a><button class="btn ghost" id="b-export" type="button">Download my data</button><button class="btn ghost" id="b-logout" type="button">Sign out</button></p></section>
+<section class="card"><h2>Delete my account</h2><p class="small">This deletes your account and your whole diary straight away. It can't be undone.</p>
+<form id="f-delete" class="kvform"><label>Type your password to confirm<input type="password" name="password" autocomplete="current-password" required></label>
+<button class="btn" style="background:var(--e);margin-top:12px" type="submit">Delete account and diary</button><p class="small" id="m-delete" role="status"></p></form></section></div>''')
+else:
+    page("account.html", "Free account | PantryRank", "Free PantryRank accounts are coming.",
      f'''{crumbs("", ("", "Account"))}<h1>Free accounts are coming</h1><p class="lede">Accounts will let you keep your food diary across devices and save comparisons.</p>
 <section class="card"><p>Until then, the <a href="diary.html">food diary</a> works now and stays in this browser. The <a href="sausages.html">rankings</a> and <a href="compare.html">compare</a> need no account.</p></section>''')
 

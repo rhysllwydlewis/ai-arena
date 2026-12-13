@@ -1,0 +1,3 @@
+local.db
+dist/
+__pycache__/

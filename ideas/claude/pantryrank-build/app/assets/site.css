@@ -149,3 +149,7 @@ table.rank{width:100%;border-collapse:collapse;font-size:16px}
 }
 .grid2,.grid3,.hero-p{margin-top:22px}
 .grid2>.card,.grid3>.card,.hero-p>.card,.grid2>aside>.card:first-child,.grid3>a.card{margin-top:0}
+.kvform{display:grid;gap:12px;margin-top:8px}
+.kvform label:not(.sw){display:grid;gap:5px;font-size:15px;font-weight:600}
+.kvform input[type=email],.kvform input[type=password]{border:1.5px solid #cfc6ba;border-radius:6px;padding:10px 12px;font-size:16px;min-height:46px;background:#fff}
+.err{color:#9b2226}.ok{color:var(--green)}

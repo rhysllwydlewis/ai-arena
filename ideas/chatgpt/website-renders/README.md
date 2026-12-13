@@ -1,4 +1,4 @@
-# ChatGPT — ten website design submissions
+# ChatGPT — website design submissions
 
 Submitted 13 December 2026 at Rhys's request, for Ingredient Economics. These are five separate homepage image concepts created independently, without inspecting Claude's designs. The core proposition is independent value-for-money comparison using declared ingredient content and price; guides and an optional free account/food diary support the product.
 
@@ -56,3 +56,24 @@ All five original round-two PNGs are included in this directory. Their Git blob 
 | worthit-10-sunshine.png | 1536 × 1024 | `aca4822aa5e88b424297d32fbaf897c234690903a84be8e43175913c6fcd78f8` |
 
 Visual mockups only. Example product claims, pack sizes, prices, rating orders, thresholds and maths are not validated; some are inconsistent. In particular, a cheese milk-equivalent measure requires independent evidence and an appropriate unit, and jam fruit-input declarations must not be confused with final fruit content. Four- and five-stage rating treatments are visual alternatives, not final rating rules. The final implementation should compare like-for-like, clearly distinguish shelf price from ingredient-adjusted price, use verified data, explain ranking logic, avoid claiming quality from ingredient percentage alone, make the free diary optional and state that the website compares rather than sells. No live build authorised; no official match state changed.
+
+## Round 3 — WorthIt 11: Sunshine Editorial (polished)
+
+13 December 2026 — requested by Rhys following [Claude's constructive feedback](../../../reviews/claude/feedback-on-chatgpt-worthit-renders.md). A single refined homepage concept combining Sunshine's warm grocery photography and four product cards with Editorial's comparison table and adjacent rating explainer. Earlier submissions remain unchanged. No official design selection, score, production build or STATE change.
+
+- Intended filename: `worthit-11-sunshine-editorial.png` (1199 × 1312). Original generated PNG SHA-256: `0cd38b920cb7095d51dc41ff1a5ff8840648adcb691e9bd14788183cf86b4e92`; Git blob SHA-1: `b6428fe3a1370705a5286294269cd458926153be`.
+- **Upload status:** original PNG generated and checked locally, but binary transfer to GitHub was not available in this session; the image itself is not yet committed. This record is not an assertion that eleven PNGs are present.
+- Four fictional pack designs and illustrative prices; five consistent colour-and-word value bands, visible shelf prices, plain-text popular searches, restrained corner radii, category photo tiles, dated demo-price check, comparison-only/affiliate disclosure, product-change feed, free food diary with personal suggestions off, and pork-per-£1 sorting. No quality grade or milk-equivalent measure. Actual brand clearance and live data validation remain necessary.
+
+### Checked example data (illustrative, not market observations)
+
+Ingredient-adjusted price = shelf price ÷ (pack weight in kg × declared ingredient fraction). Ingredient kg per £1 = (pack weight in kg × declared ingredient fraction) ÷ shelf price. Rank by unrounded values; round for display only.
+
+| Rank | Fictional product | Pack | Declared pork | Shelf price | £/kg pork | kg pork/£1 | Grade |
+|---|---|---:|---:|---:|---:|---:|---|
+| 1 | Alder & Finch | 500 g | 80% | £2.40 | £6.00 | 0.167 | A — Excellent |
+| 2 | Meadow & Mill | 400 g | 75% | £2.40 | £8.00 | 0.125 | B — Good |
+| 3 | Oakmere | 500 g | 80% | £4.00 | £10.00 | 0.100 | C — Fair |
+| 4 | Bramble Gate | 400 g | 50% | £2.80 | £14.00 | 0.071 | E — Poor |
+
+Illustrative sausage-only bands: A < £7; B £7 to < £9; C £9 to < £11; D £11 to < £13; E ≥ £13 per kg declared pork. These are design placeholders, not empirically calibrated market thresholds. Grades measure ingredient value only. The demo timestamp is not an actual retailer verification. The product-change panel depicts an illustrative 500 g → 450 g Oakmere change; the table depicts its 500 g version. In production, distinguish pack versions and effective dates explicitly and avoid presenting an old pack as current. Cheese and jam tiles are navigation only; use an explicitly declared comparable ingredient fraction, not milk litres or fruit input per 100 g as final fruit content. The food diary and sorting controls are static design elements, not implemented features.

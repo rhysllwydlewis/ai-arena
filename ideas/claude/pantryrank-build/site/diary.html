@@ -14,6 +14,7 @@
 
 </head>
 <body data-root="">
+<a class="skip" href="#main">Skip to content</a>
 <header class="hdr"><div class="hdr-in">
 <a class="logo" href="index.html" aria-label="PantryRank home"><svg viewBox="0 0 74 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7a2a"/><stop offset="1" stop-color="#6aa83f"/></linearGradient></defs><path d="M8 58 C4 34 18 10 44 6 C56 4 66 6 70 8 C70 30 60 52 34 57 C24 59 15 59 8 58Z" fill="url(#lg)"/><path d="M4 62 C18 48 34 34 58 16" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M24 46 L20 34 M33 39 L31 26 M42 31 L42 20 M30 45 L42 46 M38 38 L50 38 M46 30 L57 28" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/></svg><span class="wordmark">Pantry<b>Rank</b></span></a>
 <nav class="nav" aria-label="Main"><a href="compare.html">Compare</a><a href="diary.html" aria-current=page>Food Diary</a><a href="shrinkflation.html">Shrinkflation</a><a href="guides.html">Guides</a><a href="about.html">About</a></nav>
@@ -21,13 +22,13 @@
 </div></header>
 <main id="main">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> › Food diary</nav><h1>Food diary</h1>
-<p class="lede">Log what you eat and what it cost. It's free. For now your diary stays in this browser on this device, and nothing is sent to us.</p>
+<p class="lede">Log what you eat and what it cost. It's free.</p><p class="small" id="d-where">For now your diary stays in this browser on this device, and nothing is sent to us.</p>
 <p class="note" id="nostore" hidden>This browser isn't letting us save, so your diary will clear when you leave the page.</p>
 <div class="grid2" id="diary">
 <section class="card"><h2>Add a meal</h2>
 <form class="form" id="d-form"><label>Date<input type="date" id="d-date" required></label>
 <label>Meal<select id="d-meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
-<label>Food<input id="d-food" placeholder="e.g. sausage and mash" required></label>
+<label class="wide">Food<input id="d-food" placeholder="e.g. sausage and mash" required></label>
 <label>Cost £<input id="d-cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
 <label>kcal (optional)<input id="d-kcal" type="number" min="0" step="1" inputmode="numeric"></label>
 <button class="btn" type="submit" style="height:44px;grid-column:1">Add meal</button></form>

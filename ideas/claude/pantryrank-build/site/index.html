@@ -64,6 +64,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero p{position:absolute;left:69px;top:166px;font-size:30px;line-height:34px;letter-spacing:-.15px;color:#1c1b18;width:640px}
 .search{position:absolute;left:68px;top:244px;width:664px;height:54px;display:flex;background:#fff;border:2px solid #c9c4bd;border-radius:9px;box-shadow:0 2px 5px rgba(60,40,20,.08)}
 .search svg{width:30px;height:30px;margin:10px 0 0 16px;flex:none}
+.search:focus-within{border-color:#1e4a24;box-shadow:0 0 0 3px rgba(30,74,36,.25)}
+a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2px}
 .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 23px var(--sans);color:#222;padding:0 0 2px 14px}
 .search input::placeholder{color:#7a7570}
 .search .btn{width:168px;margin:-2px -2px -2px 0;border-radius:0 9px 9px 0;font-size:24px}
@@ -85,7 +87,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .stamp{position:absolute;right:38px;top:34px;font-size:20.5px;color:#1e1d1a}
 .rows{position:absolute;left:0;top:76px;width:100%}
 .row{position:absolute;left:0;width:100%;height:49px;display:block;cursor:pointer;color:inherit}
-.row .nm{position:absolute;left:30px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
+.row .nm{position:absolute;left:30px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
 .row .pr{position:absolute;right:658px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
 .row .pr em{font-style:normal;font-weight:500}
 .badge{position:absolute;left:380px;top:4px;width:56px;height:37px;border-radius:6px;color:#fff;font-weight:700;font-size:27px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
@@ -120,8 +122,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ftr .flogo span{font-family:var(--serif);font-weight:700;font-variation-settings:"opsz" 40;font-size:34px;letter-spacing:-.8px}
 .ftr .div{position:absolute;left:292px;top:22px;width:2px;height:28px;background:rgba(255,255,255,.35)}
 .ftr .tag{position:absolute;left:322px;top:20px;font-size:26px;font-weight:700;letter-spacing:-.4px}
-.ftr .aff{position:absolute;left:698px;top:15px;width:450px;font-size:18.5px;line-height:22px;letter-spacing:-.2px;color:#eef0ec}
-.ftr nav{position:absolute;top:22px;font-size:21px;font-weight:500}
+.ftr .aff{position:absolute;left:698px;top:15px;width:410px;font-size:18px;line-height:22px;letter-spacing:-.2px;color:#eef0ec}
+.ftr nav{position:absolute;top:23px;font-size:20px;font-weight:500}
 .ftr nav a{position:absolute;white-space:nowrap}
 
 /* modal */
@@ -151,10 +153,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (max-width:899px){
   .page{width:100%;height:auto;padding-bottom:0;overflow:visible}
   .page>*{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important}
-  .hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;position:sticky!important;top:0!important}
+  .hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 16px 0}
   .logo,.hdr .btn,.acct{position:static}
   .logo svg{width:34px;height:30px}.logo{gap:6px}.wordmark{font-size:28px}
-  .nav,.acct{display:none}
+  .acct{display:none}
+  .nav{position:static!important;display:flex;order:3;width:100%;gap:14px;justify-content:space-between;font-size:15px;padding:6px 0 10px;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}.nav a{position:static!important;padding:6px 0}
   .hdr .btn{width:auto;height:38px;padding:0 14px;font-size:16px}
   .hero{min-height:0;padding:0 0 18px}
   .hero-photo{position:static;width:100%;height:190px;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 40px);mask-image:linear-gradient(0deg,transparent 0,#000 40px)}
@@ -187,7 +191,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .ftr>*{position:static!important}.ftr .flogo svg{width:28px;height:28px}.ftr .flogo span{font-size:22px}
   .ftr .div{display:none}.ftr .tag{display:block;font-size:18px;margin:8px 0}
   .ftr .aff{width:auto;font-size:13px;line-height:18px}
-  .ftr nav{display:flex;gap:18px;margin-top:10px;font-size:16px}.ftr nav a{position:static}
+  .ftr nav{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:10px;font-size:16px}.ftr nav a{position:static}
 }
 </style>
 </head>
@@ -273,11 +277,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     </a>
     <div class="div"></div>
     <div class="tag">We compare, we never sell.</div>
-    <div class="aff">Some links may be affiliate links. If you click and buy, we may earn a small commission at no extra cost to you.</div>
+    <div class="aff">Some links may be affiliate links. We may earn a small commission at no extra cost to you.</div>
     <nav aria-label="Footer">
-      <a href="about.html" style="left:1192px">About</a>
-      <a href="contact.html" style="left:1280px">Contact</a>
-      <a href="terms.html" style="left:1380px">Terms</a>
+      <a href="about.html" style="left:1140px">About</a>
+      <a href="contact.html" style="left:1212px">Contact</a>
+      <a href="terms.html" style="left:1302px">Terms</a><a href="privacy.html" style="left:1374px">Privacy</a>
     </nav>
   </footer>
 </div>
@@ -290,8 +294,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 // Real products, prices read from each shop's page. £ per kg of declared pork = shelf price ÷ (pack kg × pork share).
 const SAUSAGES = [
   {"id": "tesco-british-pork-sausages-8", "name": "Tesco British", "full": "Tesco British Pork Sausages 8 Pack", "shop": "Tesco", "shelf": 1.79, "packG": 454, "pork": 0.72, "checked": "13 Dec 2026"},
-  {"id": "heck-97-pork-sausages-tesco", "name": "Heck 97%", "full": "Heck 6 97% Pork Sausages", "shop": "Tesco", "shelf": 3.25, "packG": 400, "pork": 0.97, "checked": "13 Dec 2026"},
-  {"id": "ms-collection-british-pork-sausages-6", "name": "M&S Collection", "full": "M&S Collection British 6 Pork Sausages", "shop": "Ocado", "shelf": 4.2, "packG": 400, "pork": 0.9, "checked": "13 Dec 2026"},
+  {"id": "morrisons-ultimate-pork-sausages-4", "name": "Morrisons 4", "full": "Morrisons British Butchers Ultimate Pork Sausages 4 Pack", "shop": "Morrisons", "shelf": 2.44, "packG": 432, "pork": 0.8, "checked": "13 Dec 2026"},
+  {"id": "finnebrogue-naked-pork-sausages-6", "name": "Finnebrogue", "full": "Finnebrogue Naked 6 Pork Sausages", "shop": "Waitrose", "shelf": 3.95, "packG": 400, "pork": 0.9, "checked": "13 Dec 2026"},
   {"id": "waitrose-no1-free-range-pork-sausages-4", "name": "Waitrose No.1", "full": "Waitrose No.1 British Free Range 4 Pork Sausages", "shop": "Waitrose", "shelf": 5.3, "packG": 400, "pork": 0.85, "checked": "13 Dec 2026"}
 ];
 const BANDS = [ // as shown on the PantryRank concept
@@ -404,7 +408,9 @@ document.getElementById("search").addEventListener("submit", e => {
 const ALL = [{"id": "tesco-16-pork-sausages-720g", "name": "Tesco 16 Pork Sausages 720g"}, {"id": "tesco-british-pork-sausages-8", "name": "Tesco British Pork Sausages 8 Pack"}, {"id": "morrisons-butchers-style-pork-sausages-8", "name": "Morrisons Butcher's Style 8 Pork Sausages"}, {"id": "ocado-british-pork-sausages-8", "name": "Ocado 8 British Pork Sausages"}, {"id": "sainsburys-butchers-choice-british-pork-sausages-8", "name": "Sainsbury's Butcher's Choice British Pork Sausages x8"}, {"id": "sainsburys-butchers-choice-lincolnshire-sausages-8", "name": "Sainsbury's Butcher's Choice Lincolnshire British Pork Sausages x8"}, {"id": "ms-butchers-pork-sausages-8", "name": "M&S Butchers 8 Pork Sausages"}, {"id": "cookstown-thick-pork-sausages-8", "name": "Cookstown 8 Thick Pork Sausages"}, {"id": "waitrose-essential-british-pork-sausages-8", "name": "Essential Waitrose 8 British Pork Sausages"}, {"id": "morrisons-ultimate-pork-sausages-4", "name": "Morrisons British Butchers Ultimate Pork Sausages 4 Pack"}, {"id": "woodside-farms-pork-sausages-8", "name": "Woodside Farms Pork Sausages 8 Pack"}, {"id": "tesco-finest-traditional-pork-sausages-6", "name": "Tesco Finest 6 Traditional Pork Sausages"}, {"id": "heck-97-pork-sausages-tesco", "name": "Heck 6 97% Pork Sausages"}, {"id": "sainsburys-taste-the-difference-british-pork-sausages-6", "name": "Sainsbury's Taste the Difference British Pork Sausages x6"}, {"id": "broad-oak-farm-premium-pork-sausages-8", "name": "Broad Oak Farm 8 Premium Pork Sausages"}, {"id": "henry-denny-original-pork-sausages-12", "name": "Henry Denny & Sons 12 Original Pork Sausages"}, {"id": "tesco-finest-cumberland-pork-sausages-6", "name": "Tesco Finest 6 Cumberland Pork Sausages"}, {"id": "iceland-pork-sausages-8-360g", "name": "Iceland 8 Pork Sausages 360g"}, {"id": "finnebrogue-naked-pork-sausages-6", "name": "Finnebrogue Naked 6 Pork Sausages"}, {"id": "porky-whites-surrey-premium-pork-sausages", "name": "Porky Whites Surrey Premium Pork Sausages"}, {"id": "ms-collection-british-pork-sausages-6", "name": "M&S Collection British 6 Pork Sausages"}, {"id": "jolly-hog-proper-porker-sausages-6", "name": "The Jolly Hog 6 Proper Porker Sausages"}, {"id": "richmond-12-thick-pork-sausages-morrisons", "name": "Richmond 12 Thick Pork Sausages 615g"}, {"id": "richmond-8-thick-pork-sausages-tesco", "name": "Richmond 8 Thick Pork Sausages"}, {"id": "powters-newmarket-pig-sausages-6", "name": "Powters 6 Newmarket Pig Sausages"}, {"id": "waitrose-no1-free-range-pork-sausages-4", "name": "Waitrose No.1 British Free Range 4 Pork Sausages"}];
 // fit the 1472px desktop design to the window, keeping every proportion
 const page = document.getElementById("page");
+const qBox = document.getElementById("q");
 function fit(){
+  qBox.placeholder = innerWidth < 900 ? "Try sausages, jam, cheese..." : "Try a product, e.g. sausages, jam, cheese...";
   if (innerWidth < 900) { page.style.zoom = ""; return; }
   page.style.zoom = Math.min(1, innerWidth / 1472);
 }

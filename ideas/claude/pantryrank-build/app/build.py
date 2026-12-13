@@ -23,19 +23,19 @@ SHORT = {  # short names for the home page chart
     "heck-97-pork-sausages-tesco": "Heck 97%",
     "ms-collection-british-pork-sausages-6": "M&S Collection",
     "waitrose-no1-free-range-pork-sausages-4": "Waitrose No.1",
-    "morrisons-ultimate-pork-sausages-4": "Morrisons Ultimate",
-    "morrisons-butchers-style-pork-sausages-8": "Morrisons Butcher's",
-    "finnebrogue-naked-pork-sausages-6": "Finnebrogue Naked",
+    "morrisons-ultimate-pork-sausages-4": "Morrisons 4",
+    "morrisons-butchers-style-pork-sausages-8": "Morrisons 8",
+    "finnebrogue-naked-pork-sausages-6": "Finnebrogue",
     "sainsburys-butchers-choice-british-pork-sausages-8": "Sainsbury's 8",
     "sainsburys-taste-the-difference-british-pork-sausages-6": "Sainsbury's TTD",
     "tesco-finest-traditional-pork-sausages-6": "Tesco Finest",
-    "tesco-finest-cumberland-pork-sausages-6": "Finest Cumberland",
+    "tesco-finest-cumberland-pork-sausages-6": "Cumberland",
     "iceland-pork-sausages-8-360g": "Iceland 8",
-    "cookstown-thick-pork-sausages-8": "Cookstown Thick",
+    "cookstown-thick-pork-sausages-8": "Cookstown",
     "henry-denny-original-pork-sausages-12": "Henry Denny",
     "jolly-hog-proper-porker-sausages-6": "Jolly Hog",
-    "richmond-8-thick-pork-sausages-tesco": "Richmond 8 Thick",
-    "richmond-12-thick-pork-sausages-morrisons": "Richmond 12 Thick",
+    "richmond-8-thick-pork-sausages-tesco": "Richmond 8",
+    "richmond-12-thick-pork-sausages-morrisons": "Richmond 12",
     "porky-whites-surrey-premium-pork-sausages": "Porky Whites",
     "powters-newmarket-pig-sausages-6": "Powters",
 }
@@ -104,6 +104,7 @@ def page(path, title, desc, body, cur="", jsonld=None, search="", r=None):
 {ld}
 </head>
 <body data-root="{r}">
+<a class="skip" href="#main">Skip to content</a>
 {header(r, cur)}
 <main id="main">
 {body}
@@ -120,6 +121,7 @@ def page(path, title, desc, body, cur="", jsonld=None, search="", r=None):
     PAGES.append(path)
 
 PAGES = []
+def ordinal(n): return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 def g(x): return f'<span class="g g{x["grade"]}">{x["grade"]} – {x["word"]}</span>'
 def gshort(x): return f'<span class="g g{x["grade"]}" title="{x["grade"]} – {x["word"]} value">{x["grade"]}</span>'
 def bandlist():
@@ -158,7 +160,7 @@ show = pick()
 def short(x):
     if x["id"] in SHORT: return SHORT[x["id"]]
     b = x["brand"]
-    return b if len(b) <= 18 else b[:17].rstrip() + "…"
+    return b if len(b) <= 13 else b[:12].rstrip() + "…"
 rep('<title>PantryRank: everyday food value, ranked and explained</title>',
     '<title>PantryRank: everyday food value, ranked and explained</title>\n<link rel="canonical" href="' + SITE_URL + '/">\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 74 64%27%3E%3Cpath d=%27M8 58C4 34 18 10 44 6c12-2 22 0 26 2 0 22-10 44-36 49-10 2-19 2-26 1z%27 fill=%27%234b812d%27/%3E%3C/svg%3E">')
 rep('content="Compare everyday food by the price of what is actually in it. Price per kg of declared ingredient, rated A to E. Sample figures.">',
@@ -182,9 +184,30 @@ h = h.replace('<small style="left:136px">Latest pack updates</small>\n  </button
 h = h.replace('<small style="left:138px">Track meals and spend</small>\n  </button>', '<small style="left:138px">Track meals and spend</small>\n  </a>')
 h = h.replace('<small style="left:124px">See size and price changes</small>\n  </button>', '<small style="left:124px">See size and price changes</small>\n  </a>')
 assert "</button>\n\n  <footer" not in h and h.count('class="feat"') == 3
-rep('<a href="#" data-modal="about" style="left:1192px">About</a>', '<a href="about.html" style="left:1192px">About</a>')
-rep('<a href="#" data-modal="contact" style="left:1280px">Contact</a>', '<a href="contact.html" style="left:1280px">Contact</a>')
-rep('<a href="#" data-modal="terms" style="left:1380px">Terms</a>', '<a href="terms.html" style="left:1380px">Terms</a>')
+rep('<a href="#" data-modal="about" style="left:1192px">About</a>', '<a href="about.html" style="left:1140px">About</a>')
+rep('<a href="#" data-modal="contact" style="left:1280px">Contact</a>', '<a href="contact.html" style="left:1212px">Contact</a>')
+rep('<a href="#" data-modal="terms" style="left:1380px">Terms</a>', '<a href="terms.html" style="left:1302px">Terms</a><a href="privacy.html" style="left:1374px">Privacy</a>')
+rep('<div class="aff">Some links may be affiliate links. If you click and buy, we may earn a small commission at no extra cost to you.</div>',
+    '<div class="aff">Some links may be affiliate links. We may earn a small commission at no extra cost to you.</div>')
+rep('.ftr nav{position:absolute;top:22px;font-size:21px;font-weight:500}', '.ftr nav{position:absolute;top:23px;font-size:20px;font-weight:500}')
+rep('.ftr .aff{position:absolute;left:698px;top:15px;width:450px;font-size:18.5px;', '.ftr .aff{position:absolute;left:698px;top:15px;width:410px;font-size:18px;')
+# home: name column never runs into the price; full name stays in the tooltip and label
+rep('.row .nm{position:absolute;left:30px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}',
+    '.row .nm{position:absolute;left:30px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}')
+# home: visible focus on the search box, and on keyboard focus generally
+rep('.search input{flex:1;min-width:0;border:0;outline:0;', '.search:focus-within{border-color:#1e4a24;box-shadow:0 0 0 3px rgba(30,74,36,.25)}\na:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2px}\n.search input{flex:1;min-width:0;border:0;outline:0;')
+# home on phones: keep the menu as a scrolling row instead of hiding it
+rep("""  .hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;position:sticky!important;top:0!important}""",
+    """  .hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 16px 0}""")
+rep("""  .nav,.acct{display:none}""", """  .acct{display:none}
+  .nav{position:static!important;display:flex;order:3;width:100%;gap:14px;justify-content:space-between;font-size:15px;padding:6px 0 10px;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}.nav a{position:static!important;padding:6px 0}""")
+rep("""  .ftr nav{display:flex;gap:18px;margin-top:10px;font-size:16px}.ftr nav a{position:static}""",
+    """  .ftr nav{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:10px;font-size:16px}.ftr nav a{position:static}""")
+# home: shorter search hint on phones
+rep("""function fit(){""", """const qBox = document.getElementById("q");
+function fit(){
+  qBox.placeholder = innerWidth < 900 ? "Try sausages, jam, cheese..." : "Try a product, e.g. sausages, jam, cheese...";""")
 rep('<h2 id="ch">Sausage value at a glance</h2>', '<h2 id="ch"><a href="sausages.html" style="color:inherit;text-decoration:none">Sausage value at a glance</a></h2>')
 rep('Prices last checked: 13 Dec 2026, 15:10', f'Prices last checked: {nice_date(max(x["checked"] for x in show))}')
 rep('<div class="cap">Pork per £1 spent (more is better)</div>',
@@ -220,6 +243,9 @@ rep("// fit the 1472px desktop design", "const ALL = " + json.dumps([{"id": x["i
 rep('<datalist id="products"><option value="Sausages"><option value="Cheese"><option value="Jam"><option value="Cereal"><option value="Ready meals"></datalist>',
     '<datalist id="products"><option value="Sausages">' + "".join(f'<option value="{e(x["name"])}">' for x in items) + '<option value="Cheese"><option value="Jam"><option value="Cereal"><option value="Ready meals"></datalist>')
 h = h.replace("{name:\"", "{name:\"")
+if LIVE:
+    rep("</body>", """<script>fetch("/api/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.email)document.querySelector(".hdr .btn").textContent="My account"}).catch(()=>{})</script>
+</body>""")
 open(os.path.join(DIST, "index.html"), "w").write(h)
 PAGES.append("index.html")
 
@@ -290,7 +316,7 @@ for x in items:
 <p class="lede">{e(x["shop"])} · {x["packG"]}g pack · {x["pork"]}% pork · {money(x["price"])} shelf price</p>
 <div class="hero-p">
 <section class="card">
-<p style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">{g(x)}<span class="small">Number {x["rank"]} of {N} pork sausages for value</span></p>
+<p style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">{g(x)}<span class="small">Ranked {ordinal(x["rank"])} of {N} pork sausages for value</span></p>
 <p class="stat" style="margin-top:16px">{money(x["kg"])} <small>per kg of pork</small></p>
 <p style="font-size:20px;margin-top:8px"><b>{x["gpp"]}g</b> of pork for every £1 you spend.</p>
 <div class="scale" aria-hidden="true">{scale}</div><div class="scale-l" aria-hidden="true">{"".join(f"<span>{c}</span>" for c, *_ in BANDS)}</div>
@@ -326,7 +352,7 @@ page("diary.html", "Free food diary | PantryRank",
 <section class="card"><h2>Add a meal</h2>
 <form class="form" id="d-form"><label>Date<input type="date" id="d-date" required></label>
 <label>Meal<select id="d-meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
-<label>Food<input id="d-food" placeholder="e.g. sausage and mash" required></label>
+<label class="wide">Food<input id="d-food" placeholder="e.g. sausage and mash" required></label>
 <label>Cost £<input id="d-cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
 <label>kcal (optional)<input id="d-kcal" type="number" min="0" step="1" inputmode="numeric"></label>
 <button class="btn" type="submit" style="height:44px;grid-column:1">Add meal</button></form>

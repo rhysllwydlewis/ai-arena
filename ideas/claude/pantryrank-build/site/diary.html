@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free food diary | PantryRank</title>
+<meta name="claude:search" content="A free, simple food diary: log meals and what you spent. Personal suggestions stay off unless you turn them on.">
+<meta name="description" content="A free, simple food diary: log meals and what you spent. Personal suggestions stay off unless you turn them on.">
+<link rel="canonical" href="https://example.com/diary.html">
+<meta property="og:title" content="Free food diary | PantryRank"><meta property="og:description" content="A free, simple food diary: log meals and what you spent. Personal suggestions stay off unless you turn them on."><meta property="og:type" content="website">
+<link rel="preload" href="assets/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 74 64%27%3E%3Cpath d=%27M8 58C4 34 18 10 44 6c12-2 22 0 26 2 0 22-10 44-36 49-10 2-19 2-26 1z%27 fill=%27%234b812d%27/%3E%3C/svg%3E">
+
+</head>
+<body data-root="">
+<header class="hdr"><div class="hdr-in">
+<a class="logo" href="index.html" aria-label="PantryRank home"><svg viewBox="0 0 74 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7a2a"/><stop offset="1" stop-color="#6aa83f"/></linearGradient></defs><path d="M8 58 C4 34 18 10 44 6 C56 4 66 6 70 8 C70 30 60 52 34 57 C24 59 15 59 8 58Z" fill="url(#lg)"/><path d="M4 62 C18 48 34 34 58 16" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M24 46 L20 34 M33 39 L31 26 M42 31 L42 20 M30 45 L42 46 M38 38 L50 38 M46 30 L57 28" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/></svg><span class="wordmark">Pantry<b>Rank</b></span></a>
+<nav class="nav" aria-label="Main"><a href="compare.html">Compare</a><a href="diary.html" aria-current=page>Food Diary</a><a href="shrinkflation.html">Shrinkflation</a><a href="guides.html">Guides</a><a href="about.html">About</a></nav>
+<div class="hdr-r"><a class="acct" href="account.html" aria-label="Sign in"><svg viewBox="0 0 40 40" fill="none" stroke="#141310" stroke-width="2.6"><circle cx="20" cy="12.5" r="8"/><path d="M5 37c1.5-8.5 7.5-13 15-13s13.5 4.5 15 13" stroke-linecap="round"/></svg></a><a class="btn" href="account.html">Free account</a></div>
+</div></header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> › Food diary</nav><h1>Food diary</h1>
+<p class="lede">Log what you eat and what it cost. It's free. For now your diary stays in this browser on this device, and nothing is sent to us.</p>
+<p class="note" id="nostore" hidden>This browser isn't letting us save, so your diary will clear when you leave the page.</p>
+<div class="grid2" id="diary">
+<section class="card"><h2>Add a meal</h2>
+<form class="form" id="d-form"><label>Date<input type="date" id="d-date" required></label>
+<label>Meal<select id="d-meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
+<label>Food<input id="d-food" placeholder="e.g. sausage and mash" required></label>
+<label>Cost £<input id="d-cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label>kcal (optional)<input id="d-kcal" type="number" min="0" step="1" inputmode="numeric"></label>
+<button class="btn" type="submit" style="height:44px;grid-column:1">Add meal</button></form>
+<div id="d-list" style="margin-top:8px"></div>
+<p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" id="d-copy">Copy as CSV</button><button class="btn ghost" type="button" id="d-clear">Clear diary</button></p>
+</section>
+<aside><section class="card" style="margin-top:0"><h2>Last 7 days</h2><p class="stat" id="d-week">£0.00</p><p class="small">Total spend you've logged.</p></section>
+<section class="card"><h2>Your choices</h2>
+<label class="sw"><span><b>Food diary</b><br><span class="small">Needed to keep your meals.</span></span><input type="checkbox" checked disabled></label>
+<label class="sw"><span><b>Personal suggestions</b><br><span class="small">Swap ideas based on your diary. Off until you turn it on.</span></span><input type="checkbox" id="sw-suggest"></label>
+<label class="sw"><span><b>Offers and news by email</b><br><span class="small">Saved as a choice now. Emails start when accounts launch.</span></span><input type="checkbox" id="sw-email"></label></section>
+<section class="card"><h2>Suggestions</h2><div id="d-suggest"></div></section></aside></div>
+</main>
+<footer class="ftr"><div class="ftr-in">
+<a class="flogo" href="index.html" aria-label="PantryRank home"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M6 37C3 22 12 7 29 4c6-1 9 0 10 1 0 14-7 28-23 31-4 1-7 1-10 1z" fill="rgba(255,255,255,.92)"/><path d="M3 40C12 30 22 21 35 9" stroke="#15301c" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M15 30l-2-8M21 25l-1-8M27 20v-7M19 30l8 1M24 25l8 0" stroke="#15301c" stroke-width="2" stroke-linecap="round"/></svg><span>PantryRank</span></a>
+<div class="div"></div><div class="tag">We compare, we never sell.</div>
+<div class="aff">Some links may be affiliate links. If you click and buy, we may earn a small commission at no extra cost to you. It never changes a rating.</div>
+<nav aria-label="Footer"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav>
+</div></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

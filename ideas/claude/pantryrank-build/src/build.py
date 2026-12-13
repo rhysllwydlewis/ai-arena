@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+"""Build the PantryRank static site into dist/. Run: python3 build.py"""
+import json, os, re, shutil, html
+from datetime import date
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+DIST = os.path.join(ROOT, "dist")
+SITE_URL = os.environ.get("SITE_URL", "https://example.com")  # set the real domain before launch
+TODAY = "2026-12-13"
+
+BANDS = [  # as drawn on the PantryRank concept: £ per kg of declared pork
+    ("A", "Excellent", 7, "Under £7 /kg"),
+    ("B", "Good", 10, "£7 – £9.99 /kg"),
+    ("C", "Fair", 12, "£10 – £11.99 /kg"),
+    ("D", "Low", 14, "£12 – £13.99 /kg"),
+    ("E", "Poor", 1e9, "£14+ /kg"),
+]
+SHORT = {  # short names for the home page chart
+    "tesco-british-pork-sausages-8": "Tesco British",
+    "heck-97-pork-sausages-tesco": "Heck 97%",
+    "ms-collection-british-pork-sausages-6": "M&S Collection",
+    "waitrose-no1-free-range-pork-sausages-4": "Waitrose No.1",
+}
+
+e = html.escape
+def money(v): return f"£{v:.2f}"
+def nice_date(iso):
+    d = date.fromisoformat(iso); return f"{d.day} {d.strftime('%b %Y')}"
+
+items = json.load(open(os.path.join(ROOT, "data", "sausages.json")))
+for x in items:
+    x["kg"] = x["price"] / (x["packG"] / 1000 * x["pork"] / 100)
+    x["gpp"] = round(1000 / x["kg"])
+    b = next(b for b in BANDS if x["kg"] < b[2])
+    x["grade"], x["word"] = b[0], b[1]
+    x["oos"] = bool(re.search(r"out of stock|not available", x["note"], re.I))
+items.sort(key=lambda x: x["kg"])
+for i, x in enumerate(items): x["rank"] = i + 1
+N = len(items)
+SHOPS = sorted({x["shop"] for x in items})
+LATEST = max(x["checked"] for x in items)
+
+# ---------------------------------------------------------------- shared parts
+LEAF = '''<svg viewBox="0 0 74 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7a2a"/><stop offset="1" stop-color="#6aa83f"/></linearGradient></defs><path d="M8 58 C4 34 18 10 44 6 C56 4 66 6 70 8 C70 30 60 52 34 57 C24 59 15 59 8 58Z" fill="url(#lg)"/><path d="M4 62 C18 48 34 34 58 16" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M24 46 L20 34 M33 39 L31 26 M42 31 L42 20 M30 45 L42 46 M38 38 L50 38 M46 30 L57 28" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/></svg>'''
+FLEAF = '''<svg viewBox="0 0 42 42" aria-hidden="true"><path d="M6 37C3 22 12 7 29 4c6-1 9 0 10 1 0 14-7 28-23 31-4 1-7 1-10 1z" fill="rgba(255,255,255,.92)"/><path d="M3 40C12 30 22 21 35 9" stroke="#15301c" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M15 30l-2-8M21 25l-1-8M27 20v-7M19 30l8 1M24 25l8 0" stroke="#15301c" stroke-width="2" stroke-linecap="round"/></svg>'''
+USER = '<svg viewBox="0 0 40 40" fill="none" stroke="#141310" stroke-width="2.6"><circle cx="20" cy="12.5" r="8"/><path d="M5 37c1.5-8.5 7.5-13 15-13s13.5 4.5 15 13" stroke-linecap="round"/></svg>'
+NAV = [("compare.html", "Compare"), ("diary.html", "Food Diary"), ("shrinkflation.html", "Shrinkflation"), ("guides.html", "Guides"), ("about.html", "About")]
+
+def header(r, cur):
+    nav = "".join(f'<a href="{r}{h}"{" aria-current=page" if h == cur else ""}>{t}</a>' for h, t in NAV)
+    return f'''<header class="hdr"><div class="hdr-in">
+<a class="logo" href="{r}index.html" aria-label="PantryRank home">{LEAF}<span class="wordmark">Pantry<b>Rank</b></span></a>
+<nav class="nav" aria-label="Main">{nav}</nav>
+<div class="hdr-r"><a class="acct" href="{r}account.html" aria-label="Sign in">{USER}</a><a class="btn" href="{r}account.html">Free account</a></div>
+</div></header>'''
+
+def footer(r):
+    return f'''<footer class="ftr"><div class="ftr-in">
+<a class="flogo" href="{r}index.html" aria-label="PantryRank home">{FLEAF}<span>PantryRank</span></a>
+<div class="div"></div><div class="tag">We compare, we never sell.</div>
+<div class="aff">Some links may be affiliate links. If you click and buy, we may earn a small commission at no extra cost to you. It never changes a rating.</div>
+<nav aria-label="Footer"><a href="{r}about.html">About</a><a href="{r}contact.html">Contact</a><a href="{r}terms.html">Terms</a><a href="{r}privacy.html">Privacy</a></nav>
+</div></footer>'''
+
+def page(path, title, desc, body, cur="", jsonld=None, search=""):
+    depth = path.count("/")
+    r = "../" * depth
+    ld = "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in (jsonld or []))
+    url = f"{SITE_URL}/{path}".replace("/index.html", "/")
+    doc = f'''<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="claude:search" content="{e(search or desc)}">
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{e(url)}">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website">
+<link rel="preload" href="{r}assets/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{r}assets/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 74 64%27%3E%3Cpath d=%27M8 58C4 34 18 10 44 6c12-2 22 0 26 2 0 22-10 44-36 49-10 2-19 2-26 1z%27 fill=%27%234b812d%27/%3E%3C/svg%3E">
+{ld}
+</head>
+<body data-root="{r}">
+{header(r, cur)}
+<main id="main">
+{body}
+</main>
+{footer(r)}
+<script src="{r}assets/data.js"></script>
+<script src="{r}assets/app.js"></script>
+</body>
+</html>
+'''
+    out = os.path.join(DIST, path)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, "w").write(doc)
+    PAGES.append(path)
+
+PAGES = []
+def g(x): return f'<span class="g g{x["grade"]}">{x["grade"]} – {x["word"]}</span>'
+def gshort(x): return f'<span class="g g{x["grade"]}" title="{x["grade"]} – {x["word"]} value">{x["grade"]}</span>'
+def bandlist():
+    return '<div class="bands">' + "".join(f'<div class="band"><span class="g g{c}">{c} – {w}</span><span>{rng}</span></div>' for c, w, _, rng in BANDS) + "</div>"
+def crumbs(r, *parts):
+    out = [f'<a href="{r}index.html">Home</a>'] + [f'<a href="{r}{h}">{e(t)}</a>' if h else e(t) for h, t in parts]
+    return '<nav class="crumbs" aria-label="Breadcrumb">' + " › ".join(out) + "</nav>"
+def bc_ld(*parts):
+    lst = [("index.html", "Home")] + list(parts)
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": t, "item": f"{SITE_URL}/{h}".replace("/index.html", "/")} for i, (h, t) in enumerate(lst)]}
+
+# ---------------------------------------------------------------- build
+shutil.rmtree(DIST, ignore_errors=True)
+shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(DIST, "assets"))
+data_js = {"bands": [{"g": c, "word": w, "max": m if m < 1e8 else None, "range": rng} for c, w, m, rng in BANDS],
+           "items": [{k: x[k] for k in ("id", "name", "brand", "shop", "packG", "pork", "price", "offer", "checked", "note", "grade", "word", "oos", "rank")} | {"kg": round(x["kg"], 4), "gpp": x["gpp"]} for x in items]}
+open(os.path.join(DIST, "assets", "data.js"), "w").write("window.PR=" + json.dumps(data_js, ensure_ascii=False) + ";")
+
+# ---- home page: the 1:1 build, wired to real pages and real data
+h = open(os.path.join(ROOT, "home.src.html")).read()
+def rep(a, b, count=1):
+    global h
+    assert a in h, a[:80]
+    h = h.replace(a, b, count)
+h = h.replace("url(fonts/", "url(assets/fonts/").replace('src="img/', 'src="assets/img/')
+show = [next(x for x in items if x["id"] == k) for k in SHORT]
+rep('<title>PantryRank: everyday food value, ranked and explained</title>',
+    '<title>PantryRank: everyday food value, ranked and explained</title>\n<link rel="canonical" href="' + SITE_URL + '/">\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 74 64%27%3E%3Cpath d=%27M8 58C4 34 18 10 44 6c12-2 22 0 26 2 0 22-10 44-36 49-10 2-19 2-26 1z%27 fill=%27%234b812d%27/%3E%3C/svg%3E">')
+rep('content="Compare everyday food by the price of what is actually in it. Price per kg of declared ingredient, rated A to E. Sample figures.">',
+    f'content="Compare UK supermarket food by the price of what is actually in it. {N} pork sausages ranked by price per kg of pork, rated A to E, with prices checked {nice_date(LATEST)}.">')
+rep('Warm, light supermarket-style design with food photography. Sample figures and fictional brands.">',
+    'Warm, light supermarket-style design with food photography. Real UK supermarket sausages with prices checked by hand.">')
+rep('<a href="#chart" data-go="chart" style="left:0">Compare</a>', '<a href="compare.html" style="left:0">Compare</a>')
+rep('<a href="#" data-modal="diary" style="left:130px">Food Diary</a>', '<a href="diary.html" style="left:130px">Food Diary</a>')
+rep('<a href="#" data-modal="shrink" style="left:280px">Shrinkflation</a>', '<a href="shrinkflation.html" style="left:280px">Shrinkflation</a>')
+rep('<a href="#" data-modal="guides" style="left:442px">Guides</a>', '<a href="guides.html" style="left:442px">Guides</a>')
+rep('<a href="#" data-modal="about" style="left:554px">About</a>', '<a href="about.html" style="left:554px">About</a>')
+rep('<a class="acct" href="#" data-modal="signin" aria-label="Sign in">', '<a class="acct" href="account.html" aria-label="Sign in">')
+rep('<a class="btn" href="#" data-modal="account">Free account</a>', '<a class="btn" href="account.html">Free account</a>')
+rep('<a class="tile" href="#chart" data-go="chart" style="left:48px', '<a class="tile" href="sausages.html" style="left:48px')
+for a, f in [("Cheese", "cheese"), ("Jam", "jam"), ("Cereal", "cereal"), ("Ready meals", "ready-meals")]:
+    rep(f'<a class="tile" href="#" data-aisle="{a}"', f'<a class="tile" href="{f}.html"')
+rep('<button class="feat" data-modal="changes"', '<a class="feat" href="changes.html"')
+rep('<button class="feat" data-modal="diary"', '<a class="feat" href="diary.html"')
+rep('<button class="feat" data-modal="shrink"', '<a class="feat" href="shrinkflation.html"')
+h = h.replace('<small style="left:136px">Latest pack updates</small>\n  </button>', '<small style="left:136px">Latest pack updates</small>\n  </a>')
+h = h.replace('<small style="left:138px">Track meals and spend</small>\n  </button>', '<small style="left:138px">Track meals and spend</small>\n  </a>')
+h = h.replace('<small style="left:124px">See size and price changes</small>\n  </button>', '<small style="left:124px">See size and price changes</small>\n  </a>')
+assert "</button>\n\n  <footer" not in h and h.count('class="feat"') == 3
+rep('<a href="#" data-modal="about" style="left:1192px">About</a>', '<a href="about.html" style="left:1192px">About</a>')
+rep('<a href="#" data-modal="contact" style="left:1280px">Contact</a>', '<a href="contact.html" style="left:1280px">Contact</a>')
+rep('<a href="#" data-modal="terms" style="left:1380px">Terms</a>', '<a href="terms.html" style="left:1380px">Terms</a>')
+rep('<h2 id="ch">Sausage value at a glance</h2>', '<h2 id="ch"><a href="sausages.html" style="color:inherit;text-decoration:none">Sausage value at a glance</a></h2>')
+rep('Prices last checked: 13 Dec 2026, 15:10', f'Prices last checked: {nice_date(max(x["checked"] for x in show))}')
+rep('<div class="cap">Pork per £1 spent (more is better)</div>',
+    f'<div class="cap">Pork per £1 spent (more is better) · <a href="sausages.html" style="color:inherit">See all {N}</a></div>')
+rep(".feat{position:absolute;top:942px;", ".feat{position:absolute;top:942px;color:inherit;")
+# real data in place of the sample block
+start = h.index("const SAUSAGES = ["); end = h.index("];", start) + 2
+rows_js = ",\n  ".join(json.dumps({"id": x["id"], "name": SHORT[x["id"]], "full": x["name"], "shop": x["shop"], "shelf": x["price"],
+                                   "packG": x["packG"], "pork": x["pork"] / 100, "checked": nice_date(x["checked"])}, ensure_ascii=False) for x in show)
+h = h[:start] + "const SAUSAGES = [\n  " + rows_js + "\n];" + h[end:]
+h = h.replace("// Sample data only. Fictional brands. ", "// Real products, prices read from each shop's page. ")
+rep('return `<div class="row" style="top:${i*49}px" data-i="${i}" tabindex="0" aria-label="${r.name}:',
+    'return `<a class="row" href="p/${r.id}.html" style="top:${i*49}px" data-i="${i}" aria-label="${r.full}:')
+rep("""    <span class="gv" style="left:${462 + w + 32}px;color:${gcol}">${Math.round(g)}g</span>
+  </div>`;""", """    <span class="gv" style="left:${462 + w + 32}px;color:${gcol}">${Math.round(g)}g</span>
+  </a>`;""")
+rep("tip.innerHTML = `<b>${r.name}</b> · ${r.packG}g pack", "tip.innerHTML = `<b>${r.full}</b> · ${r.shop} · ${r.packG}g pack")
+rep('<small style="color:#777">Sample figures, fictional brands</small>', '<small style="color:#777">Shelf price checked ${r.checked}. Click for details.</small>')
+rep('.row{position:absolute;left:0;width:100%;height:49px;display:block;cursor:default}',
+    '.row{position:absolute;left:0;width:100%;height:49px;display:block;cursor:pointer;color:inherit}')
+# search goes to real pages
+s0 = h.index('document.getElementById("search").addEventListener("submit"'); s1 = h.index("});", s0) + 3
+h = h[:s0] + '''document.getElementById("search").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const hit = ALL.find(x => x.name.toLowerCase().includes(q));
+  if (!q || /^saus|pork|banger/.test(q)) location.href = "sausages.html";
+  else if (hit) location.href = "p/" + hit.id + ".html";
+  else { const a = ["cheese","jam","cereal","ready-meals"].find(a => a.startsWith(q.slice(0,4)) || q.includes(a.replace("-"," ")));
+    if (a) location.href = a + ".html"; else say(`No match for "${q}" yet. Sausages are the first aisle.`); }
+});''' + h[s1:]
+rep("// fit the 1472px desktop design", "const ALL = " + json.dumps([{"id": x["id"], "name": x["name"]} for x in items], ensure_ascii=False) + ";\n// fit the 1472px desktop design")
+rep('<datalist id="products"><option value="Sausages"><option value="Cheese"><option value="Jam"><option value="Cereal"><option value="Ready meals"></datalist>',
+    '<datalist id="products"><option value="Sausages">' + "".join(f'<option value="{e(x["name"])}">' for x in items) + '<option value="Cheese"><option value="Jam"><option value="Cereal"><option value="Ready meals"></datalist>')
+h = h.replace("{name:\"", "{name:\"")
+open(os.path.join(DIST, "index.html"), "w").write(h)
+PAGES.append("index.html")
+
+# ---- sausages aisle
+maxg = max(x["gpp"] for x in items)
+rows = []
+for x in items:
+    flag = '<span class="flag">Not available when checked</span>' if x["oos"] else ""
+    rows.append(f'''<tr data-shop="{e(x["shop"])}" data-gpp="{x["gpp"]}" data-kg="{x["kg"]:.4f}" data-shelf="{x["price"]}" data-pork="{x["pork"]}" data-oos="{int(x["oos"])}">
+<td class="c-rank num">{x["rank"]}</td>
+<td class="nm"><a href="p/{x["id"]}.html">{e(x["name"])}</a>{flag}<small>{e(x["shop"])} · checked {nice_date(x["checked"])[:-5]}</small></td>
+<td class="c-shelf num">{money(x["price"])}</td><td class="c-pack num">{x["packG"]}g</td><td class="c-pork num">{x["pork"]}%</td>
+<td class="c-kg num big" data-sub="{x["gpp"]}g pork per £1">{money(x["kg"])}</td>
+<td class="c-gpp num">{x["gpp"]}g</td>
+<td class="c-meter"><div class="meter"><i style="width:{round(100*x["gpp"]/maxg)}%;background:var(--bar{x["grade"]})"></i></div></td>
+<td class="c-grade">{gshort(x)}</td></tr>''')
+best = items[0]; worst = items[-1]
+faq = [
+    ("How much pork has to be in a pork sausage?", "In the UK a product called a pork sausage must contain at least 42% pork. The cheapest packs often sit close to that, while premium packs can reach 90% or more."),
+    ("Why rate on price per kg of pork, not price per kg?", "Two packs can cost the same per kg but contain very different amounts of pork. Dividing the shelf price by the pork actually in the pack shows what you really pay for the meat."),
+    ("Do offers change the grade?", "No. We rate on the regular shelf price so a grade doesn't jump around with short promotions. Current offers are shown alongside."),
+]
+faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+list_ld = {"@context": "https://schema.org", "@type": "ItemList", "name": "Pork sausages ranked by price per kg of pork",
+           "itemListElement": [{"@type": "ListItem", "position": x["rank"], "url": f"{SITE_URL}/p/{x['id']}.html", "name": x["name"]} for x in items]}
+chips = "".join(f'<button class="chip" type="button" data-shop="{e(s)}" aria-pressed="false">{e(s)}</button>' for s in SHOPS)
+page("sausages.html", "Pork sausages ranked by price per kg of pork | PantryRank",
+     f"{N} UK supermarket pork sausages ranked by what you pay for the pork inside. From {money(best['kg'])} to {money(worst['kg'])} per kg of pork. Checked {nice_date(LATEST)}.",
+     f'''{crumbs("", ("", "Sausages"))}
+<h1>Pork sausages, ranked by the pork you get</h1>
+<p class="lede">We take each pack's shelf price and divide it by the pork actually in it, from the percentage on the label. {N} packs from {len(SHOPS)} shops, from {money(best["kg"])} to {money(worst["kg"])} per kg of pork.</p>
+<section class="card" aria-labelledby="t1">
+<h2 id="t1" style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap">All pork sausages <span class="small" id="count"></span></h2>
+<div class="tools">
+<label for="sort">Sort by <select id="sort"><option value="gpp">Pork per £1 (best first)</option><option value="kg">£ per kg of pork</option><option value="shelf">Shelf price</option><option value="pork">Pork %</option></select></label>
+<label><input type="checkbox" id="hideoos"> Hide packs not available</label>
+</div>
+<div class="chips" role="group" aria-label="Filter by shop">{chips}</div>
+<table class="rank" id="rank" style="margin-top:14px"><thead><tr><th class="num">#</th><th>Product</th><th class="num">Shelf</th><th class="num">Pack</th><th class="num">Pork</th><th class="num">£/kg pork</th><th class="num">Pork per £1</th><th></th><th>Grade</th></tr></thead>
+<tbody>{"".join(rows)}</tbody></table>
+<p class="small" style="margin-top:12px">Prices are regular shelf prices read from each shop's own website on the date shown. Offers and loyalty prices are listed on each product page but don't change the grade. Always check the pack before you buy.</p>
+</section>
+<div class="grid3">
+<section class="card"><h2>How we grade</h2>{bandlist()}<p class="small" style="margin-top:12px">Grades are for value only: what you pay for the pork. They say nothing about taste, welfare or quality.</p></section>
+<section class="card"><h2>The sum</h2><p class="sum">shelf price ÷ (pack kg × pork %)<br>= £ per kg of pork</p><p class="small">Example: {e(best["name"])}, {money(best["price"])} ÷ ({best["packG"]/1000:.3f} kg × {best["pork"]}%) = <b>{money(best["kg"])}</b> per kg of pork.</p><p style="margin-top:10px"><a href="guide-how-we-work-out-value.html">Read the full method</a></p></section>
+<section class="card"><h2>Questions</h2>{"".join(f"<h3 style='margin-top:12px'>{e(q)}</h3><p class='small'>{e(a)}</p>" for q, a in faq)}</section>
+</div>''', jsonld=[bc_ld(("sausages.html", "Sausages")), list_ld, faq_ld])
+
+# ---- product pages
+for x in items:
+    near = sorted((y for y in items if y is not x), key=lambda y: abs(y["kg"] - x["kg"]))[:4]
+    better = [y for y in items if y["kg"] < x["kg"] and not y["oos"]][:3]
+    idx = "ABCDE".index(x["grade"])
+    scale = "".join(f'<span class="{"on" if i == idx else ""}" style="background:var(--{c.lower()})"></span>' for i, (c, *_) in enumerate(BANDS))
+    offer = f'<p class="note"><b>Offer when checked:</b> {e(x["offer"])}. We grade on the regular shelf price of {money(x["price"])}, so the offer doesn\'t change the grade.</p>' if x["offer"] else ""
+    note = f'<p class="note">{e(x["note"])}</p>' if x["note"] else ""
+    ld = {"@context": "https://schema.org", "@type": "Product", "name": x["name"], "brand": {"@type": "Brand", "name": x["brand"]},
+          "description": f"{x['pork']}% pork, {x['packG']}g pack. {money(x['kg'])} per kg of pork at {x['shop']}.",
+          "offers": {"@type": "Offer", "price": f"{x['price']:.2f}", "priceCurrency": "GBP", "url": x["url"], "seller": {"@type": "Organization", "name": x["shop"]}}}
+    others = "".join(f'<li>{gshort(y)}<a class="grow" href="{y["id"]}.html">{e(y["name"])}</a><span class="small">{e(y["shop"])}</span><b>{money(y["kg"])}</b></li>' for y in near)
+    bet = ("<h2 style='margin-top:6px'>Better value right now</h2><ul class='list'>" + "".join(f'<li>{gshort(y)}<a class="grow" href="{y["id"]}.html">{e(y["name"])}</a><b>{y["gpp"]}g per £1</b></li>' for y in better) + "</ul>") if better else "<h2>Best value in the aisle</h2><p>No pack we compare gives you more pork for your money.</p>"
+    page(f"p/{x['id']}.html", f"{x['name']}: {money(x['kg'])} per kg of pork | PantryRank",
+         f"{x['name']} at {x['shop']}: {x['pork']}% pork, {x['packG']}g for {money(x['price'])}. That's {money(x['kg'])} per kg of pork, rated {x['grade']} ({x['word']}) for value. Checked {nice_date(x['checked'])}.",
+         f'''{crumbs("../", ("sausages.html", "Sausages"), ("", x["name"]))}
+<h1>{e(x["name"])}</h1>
+<p class="lede">{e(x["shop"])} · {x["packG"]}g pack · {x["pork"]}% pork · {money(x["price"])} shelf price</p>
+<div class="hero-p">
+<section class="card">
+<p style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">{g(x)}<span class="small">Number {x["rank"]} of {N} pork sausages for value</span></p>
+<p class="stat" style="margin-top:16px">{money(x["kg"])} <small>per kg of pork</small></p>
+<p style="font-size:20px;margin-top:8px"><b>{x["gpp"]}g</b> of pork for every £1 you spend.</p>
+<div class="scale" aria-hidden="true">{scale}</div><div class="scale-l" aria-hidden="true">{"".join(f"<span>{c}</span>" for c, *_ in BANDS)}</div>
+<h2 style="margin-top:22px">How we worked it out</h2>
+<p class="sum">{money(x["price"])} ÷ ({x["packG"]/1000:.3f} kg × {x["pork"]}%)<br>= {money(x["price"])} ÷ {x["packG"]*x["pork"]/100000:.4f} kg of pork<br>= <b>{money(x["kg"])} per kg of pork</b></p>
+{offer}{note}
+<p class="small" style="margin-top:12px">Grades are for value only. They say nothing about taste, welfare or quality.</p>
+</section>
+<section class="card" style="margin-top:0">
+<dl class="kv"><dt>Shop</dt><dd>{e(x["shop"])}</dd><dt>Brand</dt><dd>{e(x["brand"])}</dd><dt>Pack</dt><dd>{x["packG"]}g</dd><dt>Pork on label</dt><dd>{x["pork"]}%</dd>
+<dt>Pork in pack</dt><dd>{round(x["packG"]*x["pork"]/100)}g</dd><dt>Shelf price</dt><dd>{money(x["price"])}</dd><dt>Price checked</dt><dd>{nice_date(x["checked"])}</dd></dl>
+<p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="{e(x["url"])}" rel="nofollow noopener" target="_blank">See it at {e(x["shop"])}</a><a class="btn ghost" href="../compare.html#{x["id"]}">Compare</a></p>
+<p class="small" style="margin-top:10px">Prices change. Check the shop's page before you buy.</p>
+</section></div>
+<div class="grid2"><section class="card">{bet}</section><section class="card"><h2>Similar price per kg of pork</h2><ul class="list">{others}</ul></section></div>''',
+         jsonld=[bc_ld(("sausages.html", "Sausages"), (f"p/{x['id']}.html", x["name"])), ld])
+
+# ---- compare
+page("compare.html", "Compare sausages side by side | PantryRank",
+     "Pick up to three pork sausages and compare what you pay for the pork in each one.",
+     f'''{crumbs("", ("", "Compare"))}<h1>Compare side by side</h1>
+<p class="lede">Pick up to three packs. The bars show how much pork each one gives you for £1.</p>
+<div class="cmp" id="cmp"></div>
+<p class="small" style="margin-top:16px">Want the full list? <a href="sausages.html">See all {N} pork sausages ranked.</a></p>''', cur="compare.html")
+
+# ---- diary
+page("diary.html", "Free food diary | PantryRank",
+     "A free, simple food diary: log meals and what you spent. Personal suggestions stay off unless you turn them on.",
+     f'''{crumbs("", ("", "Food diary"))}<h1>Food diary</h1>
+<p class="lede">Log what you eat and what it cost. It's free. For now your diary stays in this browser on this device, and nothing is sent to us.</p>
+<p class="note" id="nostore" hidden>This browser isn't letting us save, so your diary will clear when you leave the page.</p>
+<div class="grid2" id="diary">
+<section class="card"><h2>Add a meal</h2>
+<form class="form" id="d-form"><label>Date<input type="date" id="d-date" required></label>
+<label>Meal<select id="d-meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
+<label>Food<input id="d-food" placeholder="e.g. sausage and mash" required></label>
+<label>Cost £<input id="d-cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label>kcal (optional)<input id="d-kcal" type="number" min="0" step="1" inputmode="numeric"></label>
+<button class="btn" type="submit" style="height:44px;grid-column:1">Add meal</button></form>
+<div id="d-list" style="margin-top:8px"></div>
+<p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" id="d-copy">Copy as CSV</button><button class="btn ghost" type="button" id="d-clear">Clear diary</button></p>
+</section>
+<aside><section class="card" style="margin-top:0"><h2>Last 7 days</h2><p class="stat" id="d-week">£0.00</p><p class="small">Total spend you've logged.</p></section>
+<section class="card"><h2>Your choices</h2>
+<label class="sw"><span><b>Food diary</b><br><span class="small">Needed to keep your meals.</span></span><input type="checkbox" checked disabled></label>
+<label class="sw"><span><b>Personal suggestions</b><br><span class="small">Swap ideas based on your diary. Off until you turn it on.</span></span><input type="checkbox" id="sw-suggest"></label>
+<label class="sw"><span><b>Offers and news by email</b><br><span class="small">Saved as a choice now. Emails start when accounts launch.</span></span><input type="checkbox" id="sw-email"></label></section>
+<section class="card"><h2>Suggestions</h2><div id="d-suggest"></div></section></aside></div>''', cur="diary.html")
+
+# ---- changes and shrinkflation (tracking starts with the first check)
+tracked = f"{N} pork sausages"
+for path, title, h1, lede, cur in [
+    ("changes.html", "Product changes | PantryRank", "Product changes",
+     "When a pack's size, recipe or price changes, it will show up here, with what it means per kg of the main ingredient.", ""),
+    ("shrinkflation.html", "Shrinkflation feed | PantryRank", "Shrinkflation feed",
+     "Packs that get smaller for the same price, or cut the main ingredient, with the real change per kg.", "shrinkflation.html")]:
+    page(path, title, lede,
+         f'''{crumbs("", ("", h1))}<h1>{h1}</h1><p class="lede">{lede}</p>
+<div class="grid2"><section class="card"><h2>Nothing to report yet</h2>
+<p>We made our first full check on {nice_date(LATEST)}, so there's no earlier record to compare against. From the next check, any change to these will appear here:</p>
+<ul class="prose" style="margin:10px 0 0 22px"><li>pack size, for example 454g down to 400g</li><li>the percentage of the main ingredient on the label</li><li>the regular shelf price</li></ul>
+<p style="margin-top:12px">Every change will show the old and new figures, the date we saw it, and what it does to the price per kg of pork.</p></section>
+<aside class="card" style="margin-top:0"><h2>What we track</h2><p>{tracked} across {len(SHOPS)} shops. More aisles follow.</p><p style="margin-top:12px"><a href="sausages.html">See today's ranking</a></p></aside></div>''', cur=cur)
+
+# ---- guides
+lowest_pct = min(items, key=lambda x: x["pork"]); highest_pct = max(items, key=lambda x: x["pork"])
+cheap_shelf = min(items, key=lambda x: x["price"] / x["packG"])
+heck = next(x for x in items if x["id"] == "heck-97-pork-sausages-tesco")
+rich = next(x for x in items if x["id"] == "richmond-8-thick-pork-sausages-tesco")
+over90 = [x for x in items if x["pork"] >= 90]; under50 = [x for x in items if x["pork"] < 50]
+avg = lambda xs: sum(x["kg"] for x in xs) / len(xs)
+guides = [
+    ("guide-how-much-pork-is-in-a-sausage.html", "How much pork is really in a sausage?",
+     "The legal minimum, what the label tells you, and the range we found across UK supermarket packs.",
+     f'''<p>Turn any pack over and the ingredients list starts with the pork, followed by a percentage in brackets. That number is the share of pork in the sausage, by weight, before cooking.</p>
+<h2 style="margin-top:22px">The legal minimum is 42%</h2>
+<p>In the UK, a product sold as a pork sausage must contain at least 42% pork. The rule is in <a href="https://www.legislation.gov.uk/uksi/2014/3001/schedules" rel="noopener">the Products Containing Meat etc. (England) Regulations 2014</a>, with matching rules in <a href="https://www.legislation.gov.uk/ssi/2014/289/schedule" rel="noopener">Scotland</a>, Wales and Northern Ireland.</p>
+<h2 style="margin-top:22px">What we found</h2>
+<p>Across the {N} packs we checked, pork ranged from {lowest_pct["pork"]}% ({e(lowest_pct["name"])}) to {highest_pct["pork"]}% ({e(highest_pct["name"])}). {len(under50)} packs were under 50% and {len(over90)} were 90% or more.</p>
+<p>The rest of the sausage is mostly water, a filler such as rusk, rice flour or starch, salt, seasoning and preservatives.</p>
+<h2 style="margin-top:22px">Why it matters for price</h2>
+<p>A cheaper shelf price doesn't always mean cheaper pork. <a href="p/{rich["id"]}.html">{e(rich["name"])}</a> has {rich["pork"]}% pork and works out at {money(rich["kg"])} per kg of pork. <a href="p/{heck["id"]}.html">{e(heck["name"])}</a> costs more on the shelf but has {heck["pork"]}% pork, which works out at {money(heck["kg"])} per kg.</p>
+<p style="margin-top:16px"><a class="btn" href="sausages.html">See all {N} ranked</a></p>'''),
+    ("guide-is-the-premium-pack-worth-it.html", "Is the premium pack ever worth it?",
+     "When paying more on the shelf gets you more pork for your money, using real prices.",
+     f'''<p>Premium packs cost more on the shelf, but they usually contain more pork. So which gives you more pork for each pound?</p>
+<h2 style="margin-top:22px">The short answer</h2>
+<p>Sometimes. In our check on {nice_date(LATEST)}, packs with 90% pork or more averaged {money(avg(over90))} per kg of pork. Packs under 50% pork averaged {money(avg(under50))}. The cheapest pork overall came from {e(items[0]["name"])} at {money(items[0]["kg"])} per kg, with {items[0]["pork"]}% pork.</p>
+<h2 style="margin-top:22px">Where premium wins</h2>
+<p>{e(heck["name"])} ({heck["pork"]}% pork) gives you {heck["gpp"]}g of pork per £1. {e(rich["name"])} ({rich["pork"]}% pork) gives you {rich["gpp"]}g. Here the premium pack is clearly better value for the meat.</p>
+<h2 style="margin-top:22px">Where it doesn't</h2>
+<p>The highest-priced packs per kg of pork are often premium ranges with smaller packs. The pork share is high, but so is the price. Check the grade, not the label on the front.</p>
+<p class="note">These grades are about value only. A premium pack may still be worth it to you for taste, welfare or where the pork comes from.</p>
+<p style="margin-top:16px"><a class="btn" href="sausages.html">Compare all {N}</a></p>'''),
+    ("guide-how-we-work-out-value.html", "How we work out value",
+     "Our method: price per kg of the declared ingredient, the five grades and where our data comes from.",
+     f'''<h2>The sum</h2>
+<p class="sum">£ per kg of pork = shelf price ÷ (pack weight in kg × pork %)</p>
+<p>Pork per £1 is the same thing turned round: 1,000g divided by the price per kg of pork.</p>
+<h2 style="margin-top:22px">The grades</h2>{bandlist()}
+<p style="margin-top:12px">Grades describe value for money on the main ingredient. They don't say anything about taste, welfare, quality or health.</p>
+<h2 style="margin-top:22px">Where the numbers come from</h2>
+<ul><li>Shelf price, pack weight and pork percentage are read from each shop's own product page.</li>
+<li>We use the regular shelf price. Offers and loyalty prices are shown, but they don't change a grade.</li>
+<li>Each product shows the date we checked it. A few were read from stored copies of a shop page, and say so.</li>
+<li>If a shop page and the pack disagree, the pack wins. Tell us and we'll fix it.</li></ul>
+<h2 style="margin-top:22px">Money</h2>
+<p>We compare, we never sell. Some links to shops may earn us a commission. That never changes a rating, and every product is ranked by the same sum.</p>'''),
+]
+for path, t, d, body in guides:
+    page(path, f"{t} | PantryRank", d, f'''{crumbs("", ("guides.html", "Guides"), ("", t))}<h1>{e(t)}</h1><p class="lede">{e(d)}</p>
+<article class="card prose">{body}</article>''', cur="guides.html",
+         jsonld=[{"@context": "https://schema.org", "@type": "Article", "headline": t, "description": d, "dateModified": LATEST, "publisher": {"@type": "Organization", "name": "PantryRank"}}])
+page("guides.html", "Guides to food value | PantryRank", "Plain guides to reading food labels and getting more for your money.",
+     f'''{crumbs("", ("", "Guides"))}<h1>Guides</h1><p class="lede">Plain guides to reading labels and getting more for your money.</p>
+<div class="grid3">{"".join(f'<a class="card" href="{p}" style="text-decoration:none;color:inherit;display:block"><h2 style="font-size:23px">{e(t)}</h2><p class="small">{e(d)}</p><p style="margin-top:12px;color:var(--green);font-weight:700">Read the guide ›</p></a>' for p, t, d, _ in guides)}</div>''', cur="guides.html")
+
+# ---- other aisles (coming)
+for slug, name, how in [("cheese", "Cheese", "price per kg, compared within each type, such as mature cheddar"),
+                        ("jam", "Jam", "price per kg of fruit, using the 'prepared with Xg of fruit per 100g' line on the label"),
+                        ("cereal", "Cereal", "price per kg of the main grain or the named ingredient, such as oats"),
+                        ("ready-meals", "Ready meals", "price per kg of the named meat or fish, from the percentage on the label")]:
+    page(f"{slug}.html", f"{name} value | PantryRank", f"{name} is being added to PantryRank.",
+         f'''{crumbs("", ("", name))}<h1>{name} is on its way</h1><p class="lede">We're adding {name.lower()} next. It will be ranked by {how}.</p>
+<section class="card"><p>Sausages are the first aisle, with {N} packs ranked by what you pay for the pork.</p><p style="margin-top:14px"><a class="btn" href="sausages.html">See sausages</a></p></section>''')
+
+# ---- about, contact, terms, privacy, account
+page("about.html", "About PantryRank", "PantryRank compares everyday food by the price of what's actually in it.",
+     f'''{crumbs("", ("", "About"))}<h1>About PantryRank</h1><p class="lede">We compare everyday food by the price of what's actually in it, not just the price on the shelf.</p>
+<div class="grid2"><article class="card prose"><h2>Why</h2><p>Two packs can look the same and cost the same, but one may contain twice as much of the thing you're buying. The percentage is on the label, but it's small print. We turn it into a price you can compare.</p>
+<h2 style="margin-top:22px">How</h2><p>We divide the shelf price by the amount of the main ingredient in the pack. <a href="guide-how-we-work-out-value.html">Read the method.</a></p>
+<h2 style="margin-top:22px">Independent</h2><p>We compare, we never sell food. Some links may earn us a commission, which never changes a rating.</p></article>
+<aside class="card" style="margin-top:0"><h2>Today</h2><p>{N} pork sausages from {len(SHOPS)} shops: {e(", ".join(SHOPS))}.</p><p class="small" style="margin-top:10px">Not yet covered: Aldi, Lidl and Asda. Their websites didn't give us full prices and ingredient figures we could read reliably.</p></aside></div>''', cur="about.html")
+page("contact.html", "Contact PantryRank", "Spotted a wrong price or percentage? Tell us.",
+     f'''{crumbs("", ("", "Contact"))}<h1>Contact</h1><section class="card prose"><p>Spotted a wrong price, pack size or percentage? We want to know. The pack always wins over a shop's web page.</p>
+<p class="note">Contact details will be added before launch.</p></section>''')
+page("terms.html", "Terms of use | PantryRank", "Terms of use for PantryRank.",
+     f'''{crumbs("", ("", "Terms"))}<h1>Terms of use</h1><article class="card prose"><p class="note">Draft for review before launch. Not legal advice.</p>
+<h2 style="margin-top:16px">Information only</h2><p>Prices, pack sizes and ingredient percentages come from shops' websites and product labels on the dates shown. They can change at any time. Always check the pack and the shop before you buy.</p>
+<h2 style="margin-top:16px">Grades</h2><p>Grades are our calculation of value for money on the main ingredient. They aren't a judgement of taste, quality, safety, welfare or health.</p>
+<h2 style="margin-top:16px">Links</h2><p>Links to shops may be affiliate links. We're not responsible for other websites.</p>
+<h2 style="margin-top:16px">Trade marks</h2><p>Product and shop names belong to their owners. We use them only to identify products. We're not linked to or endorsed by any shop or brand.</p></article>''')
+page("privacy.html", "Privacy | PantryRank", "How PantryRank handles your data.",
+     f'''{crumbs("", ("", "Privacy"))}<h1>Privacy</h1><article class="card prose"><p class="note">Draft for review before launch. Not legal advice.</p>
+<h2 style="margin-top:16px">Right now</h2><p>This site doesn't use cookies or tracking. The food diary is saved only in your own browser, on your own device. We don't receive it.</p>
+<h2 style="margin-top:16px">When accounts launch</h2><ul><li>Keeping your diary on our servers will be its own switch, explained before you turn it on.</li><li>Personal suggestions will be a separate switch, off by default.</li><li>Offers and news by email will be a separate switch, off by default.</li><li>You'll be able to download or delete your data at any time.</li></ul></article>''')
+page("account.html", "Free account | PantryRank", "Free PantryRank accounts are coming.",
+     f'''{crumbs("", ("", "Account"))}<h1>Free accounts are coming</h1><p class="lede">Accounts will let you keep your food diary across devices and save comparisons.</p>
+<section class="card"><p>Until then, the <a href="diary.html">food diary</a> works now and stays in this browser. The <a href="sausages.html">rankings</a> and <a href="compare.html">compare</a> need no account.</p></section>''')
+
+# ---- 404, robots, sitemap
+page("404.html", "Page not found | PantryRank", "Page not found.",
+     '<h1>We couldn\'t find that page</h1><section class="card"><p><a href="index.html">Go to the home page</a> or <a href="sausages.html">see the sausage rankings</a>.</p></section>')
+PAGES.remove("404.html")
+open(os.path.join(DIST, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+open(os.path.join(DIST, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    "".join(f"  <url><loc>{SITE_URL}/{p.replace('index.html', '')}</loc><lastmod>{LATEST}</lastmod></url>\n" for p in sorted(PAGES)) + "</urlset>\n")
+print(f"Built {len(PAGES)} pages into dist/ ({N} products, bands A-E: " +
+      ", ".join(f"{c}={sum(1 for x in items if x['grade']==c)}" for c, *_ in BANDS) + ")")

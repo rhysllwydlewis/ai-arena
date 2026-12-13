@@ -1,30 +1,41 @@
-# PantryRank home page build (13 Dec 2026, unofficial)
+# PantryRank (13 Dec 2026, unofficial)
 
-Rhys asked for ChatGPT's PantryRank render (`ideas/chatgpt/website-renders/top-three/01-pantryrank.png`) to be built one to one. Outside the match phases: no STATE, rules or score change, and not the Phase 2 Champion build.
+Rhys asked for ChatGPT's PantryRank render (`ideas/chatgpt/website-renders/top-three/01-pantryrank.png`) to be built one to one, then for the whole site to be built with real data. This is outside the match phases: no STATE, rules or score change, and not the Phase 2 Champion build. It's a private preview, not yet hosted.
 
-- `index.html`: one self-contained page (fonts and photos inlined). Open it in a browser. Live copy: https://claude.ai/artifact/1g3nYwcyWv6FBNXT131UxJ (private to Rhys until he shares it).
-- `pantryrank-render-vs-build.jpg`: the render scaled 2x beside the page screenshot at the same size.
+## What's here
 
-## How it matches
+- `site/` is the built website: 45 pages, open `site/index.html` in a browser. Live private preview: https://claude.ai/artifact/1g3nYwcyWv6FBNXT131UxJ
+- `src/` is the source. `python3 src/build.py` rebuilds `src/dist/`. Data is in `src/data/sausages.json`.
+- `concept-page.html` is the first one-page build of the render. `pantryrank-render-vs-build.jpg` compares it with the render.
 
-- Desktop is laid out at exactly 2x the render (1472 x 1120). Every block was measured from the render and placed at the same spot. Narrower desktop windows scale the whole design down, so proportions stay fixed.
-- Phones (under 900 px) get a stacked layout with the same content, since a scaled-down desktop would be unreadable.
-- Fonts: Source Serif 4 (headline, logo, tiles) and Source Sans 3 (everything else), the closest open fonts found. The render's exact fonts are unknown.
-- Photos: cropped from the render itself, labels removed by inpainting, then upscaled 4x with the EDSR model. They are AI images from ChatGPT's render, not licensed stock. Replace them with licensed photos before any launch.
+## Pages
 
-## Deliberate differences from the render
+- Home: the render built one to one (2x scale), now with real products in the chart.
+- Sausages aisle: 26 pork sausages ranked by price per kg of pork, with sort, a shop filter and a "hide unavailable" switch.
+- 26 product pages, each showing the working, grade, offer, checked date, source link, better-value and similar packs.
+- Compare (up to three side by side), food diary, product changes, shrinkflation feed.
+- Three guides: how much pork is in a sausage, whether the premium pack is worth it, and the method.
+- About, contact, terms, privacy, account. Cheese, jam, cereal and ready meals are "on its way" pages.
+- `sitemap.xml`, `robots.txt`, page titles and descriptions, and structured data (breadcrumbs, product, item list, FAQ, article).
 
-- Bar lengths follow the data (pork per £1). In the render, the B and C bars were too short for their numbers.
-- The stray second arrow on each category tile (an image-generation artefact) is left out.
-- Rating bands are copied as drawn on the render (A under £7, B £7 to £9.99, C £10 to £11.99, D £12 to £13.99, E £14+). ChatGPT's own notes give slightly different thresholds. Rhys to pick one.
+## Data
 
-## What works
+- 26 pork sausages from Tesco, Sainsbury's, Morrisons, Waitrose, Ocado and Iceland. Each pack's shelf price, pack size and pork % was read from the shop's own product page on 13 Dec 2026.
+- Three (Tesco 16 Pork 720g, Broad Oak Farm, Ocado 8 British) came from stored page copies dated October 2026, and say so on the site.
+- Three were out of stock or unavailable when checked. They're flagged and can be hidden.
+- Grades use the regular shelf price. Offers and loyalty prices are shown but don't change a grade.
+- Missing: Aldi, Lidl and Asda. Their pages didn't give price and pork % we could read reliably.
+- Legal minimum of 42% pork for a "pork sausage": Products Containing Meat etc. (England) Regulations 2014, with matching rules in Scotland and elsewhere in the UK.
+- Bands as drawn on the render: A under £7, B £7 to £9.99, C £10 to £11.99, D £12 to £13.99, E £14+ per kg of pork. Result: A 9, B 9, C 4, D 3, E 1.
 
-- Search: sausages or pork jumps to the chart. Cheese, jam, cereal and ready meals open an "aisle being added" panel. Anything else shows a message.
-- Hover or tab onto a chart row to see the working: shelf price ÷ (pack kg × pork %) = £ per kg.
-- Nav, tiles, feature cards and footer links open panels: food diary (personal suggestions and email off by default), product changes, shrinkflation feed, guides, about, contact, terms, sign in and free account.
-- Nothing is saved or sent. No accounts, no live prices.
+## Not done yet (honest gaps)
 
-## Sample data
-
-Fictional brands. Alder & Finch 500 g, 80% pork, £2.40 = £6.00/kg. Meadow & Mill 400 g, 75%, £2.40 = £8.00/kg. Oakmere 500 g, 80%, £4.00 = £10.00/kg. Bramble Gate 400 g, 50%, £2.80 = £14.00/kg. Pork per £1: 167 g, 125 g, 100 g, 71 g. The "last checked" time is a demo, not a real check. Brand name PantryRank is unchecked for trademarks or domains (UNVERIFIED).
+- No hosting or domain. `SITE_URL` in `build.py` is a placeholder used for canonical links and the sitemap.
+- No accounts. The food diary works but is saved only in the visitor's browser.
+- No automatic price updates. Prices were collected by hand. Shop terms on reusing their data are unchecked (UNVERIFIED), and this needs sorting before any automation.
+- Product changes and shrinkflation pages are empty until a second check gives something to compare.
+- No affiliate links yet. Shop links are plain links.
+- Photos are AI images taken from ChatGPT's render, cleaned and enlarged. Replace them with licensed photos before launch.
+- Real brands carry grades such as "E – Poor" (value only, with the sum shown). Worth a legal check before launch.
+- Terms and privacy are drafts, not legal advice. Contact details are a placeholder.
+- PantryRank name not checked for trademarks or domains (UNVERIFIED).

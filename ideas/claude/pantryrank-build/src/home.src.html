@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PantryRank: everyday food value, ranked and explained</title>
+<meta name="claude:search" content="A grocery value comparison home page called PantryRank. It ranks sausages by the price per kg of declared pork, with A to E value grades, a bar chart of pork per pound spent, category photo tiles and a food diary. Warm, light supermarket-style design with food photography. Sample figures and fictional brands.">
+<meta name="description" content="Compare everyday food by the price of what is actually in it. Price per kg of declared ingredient, rated A to E. Sample figures.">
+<style>
+@font-face{font-family:"PR Serif";src:url(fonts/source-serif-4-latin-standard-normal.woff2) format("woff2");font-weight:200 900;font-display:block}
+@font-face{font-family:"PR Sans";src:url(fonts/source-sans-3-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"PR Sans";src:url(fonts/source-sans-3-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"PR Sans";src:url(fonts/source-sans-3-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:"PR Sans";src:url(fonts/source-sans-3-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"PR Sans";src:url(fonts/source-sans-3-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:block}
+
+:root{
+  --ink:#16140f; --green:#1d4a24; --green-btn:#1e4a24; --brown:#76341a; --footer:#15301c;
+  --cream:#f2ebe2; --page:#f1e6d9; --card:rgba(253,251,249,.94);
+  --a:#286b30; --b:#808b2c; --c:#d88a0a; --d:#b9460f; --e:#99211f;
+  --barA:#3e7543; --barB:#a1ae5a; --barC:#cd8626; --barE:#b9392e;
+  --serif:"PR Serif",Georgia,serif; --sans:"PR Sans","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#efe4d6}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- desktop canvas: 2x the 736 x 560 render ---------- */
+.stage{width:100%;display:flex;justify-content:center}
+.page{position:relative;width:1472px;height:1120px;flex:none;
+  background:
+    radial-gradient(900px 420px at 12% 78%, #f4eadf 0%, transparent 70%),
+    radial-gradient(700px 380px at 88% 70%, #f3e9de 0%, transparent 70%),
+    linear-gradient(180deg,#f3ebe1 0%,#f1e5d8 45%,#efe2d3 100%);
+  overflow:hidden}
+
+/* header */
+.hdr{position:absolute;left:0;top:0;width:1472px;height:89px;background:#f2ede6;
+  box-shadow:0 1px 0 rgba(120,100,80,.18),0 3px 8px rgba(80,60,40,.06);z-index:5}
+.logo{position:absolute;left:44px;top:12px;display:flex;align-items:center;gap:12px}
+.logo svg{width:74px;height:64px}
+.wordmark{font-family:var(--serif);font-weight:760;font-variation-settings:"opsz" 48;font-size:58px;letter-spacing:-1.1px;line-height:1;color:var(--green)}
+.wordmark b{font-weight:760;color:var(--brown)}
+.nav{position:absolute;top:29px;left:524px;display:flex;font-size:22.5px;font-weight:600;letter-spacing:-.1px}
+.nav a{position:absolute;white-space:nowrap}
+.nav a:hover,.ftr nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.acct{position:absolute;left:1192px;top:22px;width:40px;height:40px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green-btn);color:#fff;font-weight:600;border-radius:8px}
+.btn:hover{background:#163a1b}
+.hdr .btn{position:absolute;left:1268px;top:16px;width:168px;height:54px;font-size:25px;letter-spacing:-.2px}
+
+/* hero */
+.hero{position:absolute;left:0;top:89px;width:1472px;height:330px;
+  background:linear-gradient(90deg,#efe5d9 0%,#f4ede4 22%,#f5eee6 45%,#f1e8de 60%,#efe5d9 100%)}
+.hero-photo{position:absolute;left:720px;top:-2px;width:752px;height:322px;object-fit:cover;object-position:right center;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70px),linear-gradient(0deg,transparent 0,#000 26px);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 70px);
+  mask-composite:intersect}
+.hero h1{position:absolute;left:66px;top:22px;font-family:var(--serif);font-weight:700;font-variation-settings:"opsz" 48;font-size:73px;line-height:62px;letter-spacing:-1.3px;color:#191714}
+.hero p{position:absolute;left:69px;top:166px;font-size:30px;line-height:34px;letter-spacing:-.15px;color:#1c1b18;width:640px}
+.search{position:absolute;left:68px;top:244px;width:664px;height:54px;display:flex;background:#fff;border:2px solid #c9c4bd;border-radius:9px;box-shadow:0 2px 5px rgba(60,40,20,.08)}
+.search svg{width:30px;height:30px;margin:10px 0 0 16px;flex:none}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 23px var(--sans);color:#222;padding:0 0 2px 14px}
+.search input::placeholder{color:#7a7570}
+.search .btn{width:168px;margin:-2px -2px -2px 0;border-radius:0 9px 9px 0;font-size:24px}
+
+/* category tiles */
+.tiles{position:absolute;top:420px;left:0;width:1472px;height:166px}
+.tile{position:absolute;top:0;height:166px;border-radius:13px;overflow:hidden;box-shadow:0 2px 6px rgba(50,30,10,.18)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.tile:hover img{transform:scale(1.04)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(18,10,4,.55) 100%)}
+.tile span{position:absolute;left:22px;bottom:15px;z-index:1;color:#fff;font-family:var(--serif);font-weight:700;font-variation-settings:"opsz" 30;font-size:31px;letter-spacing:-.6px;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.tile span i{font-style:normal;font-family:var(--sans);font-weight:600;font-size:30px;margin-left:12px}
+
+/* cards */
+.card{position:absolute;background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(80,55,30,.10),0 0 0 1px rgba(255,255,255,.6) inset}
+.card h2{font-family:var(--sans);font-weight:800;font-size:43px;letter-spacing:-.9px;line-height:1;color:#141310}
+.chart{left:30px;top:612px;width:1010px;height:312px}
+.chart h2{position:absolute;left:30px;top:22px}
+.stamp{position:absolute;right:38px;top:34px;font-size:20.5px;color:#1e1d1a}
+.rows{position:absolute;left:0;top:76px;width:100%}
+.row{position:absolute;left:0;width:100%;height:49px;display:block;cursor:default}
+.row .nm{position:absolute;left:30px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
+.row .pr{position:absolute;right:658px;top:5px;font-size:27px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
+.row .pr em{font-style:normal;font-weight:500}
+.badge{position:absolute;left:380px;top:4px;width:56px;height:37px;border-radius:6px;color:#fff;font-weight:700;font-size:27px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.bar{position:absolute;left:462px;top:5px;height:36px;width:calc(382px * var(--p));border-radius:3px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.08);transition:filter .2s}
+.row:hover .bar{filter:brightness(1.08)}
+.row:hover{background:linear-gradient(90deg,transparent 480px,rgba(240,232,222,.5) 450px)}
+.gv{position:absolute;top:5px;font-size:28px;font-weight:700;letter-spacing:-.3px}
+.axis-y{position:absolute;left:459px;top:72px;width:2px;height:210px;background:#cfcac3}
+.axis-x{position:absolute;left:459px;top:280px;width:521px;height:2px;background:#d7d2cb}
+.grid{position:absolute;left:461px;width:519px;height:1px;background:#efebe6}
+.cap{position:absolute;left:460px;width:520px;top:283px;text-align:center;font-size:20.5px;color:#1e1d1a}
+.tip{position:absolute;z-index:3;left:620px;pointer-events:none;background:#fff;border:1px solid #ddd5cb;border-radius:8px;padding:10px 14px;font-size:19px;line-height:1.35;box-shadow:0 6px 18px rgba(40,30,20,.15);opacity:0;transition:opacity .15s;white-space:nowrap}
+.tip.on{opacity:1}
+
+.bands{left:1060px;top:612px;width:392px;height:312px}
+.bands h2{position:absolute;left:28px;top:24px;font-size:37px!important;letter-spacing:-.8px!important}
+.band{position:absolute;left:26px;display:flex;align-items:center}
+.pill{width:156px;height:35px;border-radius:6px;color:#fff;font-weight:700;font-size:25px;letter-spacing:-.4px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.band span{margin-left:22px;font-size:24px;font-weight:500;letter-spacing:-.3px;white-space:nowrap}
+
+/* feature cards */
+.feat{position:absolute;top:942px;height:88px;background:rgba(252,249,246,.95);border-radius:13px;box-shadow:0 1px 6px rgba(80,55,30,.08);display:block;text-align:left}
+.feat:hover{background:#fff}
+.feat svg{position:absolute;top:17px;width:56px;height:56px}
+.feat b{position:absolute;top:12px;font-size:29px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}
+.feat small{position:absolute;top:47px;font-size:24.5px;letter-spacing:-.2px;white-space:nowrap}
+
+/* footer */
+.ftr{position:absolute;left:0;top:1048px;width:1472px;height:72px;background:var(--footer);color:#fff}
+.ftr .flogo{position:absolute;left:42px;top:15px;display:flex;align-items:center;gap:12px}
+.ftr .flogo svg{width:38px;height:38px}
+.ftr .flogo span{font-family:var(--serif);font-weight:700;font-variation-settings:"opsz" 40;font-size:34px;letter-spacing:-.8px}
+.ftr .div{position:absolute;left:292px;top:22px;width:2px;height:28px;background:rgba(255,255,255,.35)}
+.ftr .tag{position:absolute;left:322px;top:20px;font-size:26px;font-weight:700;letter-spacing:-.4px}
+.ftr .aff{position:absolute;left:698px;top:15px;width:450px;font-size:18.5px;line-height:22px;letter-spacing:-.2px;color:#eef0ec}
+.ftr nav{position:absolute;top:22px;font-size:21px;font-weight:500}
+.ftr nav a{position:absolute;white-space:nowrap}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(20,16,10,.45);padding:20px}
+.modal.on{display:flex}
+.sheet{background:#fbf8f4;border-radius:14px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:28px 30px 26px;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative;font-size:17px;line-height:1.5}
+.sheet h3{font-family:var(--serif);font-size:28px;line-height:1.15;color:var(--green);margin-bottom:8px}
+.sheet .x{position:absolute;right:14px;top:10px;font-size:28px;line-height:1;padding:6px 10px;color:#555}
+.sheet table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15.5px}
+.sheet th,.sheet td{text-align:left;padding:7px 6px;border-bottom:1px solid #e6dfd6}
+.sheet th{font-weight:600;color:#555}
+.sheet .note{font-size:14px;color:#6a645c;margin-top:10px}
+.sheet label.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #e6dfd6}
+.sheet input[type=checkbox]{width:44px;height:24px;appearance:none;background:#cfc9c0;border-radius:4px;position:relative;cursor:pointer;flex:none}
+.sheet input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:3px;transition:left .15s}
+.sheet input[type=checkbox]:checked{background:var(--green)}
+.sheet input[type=checkbox]:checked::after{left:23px}
+.sheet .btn{padding:10px 18px;font-size:17px;margin-top:14px}
+.sheet input[type=email]{width:100%;padding:10px 12px;border:1px solid #c9c4bd;border-radius:6px;font:16px var(--sans);margin-top:10px}
+.g{display:inline-block;min-width:24px;text-align:center;color:#fff;font-weight:700;border-radius:4px;padding:0 6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2a1f;color:#fff;padding:12px 18px;border-radius:8px;font-size:16px;z-index:60;display:none;max-width:90vw}
+.toast.on{display:block}
+.hl{animation:hl 1.4s ease}
+@keyframes hl{0%,60%{box-shadow:0 0 0 4px rgba(30,74,36,.45),0 2px 10px rgba(80,55,30,.10)}}
+
+/* ---------- phones and small tablets: stacked layout ---------- */
+@media (max-width:899px){
+  .page{width:100%;height:auto;padding-bottom:0;overflow:visible}
+  .page>*{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important}
+  .hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;position:sticky!important;top:0!important}
+  .logo,.hdr .btn,.acct{position:static}
+  .logo svg{width:34px;height:30px}.logo{gap:6px}.wordmark{font-size:28px}
+  .nav,.acct{display:none}
+  .hdr .btn{width:auto;height:38px;padding:0 14px;font-size:16px}
+  .hero{min-height:0;padding:0 0 18px}
+  .hero-photo{position:static;width:100%;height:190px;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 40px);mask-image:linear-gradient(0deg,transparent 0,#000 40px)}
+  .hero h1,.hero p,.search{position:static;margin:0 16px}
+  .hero h1{font-size:38px;line-height:38px;margin-top:-26px}
+  .hero p{font-size:18px;line-height:24px;width:auto;margin-top:10px}
+  .search{width:auto;height:48px;margin-top:14px}
+  .search svg{width:22px;height:22px;margin:12px 0 0 12px}.search input{font-size:16px}.search .btn{width:96px;font-size:17px}
+  .tiles{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 10px;scroll-snap-type:x mandatory}
+  .tile{position:relative;left:auto!important;width:150px!important;flex:0 0 150px;height:96px;scroll-snap-align:start}
+  .tile span{font-size:19px;left:12px;bottom:9px}.tile span i{font-size:17px;margin-left:6px}
+  .card{margin:12px 16px 0;padding:18px 16px}
+  .card h2,.bands h2{position:static!important;font-size:24px!important}
+  .stamp{position:static;display:block;font-size:14px;margin:6px 0 12px;color:#555}
+  .rows{position:static}.row{position:relative!important;top:auto!important;height:auto;display:grid;grid-template-columns:1fr auto 34px;gap:4px 10px;align-items:center;padding:6px 0}
+  .row .nm,.row .pr,.badge,.gv{position:static;font-size:17px}
+  .badge{width:32px;height:26px;font-size:16px;grid-column:3;grid-row:1}
+  .row .pr{grid-column:2;grid-row:1}
+  .bar{position:relative;left:0!important;grid-column:1/3;height:16px;top:0;width:calc(100% * var(--p))}
+  .row:hover{background:none}
+  .gv{grid-column:3;font-size:15px;left:auto!important}
+  .axis-y,.axis-x,.grid{display:none}.cap{position:static;width:auto;font-size:14px;margin-top:6px;text-align:left}
+  .tip{display:none}
+  .bands h2{margin-bottom:10px}
+  .band{position:static;margin:7px 0}.pill{width:130px;height:30px;font-size:16px}.band span{font-size:16px;margin-left:12px}
+  .feat{width:calc(100% - 32px)!important;margin:12px 16px 0;padding:14px 16px 14px 74px;min-height:72px}
+  .feat svg{left:16px!important;top:16px!important;width:40px!important;height:40px!important}
+  .feat b,.feat small{position:static;display:block;font-size:18px}.feat small{font-size:15px}
+  .ftr{margin-top:20px;padding:18px 16px 22px}
+  .ftr>*{position:static!important}.ftr .flogo svg{width:28px;height:28px}.ftr .flogo span{font-size:22px}
+  .ftr .div{display:none}.ftr .tag{display:block;font-size:18px;margin:8px 0}
+  .ftr .aff{width:auto;font-size:13px;line-height:18px}
+  .ftr nav{display:flex;gap:18px;margin-top:10px;font-size:16px}.ftr nav a{position:static}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+<div class="page" id="page">
+
+  <header class="hdr">
+    <a class="logo" href="#" aria-label="PantryRank home">
+      <svg viewBox="0 0 74 64" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f7a2a"/><stop offset="1" stop-color="#6aa83f"/></linearGradient></defs>
+        <path d="M8 58 C4 34 18 10 44 6 C56 4 66 6 70 8 C70 30 60 52 34 57 C24 59 15 59 8 58Z" fill="url(#lg)"/>
+        <path d="M4 62 C18 48 34 34 58 16" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <path d="M24 46 L20 34 M33 39 L31 26 M42 31 L42 20 M30 45 L42 46 M38 38 L50 38 M46 30 L57 28" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+      </svg>
+      <span class="wordmark">Pantry<b>Rank</b></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#chart" data-go="chart" style="left:0">Compare</a>
+      <a href="#" data-modal="diary" style="left:130px">Food Diary</a>
+      <a href="#" data-modal="shrink" style="left:280px">Shrinkflation</a>
+      <a href="#" data-modal="guides" style="left:442px">Guides</a>
+      <a href="#" data-modal="about" style="left:554px">About</a>
+    </nav>
+    <a class="acct" href="#" data-modal="signin" aria-label="Sign in">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#141310" stroke-width="2.6"><circle cx="20" cy="12.5" r="8"/><path d="M5 37c1.5-8.5 7.5-13 15-13s13.5 4.5 15 13" stroke-linecap="round"/></svg>
+    </a>
+    <a class="btn" href="#" data-modal="account">Free account</a>
+  </header>
+
+  <section class="hero">
+    <img class="hero-photo" src="img/hero.jpg" alt="A jar of strawberry jam with fresh strawberries and a slice of toast">
+    <h1>Everyday food value,<br>ranked and explained.</h1>
+    <p>Simple comparisons. Clear numbers. Make your shopping budget go further.</p>
+    <form class="search" id="search" role="search">
+      <svg viewBox="0 0 30 30" fill="none" stroke="#1b1a17" stroke-width="2.8"><circle cx="12.5" cy="12.5" r="8.5"/><path d="M19 19l7.5 7.5" stroke-linecap="round"/></svg>
+      <input id="q" list="products" autocomplete="off" placeholder="Try a product, e.g. sausages, jam, cheese..." aria-label="Search for a product">
+      <datalist id="products"><option value="Sausages"><option value="Cheese"><option value="Jam"><option value="Cereal"><option value="Ready meals"></datalist>
+      <button class="btn" type="submit">Compare</button>
+    </form>
+  </section>
+
+  <nav class="tiles" aria-label="Aisles">
+    <a class="tile" href="#chart" data-go="chart" style="left:48px;width:290px"><img src="img/sausages.jpg" alt=""><span>Sausages<i>›</i></span></a>
+    <a class="tile" href="#" data-aisle="Cheese" style="left:354px;width:268px"><img src="img/cheese.jpg" alt=""><span>Cheese<i>›</i></span></a>
+    <a class="tile" href="#" data-aisle="Jam" style="left:638px;width:240px"><img src="img/jam.jpg" alt=""><span>Jam<i>›</i></span></a>
+    <a class="tile" href="#" data-aisle="Cereal" style="left:894px;width:248px"><img src="img/cereal.jpg" alt=""><span>Cereal<i>›</i></span></a>
+    <a class="tile" href="#" data-aisle="Ready meals" style="left:1158px;width:272px"><img src="img/ready-meals.jpg" alt=""><span>Ready meals<i>›</i></span></a>
+  </nav>
+
+  <section class="card chart" id="chart" aria-labelledby="ch">
+    <h2 id="ch">Sausage value at a glance</h2>
+    <div class="stamp">Prices last checked: 13 Dec 2026, 15:10</div>
+    <div class="axis-y"></div>
+    <div class="rows" id="rows"></div>
+    <div class="axis-x"></div>
+    <div class="cap">Pork per £1 spent (more is better)</div>
+    <div class="tip" id="tip"></div>
+  </section>
+
+  <section class="card bands" aria-labelledby="bh">
+    <h2 id="bh">Value rating bands</h2>
+    <div id="bandlist"></div>
+  </section>
+
+  <button class="feat" data-modal="changes" style="left:52px;width:442px">
+    <svg viewBox="0 0 50 50" fill="none" stroke="#5f6d1f" stroke-width="3.2" stroke-linejoin="round" style="left:54px"><path d="M7 20h36l-2 22H9z"/><path d="M17 20v-5a8 8 0 0 1 16 0v5" stroke-linecap="round"/><path d="M25 26v8" stroke-linecap="round"/></svg>
+    <b style="left:136px">Product changes</b><small style="left:136px">Latest pack updates</small>
+  </button>
+  <button class="feat" data-modal="diary" style="left:520px;width:418px">
+    <svg viewBox="0 0 50 50" fill="none" stroke="#5f6d1f" stroke-width="3.2" stroke-linejoin="round" style="left:52px"><rect x="6" y="9" width="38" height="35" rx="4"/><path d="M6 19h38M15 5v8M35 5v8" stroke-linecap="round"/><g fill="#5f6d1f" stroke="none"><rect x="13" y="25" width="5" height="4"/><rect x="22.5" y="25" width="5" height="4"/><rect x="32" y="25" width="5" height="4"/><rect x="13" y="33" width="5" height="4"/><rect x="22.5" y="33" width="5" height="4"/></g></svg>
+    <b style="left:138px">Food diary</b><small style="left:138px">Track meals and spend</small>
+  </button>
+  <button class="feat" data-modal="shrink" style="left:964px;width:468px">
+    <svg viewBox="0 0 50 50" fill="#5f6d1f" style="left:50px;width:56px;height:52px;top:18px"><rect x="7" y="30" width="7" height="14"/><rect x="17" y="24" width="7" height="20"/><rect x="27" y="27" width="7" height="17"/><rect x="37" y="16" width="7" height="28"/><rect x="3" y="44" width="45" height="3"/><path d="M6 25l11-10 9 6 14-14" stroke="#5f6d1f" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 5h8v8z"/></svg>
+    <b style="left:124px">Shrinkflation feed</b><small style="left:124px">See size and price changes</small>
+  </button>
+
+  <footer class="ftr">
+    <a class="flogo" href="#" aria-label="PantryRank home">
+      <svg viewBox="0 0 42 42" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M6 37C3 22 12 7 29 4c6-1 9 0 10 1 0 14-7 28-23 31-4 1-7 1-10 1z" fill="rgba(255,255,255,.92)" stroke="none"/><path d="M3 40C12 30 22 21 35 9" stroke="#15301c" stroke-width="2.6" stroke-linecap="round"/><path d="M15 30l-2-8M21 25l-1-8M27 20v-7M19 30l8 1M24 25l8 0" stroke="#15301c" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>PantryRank</span>
+    </a>
+    <div class="div"></div>
+    <div class="tag">We compare, we never sell.</div>
+    <div class="aff">Some links may be affiliate links. If you click and buy, we may earn a small commission at no extra cost to you.</div>
+    <nav aria-label="Footer">
+      <a href="#" data-modal="about" style="left:1192px">About</a>
+      <a href="#" data-modal="contact" style="left:1280px">Contact</a>
+      <a href="#" data-modal="terms" style="left:1380px">Terms</a>
+    </nav>
+  </footer>
+</div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet"><button class="x" aria-label="Close" data-close>×</button><div id="mbody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Sample data only. Fictional brands. £ per kg of declared pork = shelf price ÷ (pack kg × pork share).
+const SAUSAGES = [
+  {name:"Alder & Finch", shelf:2.40, packG:500, pork:0.80},
+  {name:"Meadow & Mill", shelf:2.40, packG:400, pork:0.75},
+  {name:"Oakmere",       shelf:4.00, packG:500, pork:0.80},
+  {name:"Bramble Gate",  shelf:2.80, packG:400, pork:0.50},
+];
+const BANDS = [ // as shown on the PantryRank concept
+  {g:"A", word:"Excellent", max:7,  range:"Under £7 /kg",      pill:"var(--a)", bar:"var(--barA)"},
+  {g:"B", word:"Good",      max:10, range:"£7 – £9.99 /kg",    pill:"var(--b)", bar:"var(--barB)"},
+  {g:"C", word:"Fair",      max:12, range:"£10 – £11.99 /kg",  pill:"var(--c)", bar:"var(--barC)"},
+  {g:"D", word:"Low",       max:14, range:"£12 – £13.99 /kg",  pill:"var(--d)", bar:"#c4561c"},
+  {g:"E", word:"Poor",      max:1e9,range:"£14+ /kg",          pill:"var(--e)", bar:"var(--barE)"},
+];
+const perKg = p => p.shelf / ((p.packG/1000) * p.pork);
+const band = v => BANDS.find(b => v < b.max - 1e-9);
+const gPerPound = v => 1000 / v;
+const money = v => "£" + v.toFixed(2);
+
+// rating bands card
+document.getElementById("bandlist").innerHTML = BANDS.map((b,i) =>
+  `<div class="band" style="top:${68 + i*45}px"><div class="pill" style="background:${b.pill}">${b.g} – ${b.word}</div><span>${b.range}</span></div>`).join("");
+
+// chart rows, sorted best value first; bar length proportional to pork per £1
+const rows = SAUSAGES.map(p => ({...p, kg:perKg(p)})).sort((a,b)=>a.kg-b.kg);
+const maxG = Math.max(...rows.map(r=>gPerPound(r.kg)));
+document.getElementById("rows").innerHTML = rows.map((r,i) => {
+  const b = band(r.kg), g = gPerPound(r.kg), w = Math.round(382 * g / maxG);
+  const gcol = b.g === "E" ? "#7d1a17" : "#151410";
+  return `<div class="row" style="top:${i*49}px" data-i="${i}" tabindex="0" aria-label="${r.name}: ${money(r.kg)} per kg of pork, ${Math.round(g)} grams of pork per pound, rated ${b.g} ${b.word}">
+    ${i? `<div class="grid" style="top:-3px"></div>`:""}
+    <span class="nm">${r.name}</span>
+    <span class="pr">${money(r.kg)} <em>/kg</em></span>
+    <span class="badge" style="background:${b.pill}">${b.g}</span>
+    <span class="bar" style="--p:${(g/maxG).toFixed(4)};background:${b.bar}"></span>
+    <span class="gv" style="left:${462 + w + 32}px;color:${gcol}">${Math.round(g)}g</span>
+  </div>`;
+}).join("");
+
+// row tooltip with the working
+const tip = document.getElementById("tip");
+document.querySelectorAll(".row").forEach(el => {
+  const show = () => {
+    const r = rows[+el.dataset.i], b = band(r.kg);
+    tip.innerHTML = `<b>${r.name}</b> · ${r.packG}g pack · ${Math.round(r.pork*100)}% pork · shelf ${money(r.shelf)}<br>`+
+      `${money(r.shelf)} ÷ (${(r.packG/1000).toFixed(3)} kg × ${Math.round(r.pork*100)}%) = <b>${money(r.kg)} per kg of pork</b><br>`+
+      `Rated <b>${b.g} – ${b.word}</b> for value only, not taste<br><small style="color:#777">Sample figures, fictional brands</small>`;
+    tip.style.top = (76 + (+el.dataset.i)*49 - 92) + "px";
+    tip.classList.add("on");
+  };
+  el.addEventListener("mouseenter", show); el.addEventListener("focus", show);
+  el.addEventListener("mouseleave", () => tip.classList.remove("on")); el.addEventListener("blur", () => tip.classList.remove("on"));
+});
+
+// modals
+const pill = g => { const b = BANDS.find(x=>x.g===g); return `<span class="g" style="background:${b.pill}">${g}</span>`; };
+const M = {
+  diary: `<h3>Food diary (free)</h3><p>Log meals and what you spent. Your diary stays private to your account.</p>
+    <label class="sw"><span><b>Food diary</b><br><small>Needed to save your meals and spend.</small></span><input type="checkbox" checked disabled></label>
+    <label class="sw"><span><b>Personal suggestions</b><br><small>Swap ideas based on your diary. Off until you turn it on.</small></span><input type="checkbox" id="sw1"></label>
+    <label class="sw"><span><b>Offers and news by email</b></span><input type="checkbox"></label>
+    <a class="btn" href="#" data-modal="account">Start my free diary</a>
+    <p class="note">Demo only. Nothing is saved.</p>`,
+  changes: `<h3>Product changes</h3><p>Latest pack updates we have spotted. Sample entries.</p>
+    <table><tr><th>Product</th><th>Change</th><th>When</th></tr>
+    <tr><td>Oakmere sausages</td><td>500g to 450g, same price</td><td>2 days ago</td></tr>
+    <tr><td>Meadow & Mill sausages</td><td>Pork 75% to 72%</td><td>5 days ago</td></tr>
+    <tr><td>Alder & Finch sausages</td><td>£2.30 to £2.40</td><td>1 week ago</td></tr></table>
+    <p class="note">Fictional brands and sample figures.</p>`,
+  shrink: `<h3>Shrinkflation feed</h3><p>Packs that got smaller or dearer, with the real change per kg.</p>
+    <table><tr><th>Product</th><th>Was</th><th>Now</th><th>Per kg</th></tr>
+    <tr><td>Oakmere sausages</td><td>500g £4.00</td><td>450g £4.00</td><td>+11%</td></tr>
+    <tr><td>Hollin strawberry jam</td><td>454g £1.80</td><td>370g £1.80</td><td>+23%</td></tr>
+    <tr><td>Wyvern oat cereal</td><td>750g £2.50</td><td>650g £2.50</td><td>+15%</td></tr></table>
+    <p class="note">Fictional brands and sample figures.</p>`,
+  guides: `<h3>Guides</h3><table>
+    <tr><td><b>How much pork is really in a sausage?</b><br><small>Reading the percentage on the label.</small></td></tr>
+    <tr><td><b>Fruit in jam: what the label means</b><br><small>Prepared with, per 100g, and why it matters.</small></td></tr>
+    <tr><td><b>Is the premium pack ever worth it?</b><br><small>When paying more gets you more.</small></td></tr></table>`,
+  about: `<h3>About PantryRank</h3><p>We compare everyday food by the price of what is actually in it: price per kg of the declared ingredient, such as pork in sausages.</p>
+    <p style="margin-top:10px">Ratings are for value only, not taste or quality. We compare, we never sell. Some links may earn us a commission, which never changes a rating.</p>`,
+  contact: `<h3>Contact</h3><p>Questions, corrections or a pack we got wrong? Tell us and we'll check it.</p><input type="email" placeholder="Your email"><a class="btn" href="#" data-toast="Thanks. Demo only, nothing was sent.">Send</a>`,
+  terms: `<h3>Terms</h3><p>Prices and ingredient shares come from shop pages and pack labels and can change. Always check the pack before you buy. Ratings are guidance on value only.</p>`,
+  account: `<h3>Create a free account</h3><p>Save comparisons, keep a food diary and see your basket's value. Personal suggestions stay off unless you turn them on.</p><input type="email" placeholder="Your email"><a class="btn" href="#" data-toast="Demo only. No account was created.">Create free account</a>`,
+  signin: `<h3>Sign in</h3><input type="email" placeholder="Your email"><a class="btn" href="#" data-toast="Demo only. Sign in is not live.">Send me a sign-in link</a>`,
+};
+const aisle = name => `<h3>${name}</h3><p>${name} is being added. Sausages are the first aisle in this demo.</p><a class="btn" href="#chart" data-go="chart">See sausages</a>`;
+const modal = document.getElementById("modal"), mbody = document.getElementById("mbody");
+const toast = document.getElementById("toast");
+function say(t){ toast.textContent=t; toast.classList.add("on"); clearTimeout(say.t); say.t=setTimeout(()=>toast.classList.remove("on"),2600); }
+function openModal(html){ mbody.innerHTML = html; modal.classList.add("on"); }
+function closeModal(){ modal.classList.remove("on"); }
+function goChart(){ closeModal(); const c=document.getElementById("chart"); c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.remove("hl"); void c.offsetWidth; c.classList.add("hl"); }
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-modal],[data-go],[data-aisle],[data-close],[data-toast]");
+  if (!t) { if (e.target === modal) closeModal(); return; }
+  e.preventDefault();
+  if (t.dataset.close !== undefined) closeModal();
+  else if (t.dataset.go) goChart();
+  else if (t.dataset.aisle) openModal(aisle(t.dataset.aisle));
+  else if (t.dataset.modal) openModal(M[t.dataset.modal]);
+  else if (t.dataset.toast) { closeModal(); say(t.dataset.toast); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.getElementById("search").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  if (!q || q.startsWith("saus") || q.includes("pork")) return goChart();
+  const hit = ["cheese","jam","cereal","ready meals"].find(a => a.startsWith(q.slice(0,4)) || q.includes(a));
+  if (hit) openModal(aisle(hit[0].toUpperCase()+hit.slice(1)));
+  else say(`No match for "${q}" yet. Try sausages.`);
+});
+
+// fit the 1472px desktop design to the window, keeping every proportion
+const page = document.getElementById("page");
+function fit(){
+  if (innerWidth < 900) { page.style.zoom = ""; return; }
+  page.style.zoom = Math.min(1, innerWidth / 1472);
+}
+addEventListener("resize", fit); fit();
+</script>
+</body>
+</html>

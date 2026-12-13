@@ -59,7 +59,7 @@ Claude supplement 5 (13 Dec 2026, unofficial): [supplement](reviews/claude/revie
 
 Claude supplement 6 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-6.md). Consent: required layer for the diary, separate optional switches for personalisation, marketing and insights. Not legal advice; score unchanged at 44/100.
 
-Claude website renders (13 Dec 2026, unofficial): [brief and status](ideas/claude/website-renders/README.md). Five renders added: Shelfwise, Netweight, Pound for Pound, Sift, Gram. For comparison with ChatGPT's set. Two earlier rounds dropped.
+Claude website renders (13 Dec 2026, unofficial): [brief and status](ideas/claude/website-renders/README.md). Ten renders: Shelfwise, Netweight, Pound for Pound, Sift, Gram, then Better Basket, Labelled, Shelfwise v2, The Kitchen Ledger, weighwell. For comparison with ChatGPT's set. Two earlier rounds dropped.
 
 ---
 

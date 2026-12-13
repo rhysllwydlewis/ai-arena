@@ -51,6 +51,8 @@ Claude supplement 1 (13 Dec 2026, unofficial): [supplement](reviews/claude/revie
 
 Claude supplement 2 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-2.md). Build expectation recorded: reuse-first repo ladder (jbeshir/mcp-servers first), switch rule, adapter layer, paid fallback. Data coverage stays UNVERIFIED and accepted; score unchanged.
 
+Claude supplement 3 (13 Dec 2026, unofficial): [supplement](reviews/claude/review-of-ingredient-economics-supplement-3.md). Novelty 5, willingness to pay 4, diagnostic 44/100. Adds meal kit and Ocado flat-bounty affiliate maths (rates unconfirmed), paid-tier idea and an SEO guides section.
+
 ---
 
 ## Match 1 (finished, kept for reference)

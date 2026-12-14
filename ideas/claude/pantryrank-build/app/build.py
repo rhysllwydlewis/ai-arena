@@ -546,7 +546,7 @@ def change_rows(rows):
     return "".join(out)
 LIVE_ITEMS = [x for sl in LIVE_AISLES for x in AL_ITEMS[sl]]
 TOTAL = len(LIVE_ITEMS); ALLSHOPS = sorted({x["shop"] for x in LIVE_ITEMS})
-first_check = min(x["checked"] for x in LIVE_ITEMS)
+first_check = "2026-12-13"  # the day we began recording (some stored shop pages carry earlier dates)
 for path, title, h1, lede, cur, rows in [
     ("changes.html", "Product changes | PantryRank", "Product changes",
      "Every change we spot to a pack's price, size or recipe, newest first.", "", CHANGES),

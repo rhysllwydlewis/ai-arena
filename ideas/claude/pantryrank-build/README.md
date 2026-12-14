@@ -68,7 +68,7 @@ Email and password (argon2 hashed), a session cookie, a required diary consent b
 
 - Automatic prices for Tesco, Sainsbury's, Morrisons, Ocado and Waitrose. They block automated checks.
 - Photo matching for jam, cheese, cereal and lasagne.
-- Compare, food diary suggestions and the shrinkflation view still start from sausages (shrinkflation covers all aisles).
+- Food diary swap suggestions still only cover sausages. Compare and shrinkflation cover every aisle.
 - `site/` is a static snapshot (no photos, no accounts). The live site is built from `app/`.
 
 ## Tests

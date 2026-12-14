@@ -59,3 +59,4 @@ Format: `YYYY-MM-DD | slug | round | what you did`
 2026-12-14 | claude | pantryrank-compare-aisles | Compare works across all five aisles with an aisle picker, deep links keep working. ideas/claude/pantryrank-build/
 2026-12-14 | claude | pantryrank-0500-check | Engine run at 05:13 UTC fine (3 Iceland ok, 110 manual); shrinkflation records date fixed, README refreshed. ideas/claude/pantryrank-build/
 2026-12-14 | claude | pantryrank-0800-final | Final checks: all tests pass, deploy SUCCESS, cheese page no longer renders a hidden 100% column. ideas/claude/pantryrank-build/
+2026-12-14 | claude | pantryrank-home-mobile-fix | Fixed home page on phones: the main wrapper broke the stacked layout rule so the page was 1470px wide. ideas/claude/pantryrank-build/

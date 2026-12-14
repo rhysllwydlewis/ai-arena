@@ -173,7 +173,8 @@ def pick():
     for gr in ("A", "B", "C", "E", "D", "A", "B"):
         c = [x for x in fresh if x["grade"] == gr and x not in out]
         if c and len(out) < 4:
-            out.append(c[0] if gr != "E" else c[-1])
+            withp = [x for x in c if x["img"]]  # a sample of the aisle: show packs we have a real photo of where we can
+            out.append((withp or c)[0] if gr != "E" else (withp or c)[-1])
     return sorted(out, key=lambda x: x["kg"])
 show = pick()
 # home: aisle tiles use real photos (Unsplash) when the app has them, otherwise a plain coloured tile. No made-up pictures.

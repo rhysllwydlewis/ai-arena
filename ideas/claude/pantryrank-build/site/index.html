@@ -361,7 +361,7 @@ document.getElementById("search").addEventListener("submit", e => {
   const hits = ALL.filter(x => x.name.toLowerCase().includes(q));
   if (hits.length === 1 || (hits.length && hits[0].name.toLowerCase() === q)) { location.href = "p/" + hits[0].id + ".html"; return; }
   if (hits.length > 1) { location.href = "sausages.html?q=" + encodeURIComponent(q); return; }
-  const a = ["cheese","jam","cereal","ready-meals"].find(a => a.startsWith(q.slice(0,4)) || q.includes(a.replace("-"," ")));
+  const a = /^(lasag|ready|meal|beef)/.test(q) ? "ready-meals" : /^(chee|ched)/.test(q) ? "cheese" : /^(jam|conserve|straw|pres)/.test(q) ? "jam" : /^(cere|bran|muesli|wheat|shredd|weetabix|oat)/.test(q) ? "cereal" : "";
   if (a) location.href = a + ".html"; else say(`No match for "${q}" yet. Try sausages, jam, cheese, cereal or lasagne.`);
 });
 

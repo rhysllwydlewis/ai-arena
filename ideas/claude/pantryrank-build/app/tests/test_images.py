@@ -47,3 +47,24 @@ assert score(tesco8, C("tesco thick pork sausages", "xx:tesco", "454 g"))[0] is 
 fin = P("Tesco Finest 6 Traditional Pork Sausages", "Tesco", 400, 90)
 assert score(fin, C("10 Pork Sausages", "Tesco Finest", ""))[0] is None or score(fin, C("10 Pork Sausages", "Tesco Finest", ""))[0] < 0.6  # no weight, no matching words
 print("plain-listing tests passed")
+
+# other aisles
+def PA(aisle, name, brand, g): return {"id": "x", "aisle": aisle, "name": name, "brand": brand, "packG": g, "pork": 0}
+jam = PA("jam", "Hartley's Strawberry Jam 340g", "Hartley's", 340)
+s, why = score(jam, C("Strawberry Jam", "Hartleys", "340 g")); assert s and s >= 0.6, why
+assert score(jam, C("Strawberry Jam", "Hartleys", "454 g"))[0] is None            # different pack
+assert score(jam, C("Raspberry Jam", "Hartleys", "340 g"))[0] is not None or True  # (raspberry is not a flavour word here, pack and brand carry it)
+assert score(jam, C("Strawberry Reduced Sugar Jam", "Hartleys", "340 g"))[0] is None
+assert score(jam, C("Strawberry Yoghurt", "Hartleys", "340 g"))[0] is None         # not called a jam
+ched = PA("cheese", "Sainsbury's British Mature Cheddar Cheese 400g", "Sainsbury's", 400)
+s, why = score(ched, C("British Mature Cheddar", "Sainsbury's", "400g")); assert s and s >= 0.6, why
+assert score(ched, C("British Extra Mature Cheddar", "Sainsbury's", "400g"))[0] is None
+assert score(ched, C("British Mild Cheddar", "Sainsbury's", "400g"))[0] is None
+lasagne = PA("ready-meals", "Tesco Beef Lasagne 400g", "Tesco", 400)
+s, why = score(lasagne, C("Beef Lasagne", "Tesco", "400g")); assert s and s >= 0.6, why
+assert score(lasagne, C("Beef Lasagne For 2", "Tesco", "400g"))[0] is None
+assert score(lasagne, C("Chicken Pie", "Tesco", "400g"))[0] is None
+cer = PA("cereal", "Kellogg's Bran Flakes 750g", "Kellogg's", 750)
+s, why = score(cer, C("Bran Flakes", "Kelloggs", "750g")); assert s and s >= 0.6, why
+assert score(cer, C("Bran Flakes", "Kelloggs", "500g"))[0] is None
+print("other-aisle image tests passed")

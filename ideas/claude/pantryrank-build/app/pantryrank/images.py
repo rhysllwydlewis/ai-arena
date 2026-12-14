@@ -28,7 +28,7 @@ OFF = "https://world.openfoodfacts.org"
 SEARCH_GAP, READ_GAP, IMAGE_GAP = 6.5, 4.5, 1.0   # seconds; keeps us under OFF's 10 searches / 15 reads a minute
 REFRESH_DAYS, RETRY_DAYS = 30, 7                 # re-check a photo monthly; retry a product with no match weekly
 MIN_SCORE = 0.6
-MATCHER = 2  # bump when the matching rules change: packs with no match are then looked at again straight away
+MATCHER = 3  # bump when the matching rules change: packs with no match are then looked at again straight away
 FIELDS = "code,product_name,product_name_en,generic_name,brands,quantity,image_front_url,ingredients_text,ingredients_text_en"
 
 STOP = {"the", "and", "of", "pork", "sausages", "sausage", "pack", "g", "x", "with", "sons"}
@@ -42,6 +42,20 @@ FLAVOUR = ["lincolnshire", "cumberland", "chipolata", "cocktail", "skinless", "g
            "mustard", "maple", "bacon", "black pudding", "cheese", "tomato", "smoked", "spicy", "sweet", "jalapeno",
            "vegetarian", "vegan", "meat free", "plant", "chicken", "beef", "turkey", "lamb", "venison", "mini", "cooked", "hot dog",
            "frankfurter", "bratwurst", "kids"]
+
+
+# What each aisle's listing must be called, the words that name the aisle (our name may carry them and theirs not), and the search text.
+AISLE_MATCH = {
+    "sausages": dict(noun=["sausage"], stop={"pork", "sausages", "sausage"}, query="pork sausages"),
+    "jam": dict(noun=["jam", "conserve", "preserve", "spread"], stop={"strawberry", "jam"}, query="strawberry jam"),
+    "cheese": dict(noun=["cheddar", "cheese"], stop={"cheddar", "cheese"}, query="cheddar cheese"),
+    "cereal": dict(noun=[], stop={"cereal", "wholegrain"}, query="cereal"),
+    "ready-meals": dict(noun=["lasagne", "lasagna"], stop={"beef", "lasagne", "lasagna"}, query="beef lasagne"),
+}
+EXTRA = ["reduced sugar", "no added sugar", "seedless", "extra jam", "conserve", "preserve", "extra mature", "mature", "mild", "medium",
+         "vintage", "grated", "sliced", "seriously strong", "strong", "chocolate", "crunchy", "frosted", "multigrain", "porridge",
+         "frozen", "slow cooked", "for 1", "for 2", "meal for 1", "meal for 2", "meal for 4", "family", "light", "bitesize", "minis",
+         "bran flakes", "shredded wheat", "shreddies", "fair trade", "farmhouse", "west country", "cornish", "red leicester"]
 
 
 def norm(s):
@@ -85,12 +99,16 @@ def score(p, c):
     why = []
     if not c.get("image_front_url"):
         return None, ["no front photo"]
-    if "sausage" not in cname:
-        return None, ["not called a sausage"]
-    brand = [t for t in norm(p["brand"]).split() if t not in STOP]
+    am = AISLE_MATCH[p.get("aisle", "sausages")]
+    if am["noun"] and not any(has(cname, w) or w in cname for w in am["noun"]):
+        return None, [f"not called a {am['noun'][0]}"]
+    stop = STOP | am["stop"]
+    brand = [t for t in norm(p["brand"]).split() if t not in stop]
     if not all(has(text, t) for t in brand):
         return None, [f"brand {p['brand']!r} not found"]
-    for w in RANGE + FLAVOUR:
+    for w in RANGE + FLAVOUR + (EXTRA if p.get("aisle", "sausages") != "sausages" else []):
+        if w in am["stop"] or any(w in x for x in am["stop"]):
+            continue  # the aisle's own noun, which a listing may leave out
         a, b = has(ours, w), has(text, w)
         if a != b:
             return None, [f"'{w}' only on {'ours' if a else 'theirs'}"]
@@ -101,7 +119,7 @@ def score(p, c):
             return None, [f"pack {g:g}g, ours {p['packG']}g"]
         pack_ok = True
     # When the pack weight agrees, a count in our name ("8") that their listing leaves out proves nothing either way.
-    words = [t for t in norm(p["name"]).split() if t not in STOP and t not in SOFT and t not in brand
+    words = [t for t in norm(p["name"]).split() if t not in stop and t not in SOFT and t not in brand
              and not re.fullmatch(r"\d+(?:g|kg)", t) and not (pack_ok and t.isdigit())]
     if words:
         hit = sum((0.5 if t.isdigit() else 1) for t in words if has(text, t))
@@ -114,7 +132,7 @@ def score(p, c):
         s += 0.3; why.append("pack size agrees")
     else:
         why.append("no pack size")
-    pct = pork_pct(c.get("ingredients_text_en") or c.get("ingredients_text"))
+    pct = pork_pct(c.get("ingredients_text_en") or c.get("ingredients_text")) if p.get("aisle", "sausages") == "sausages" else None
     if pct is not None and p.get("pork"):
         if abs(pct - float(p["pork"])) <= 1.5:
             s += 0.2; why.append("pork % agrees")
@@ -272,7 +290,7 @@ def aisle_photos(db, client, cfg, force=False, log=print):
 
 def product_photos(db, off, cfg, force=False, only=None, log=print):
     pins, blocks = cfg.get("pin") or {}, cfg.get("block") or {}
-    prods = {r["id"]: r for r in D.current(db) if r["aisle"] == "sausages"}  # the matcher only knows sausage names
+    prods = {r["id"]: r for r in D.current(db) if r["aisle"] in AISLE_MATCH}
     pool_cache = {}
     tally = {"ok": 0, "none": 0, "error": 0, "skipped": 0}
     for pid, row in prods.items():
@@ -282,7 +300,7 @@ def product_photos(db, off, cfg, force=False, only=None, log=print):
         if not due(db, key, force):
             tally["skipped"] += 1
             continue
-        p = {"id": pid, "name": row["name"], "brand": row["brand"], "packG": int(row["pack_g"]), "pork": row["pct"]}
+        p = {"id": pid, "aisle": row["aisle"], "name": row["name"], "brand": row["brand"], "packG": int(row["pack_g"]), "pork": row["pct"]}
         try:
             known = db.one("SELECT code FROM images WHERE key=%s AND status='ok'", (key,))
             code = pins.get(pid) or (known or {}).get("code")
@@ -296,10 +314,10 @@ def product_photos(db, off, cfg, force=False, only=None, log=print):
                     elif s is not None and s >= MIN_SCORE:
                         best = (s, c, why)
             if not best:
-                bkey = norm(row["brand"]).strip()
+                bkey = row["aisle"] + "|" + norm(row["brand"]).strip()
                 if bkey not in pool_cache:
                     try:
-                        pool_cache[bkey] = off.search(f"{row['brand']} pork sausages")
+                        pool_cache[bkey] = off.search(f"{row['brand']} {AISLE_MATCH[row['aisle']]['query']}")
                     except httpx.HTTPError as e:
                         log(f"photo search for {row['brand']} failed: {e}")
                         pool_cache[bkey] = []

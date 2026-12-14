@@ -70,12 +70,16 @@ PHOTO_CACHE = {}  # key -> {"data", "mime"}; emptied whenever the site is rebuil
 def photos():
     """Fetch any missing or month-old photos (Open Food Facts packs, Unsplash aisles). Runs in its own thread."""
     PHOTOS["running"] = True
+    retry = False
     try:
-        I.run(db=D.DB(), log=lambda m: print(m, flush=True))
+        t = I.run(db=D.DB(), log=lambda m: print(m, flush=True))
+        retry = bool(t and t.get("error"))
     except Exception as e:
         print("photos failed:", repr(e), flush=True)
+        retry = True
     finally:
-        PHOTOS.update(running=False, last=time.time())
+        # Open Food Facts was busy for some packs: try those again in about an hour, not tomorrow
+        PHOTOS.update(running=False, last=time.time() - (19 * 3600 if retry else 0))
 
 def refresher():
     while True:

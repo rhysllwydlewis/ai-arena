@@ -32,7 +32,7 @@ FIELDS = "code,product_name,product_name_en,generic_name,brands,quantity,image_f
 
 STOP = {"the", "and", "of", "pork", "sausages", "sausage", "pack", "g", "x", "with", "sons"}
 # Words that make a different product. If one side has it and the other doesn't, it's not the same pack.
-RANGE = ["finest", "taste the difference", "collection", "no 1", "essential", "ultimate", "premium", "thick", "naked",
+RANGE = ["jumbo", "finest", "taste the difference", "collection", "no 1", "essential", "ultimate", "premium", "thick", "naked",
          "free range", "organic", "the best", "extra special", "deluxe", "specially selected", "outdoor bred", "gold"]
 FLAVOUR = ["lincolnshire", "cumberland", "chipolata", "cocktail", "skinless", "gluten free", "reduced fat", "lower fat", "lean",
            "caramelised", "onion", "apple", "chilli", "pepper", "herb", "honey", "sage", "leek", "toulouse", "chorizo", "garlic",
@@ -46,6 +46,7 @@ def norm(s):
     s = re.sub(r"marks\s*(?:&|and)?\s*spencer|\bm\s*&\s*s\b|\bm\s+and\s+s\b", " m&s ", s)
     s = re.sub(r"no\.?\s*1\b", "no 1", s).replace("'", "")
     s = re.sub(r"\bx\s*(\d+)\b", r"\1", s)
+    s = re.sub(r"\b(\d+)\s*(?:pk|pack)\b", r"\1", s)
     s = re.sub(r"[^a-z0-9&%]+", " ", s)
     return " " + re.sub(r"\s+", " ", s).strip() + " "
 
@@ -90,7 +91,7 @@ def score(p, c):
         a, b = has(ours, w), has(text, w)
         if a != b:
             return None, [f"'{w}' only on {'ours' if a else 'theirs'}"]
-    words = [t for t in norm(p["name"]).split() if t not in STOP and t not in brand]
+    words = [t for t in norm(p["name"]).split() if t not in STOP and t not in brand and not re.fullmatch(r"\d+(?:g|kg)", t)]
     if words:
         hit = sum((0.5 if t.isdigit() else 1) for t in words if has(text, t))
         frac = hit / sum((0.5 if t.isdigit() else 1) for t in words)

@@ -36,3 +36,7 @@ c8 = C("8 Thick Pork Sausages", "Richmond", "410 g")
 assert score(r8, c8)[0] and score(r12, c8)[0] is None
 assert score(r8, C("8 Pork Sausages", "Richmond", "410 g"))[0] is None  # thick only on ours
 print("image matching tests passed")
+ice = P("Iceland 8 Pork Sausages 360g", "Iceland", 360, 65)
+s, why = score(ice, C("Iceland Pork Sausages 8pk", "Iceland", "360g")); assert s and s >= 1.0, why
+assert score(ice, C("Iceland Jumbo Pork Sausages 8pk", "Iceland", "360g"))[0] is None
+print("more image tests passed")

@@ -6,7 +6,7 @@
   var root = document.body.dataset.root || "";
   var css = document.createElement("style");
   css.textContent = ".ck{position:fixed;left:12px;right:12px;bottom:12px;z-index:80;max-width:760px;margin:0 auto;background:#15301c;color:#fff;border-radius:10px;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;gap:16px;align-items:center;flex-wrap:wrap;font:400 15px/1.45 'PR Sans','Segoe UI',Arial,sans-serif}" +
-    ".ck p{flex:1 1 320px;margin:0}.ck a{color:#cfe6b8;text-underline-offset:3px}.ck button{flex:0 0 auto;min-height:44px;padding:0 22px;border:0;border-radius:8px;background:#fff;color:#15301c;font:700 16px 'PR Sans','Segoe UI',Arial,sans-serif;cursor:pointer}" +
+    ".ck p{flex:1 1 320px;margin:0}.ck a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}.ck button{flex:0 0 auto;min-height:44px;padding:0 22px;border:0;border-radius:8px;background:#fff;color:#15301c;font:700 16px 'PR Sans','Segoe UI',Arial,sans-serif;cursor:pointer}" +
     ".ck button:focus-visible,.ck a:focus-visible{outline:3px solid #cfe6b8;outline-offset:2px}";
   document.head.appendChild(css);
   var box = document.createElement("div");

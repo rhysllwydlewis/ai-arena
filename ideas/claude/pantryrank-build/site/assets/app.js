@@ -77,7 +77,7 @@ if (cmp) {
       if (!x) { o.innerHTML = '<p class="empty">Pick a sausage to compare.</p>'; return; }
       o.innerHTML = (x.img ? `<img class="th cphoto" src="${x.img}" alt="">` : `<span class="th cphoto ph" aria-hidden="true">${esc(x.brand.replace(/^the\s+/i, "").slice(0, 1))}</span>`) +
         (x.id === bestId ? '<p class="bestof">Best value of these</p>' : "") +
-        `<h3 style="margin-top:12px"><a href="${root}p/${x.id}.html">${esc(x.name)}</a></h3>
+        `<h2 class="h3" style="margin-top:12px"><a href="${root}p/${x.id}.html">${esc(x.name)}</a></h2>
         <p class="small">${esc(x.shop)} · ${x.packG}g · ${x.pork}% pork · ${money(x.price)}</p>${flags(x) ? `<p style="margin-top:6px">${flags(x)}</p>` : ""}
         <p class="gl"><span class="g g${x.grade}">${x.grade} – ${x.word}</span></p>
         <p class="stat" style="font-size:44px;margin-top:12px">${money(x.kg)}<small> per kg of pork</small></p>
@@ -99,7 +99,7 @@ const api = async (method, path, body) => {
   return j;
 };
 let ME = null;
-const ready = LIVE ? api("GET", "/api/me").then(j => (ME = j)).catch(() => null) : Promise.resolve(null);
+const ready = LIVE ? api("GET", "/api/me").then(j => (ME = j && j.email ? j : null)).catch(() => null) : Promise.resolve(null);
 const markSignedIn = () => $$(".hdr .btn").forEach(b => b.textContent = "My account");
 ready.then(() => { if (ME) markSignedIn(); });
 
@@ -143,6 +143,58 @@ if (accOut) {
     e.preventDefault();
     try { await api("POST", "/api/delete-account", {password: e.target.password.value}); location.href = "index.html"; } catch (err) { msg("#m-delete", err.message, true); }
   });
+}
+
+// ---------- contact, forgotten password, reset (live site only) ----------
+const say = (el, t, bad) => { el.textContent = t; el.className = "small " + (bad ? "err" : "ok"); };
+const post = async (form, label, fn) => {
+  const btn = $("button[type=submit]", form), was = btn.textContent;
+  btn.disabled = true; btn.textContent = label;
+  try { await fn(); } finally { btn.disabled = false; btn.textContent = was; }
+};
+const fContact = $("#f-contact");
+if (fContact) {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("topic") && [...fContact.topic.options].some(o => o.value === qs.get("topic"))) fContact.topic.value = qs.get("topic");
+  if (qs.get("product")) fContact.product.value = qs.get("product").slice(0, 200);
+  fContact.addEventListener("submit", e => {
+    e.preventDefault(); const f = e.target, out = $("#m-contact");
+    if (!LIVE) { say(out, "The contact form works on the live site, not in this preview.", true); return; }
+    post(f, "Sending...", async () => {
+      try {
+        await api("POST", "/api/contact", {topic: f.topic.value, name: f.name.value, email: f.email.value, product: f.product.value, message: f.message.value, website: f.website.value});
+        f.hidden = true; $("#contact-done").hidden = false;
+      } catch (err) { say(out, err.message, true); }
+    });
+  });
+}
+const fForgot = $("#f-forgot");
+if (fForgot) fForgot.addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target, out = $("#m-forgot");
+  post(f, "Sending...", async () => {
+    try { await api("POST", "/api/forgot", {email: f.email.value}); say(out, "If there's an account with that email, we've sent a link. It works for an hour.", false); }
+    catch (err) { say(out, err.message, true); }
+  });
+});
+const fReset = $("#f-reset");
+if (fReset) {
+  const token = () => location.hash.slice(1);
+  const show = () => {
+    fReset.hidden = !token();
+    say($("#m-reset"), token() ? "" : "This page needs the link from your email. Please ask for a new one on the account page.", !token());
+  };
+  show(); addEventListener("hashchange", show);
+  fReset.addEventListener("submit", e => {
+    e.preventDefault(); const f = e.target, out = $("#m-reset");
+    post(f, "Saving...", async () => {
+      try { await api("POST", "/api/reset", {token: token(), password: f.password.value}); history.replaceState(null, "", location.pathname); location.href = "account.html"; }
+      catch (err) { say(out, err.message, true); }
+    });
+  });
+  $$(".reveal").forEach(b => b.addEventListener("click", () => {
+    const i = b.previousElementSibling, shown = i.type === "password";
+    i.type = shown ? "text" : "password"; b.textContent = shown ? "Hide" : "Show";
+  }));
 }
 
 // ---------- food diary: in your account when signed in, otherwise in this browser ----------

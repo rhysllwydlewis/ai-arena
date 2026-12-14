@@ -44,6 +44,7 @@ print("robots ok")
 # hand-checked updates: bad lines are skipped, good ones land and log a change
 d = D.DB(); D.migrate(d); D.seed(d, "data/sausages.json")
 os.makedirs("data/updates", exist_ok=True)
+import_updates(d)  # the real hand-checked files first, so they don't count in the test below
 with open("data/updates/_t1.json", "w") as fh:
     json.dump([{"id": "tesco-british-pork-sausages-8", "checked": "2026-12-14", "price": "1.89", "packG": 454, "pork": 72},
                {"id": "tesco-british-pork-sausages-8", "checked": "not-a-date", "price": 1, "packG": 454, "pork": 72},

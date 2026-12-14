@@ -77,7 +77,7 @@ if (cmp) {
       if (!x) { o.innerHTML = '<p class="empty">Pick a sausage to compare.</p>'; return; }
       o.innerHTML = (x.img ? `<img class="th cphoto" src="${x.img}" alt="">` : `<span class="th cphoto ph" aria-hidden="true">${esc(x.brand.replace(/^the\s+/i, "").slice(0, 1))}</span>`) +
         (x.id === bestId ? '<p class="bestof">Best value of these</p>' : "") +
-        `<h3 style="margin-top:12px"><a href="${root}p/${x.id}.html">${esc(x.name)}</a></h3>
+        `<h2 class="h3" style="margin-top:12px"><a href="${root}p/${x.id}.html">${esc(x.name)}</a></h2>
         <p class="small">${esc(x.shop)} · ${x.packG}g · ${x.pork}% pork · ${money(x.price)}</p>${flags(x) ? `<p style="margin-top:6px">${flags(x)}</p>` : ""}
         <p class="gl"><span class="g g${x.grade}">${x.grade} – ${x.word}</span></p>
         <p class="stat" style="font-size:44px;margin-top:12px">${money(x.kg)}<small> per kg of pork</small></p>
@@ -178,18 +178,22 @@ if (fForgot) fForgot.addEventListener("submit", e => {
 });
 const fReset = $("#f-reset");
 if (fReset) {
-  const token = location.hash.slice(1);
-  if (!token) { fReset.hidden = true; say($("#m-reset"), "This page needs the link from your email. Please ask for a new one on the account page.", true); }
+  const token = () => location.hash.slice(1);
+  const show = () => {
+    fReset.hidden = !token();
+    say($("#m-reset"), token() ? "" : "This page needs the link from your email. Please ask for a new one on the account page.", !token());
+  };
+  show(); addEventListener("hashchange", show);
   fReset.addEventListener("submit", e => {
     e.preventDefault(); const f = e.target, out = $("#m-reset");
     post(f, "Saving...", async () => {
-      try { await api("POST", "/api/reset", {token, password: f.password.value}); history.replaceState(null, "", location.pathname); location.href = "account.html"; }
+      try { await api("POST", "/api/reset", {token: token(), password: f.password.value}); history.replaceState(null, "", location.pathname); location.href = "account.html"; }
       catch (err) { say(out, err.message, true); }
     });
   });
   $$(".reveal").forEach(b => b.addEventListener("click", () => {
-    const i = b.previousElementSibling, show = i.type === "password";
-    i.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show";
+    const i = b.previousElementSibling, shown = i.type === "password";
+    i.type = shown ? "text" : "password"; b.textContent = shown ? "Hide" : "Show";
   }));
 }
 

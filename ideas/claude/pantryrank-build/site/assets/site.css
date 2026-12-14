@@ -5,7 +5,7 @@
 @font-face{font-family:"PR Sans";src:url(fonts/source-sans-3-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"PR Sans";src:url(fonts/source-sans-3-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
 :root{--ink:#16140f;--muted:#5d574f;--line:#e4dbd0;--green:#1d4a24;--btn:#1e4a24;--brown:#76341a;--footer:#15301c;--card:#fdfbf9;
-  --a:#286b30;--b:#808b2c;--c:#d88a0a;--d:#b9460f;--e:#99211f;--barA:#3e7543;--barB:#a1ae5a;--barC:#cd8626;--barD:#c4561c;--barE:#b9392e;
+  --a:#286b30;--b:#6b7623;--c:#a86400;--d:#b9460f;--e:#99211f;--barA:#3e7543;--barB:#a1ae5a;--barC:#cd8626;--barD:#c4561c;--barE:#b9392e;
   --serif:"PR Serif",Georgia,serif;--sans:"PR Sans","Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 [hidden]{display:none!important}
@@ -183,7 +183,7 @@ table.rank{width:100%;border-collapse:collapse;font-size:16px}
 .err{color:#9b2226}.ok{color:var(--green)}
 /* photos: real pack photos (Open Food Facts) or a plain tile */
 .th{display:block;width:48px;height:48px;flex:0 0 48px;border-radius:8px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--line)}
-.th.ph{display:flex;align-items:center;justify-content:center;background:#f1ebe3;box-shadow:none;color:#8b8073;font-weight:700;font-size:18px}
+.th.ph{display:flex;align-items:center;justify-content:center;background:#f1ebe3;box-shadow:none;color:#6a6054;font-weight:700;font-size:18px}
 .th.sm{width:36px;height:36px;flex-basis:36px;border-radius:6px;font-size:14px}
 .th.big{width:84px;height:84px;flex-basis:84px;border-radius:10px;font-size:28px}
 .th.xl{width:100%;height:auto;aspect-ratio:1;max-width:280px;border-radius:12px;font-size:16px;font-weight:600;text-align:center}
@@ -202,7 +202,7 @@ table.rank{width:100%;border-collapse:collapse;font-size:16px}
 .phero{display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);gap:44px;align-items:start;margin-top:6px}
 .phero .pphoto{margin:0;align-items:stretch;text-align:center}
 .phero .th.xl{max-width:none;width:100%;border-radius:16px;box-shadow:0 0 0 1px var(--line),0 2px 10px rgba(80,55,30,.08)}
-.th.xl.ph{flex-direction:column;gap:6px;background:#f1ebe3;color:#8b8073;box-shadow:none}
+.th.xl.ph{flex-direction:column;gap:6px;background:#f1ebe3;color:#6a6054;box-shadow:none}
 .th.xl.ph b{font-family:var(--serif,serif);font-size:84px;line-height:1;color:#b9ad9e}
 .th.xl.ph span{font-size:15px;font-weight:600}
 .pinfo h1{margin:4px 0 0}
@@ -298,3 +298,13 @@ table.rank{table-layout:fixed}
 .m-only{display:none}@media (max-width:899px){.m-only{display:block;margin-top:4px}}
 .bestof{display:inline-block;align-self:flex-start;margin-top:12px;background:var(--green);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
 @media (max-width:349px){.nav a:last-child{display:none}}
+
+/* contact, reset, admin */
+.kvform textarea,.kvform input[type=text],.kvform select{border:1.5px solid #cfc6ba;border-radius:6px;padding:10px 12px;font-size:16px;background:#fff;width:100%;min-height:46px}
+.kvform textarea{min-height:140px;resize:vertical;line-height:1.45}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.forgot{margin-top:14px;font-size:15px}.forgot summary{cursor:pointer;color:var(--green);font-weight:600;padding:6px 0}.forgot form{margin-top:8px}
+.ck-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}.ck-table th,.ck-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.ck-table code{background:#f1e9de;padding:1px 6px;border-radius:4px}
+@media (max-width:600px){.ck-table th:nth-child(3),.ck-table td:nth-child(3){display:none}}
+h2.h3{font-size:20px;font-weight:700;line-height:1.25;margin-bottom:6px}
+

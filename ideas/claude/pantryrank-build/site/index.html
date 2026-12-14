@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PantryRank: everyday food value, ranked and explained</title>
 <link rel="canonical" href="https://example.com/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 74 64%27%3E%3Cpath d=%27M8 58C4 34 18 10 44 6c12-2 22 0 26 2 0 22-10 44-36 49-10 2-19 2-26 1z%27 fill=%27%234b812d%27/%3E%3C/svg%3E">
+<meta property="og:title" content="PantryRank: everyday food value, ranked and explained"><meta property="og:type" content="website"><meta property="og:url" content="https://example.com/"><meta property="og:site_name" content="PantryRank"><meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://example.com/assets/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="PantryRank: what you pay for what's in the pack">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2f5d1e">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <meta name="claude:search" content="A grocery value comparison home page called PantryRank. It ranks sausages by the price per kg of declared pork, with A to E value grades, a bar chart of pork per pound spent, category photo tiles and a food diary. Warm, light supermarket-style design with food photography. Real UK supermarket sausages with prices checked by hand.">
 <meta name="description" content="Compare UK supermarket food by the price of what is actually in it. 26 pork sausages ranked by price per kg of pork, rated A to E, with prices checked 13 Dec 2026.">
 <style>
@@ -19,7 +26,7 @@
 :root{
   --ink:#16140f; --green:#1d4a24; --green-btn:#1e4a24; --brown:#76341a; --footer:#15301c;
   --cream:#f2ebe2; --page:#f1e6d9; --card:rgba(253,251,249,.94);
-  --a:#286b30; --b:#808b2c; --c:#d88a0a; --d:#b9460f; --e:#99211f;
+  --a:#286b30; --b:#6b7623; --c:#a86400; --d:#b9460f; --e:#99211f;
   --barA:#3e7543; --barB:#a1ae5a; --barC:#cd8626; --barE:#b9392e;
   --serif:"PR Serif",Georgia,serif; --sans:"PR Sans","Segoe UI",Arial,sans-serif;
 }
@@ -217,6 +224,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
     </a>
     <a class="btn" href="account.html">Free account</a>
   </header>
+<main id="main" style="display:contents">
 
   <section class="hero">
     <img class="hero-photo" src="assets/img/hero.jpg" alt="A jar of strawberry jam with fresh strawberries and a slice of toast">
@@ -266,6 +274,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
     <b style="left:124px">Shrinkflation feed</b><small style="left:124px">See size and price changes</small>
   </a>
 
+</main>
   <footer class="ftr">
     <a class="flogo" href="#" aria-label="PantryRank home">
       <svg viewBox="0 0 42 42" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M6 37C3 22 12 7 29 4c6-1 9 0 10 1 0 14-7 28-23 31-4 1-7 1-10 1z" fill="rgba(255,255,255,.92)" stroke="none"/><path d="M3 40C12 30 22 21 35 9" stroke="#15301c" stroke-width="2.6" stroke-linecap="round"/><path d="M15 30l-2-8M21 25l-1-8M27 20v-7M19 30l8 1M24 25l8 0" stroke="#15301c" stroke-width="2" stroke-linecap="round"/></svg>
@@ -368,5 +377,6 @@ function fit(){
 }
 addEventListener("resize", fit); fit();
 </script>
+<script src="assets/cookie.js" defer></script>
 </body>
 </html>

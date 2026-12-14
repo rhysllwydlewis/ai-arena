@@ -315,6 +315,8 @@ h = h[:s0] + '''document.getElementById("search").addEventListener("submit", e =
 });''' + h[s1:]
 rep('<button class="btn" type="submit">Compare</button>', '<button class="btn" type="submit">Search</button>')
 rep('<div class="page" id="page">', '<a class="skip" href="#chart">Skip to the sausage chart</a>\n<div class="page" id="page">')
+rep('  </header>', '  </header>\n<main id="main" style="display:contents">')
+rep('  <footer class="ftr">', '</main>\n  <footer class="ftr">')
 rep("</style>", """.skip{position:absolute;left:-9999px;top:8px;z-index:99;background:#fff;color:var(--ink);padding:10px 14px;border-radius:6px;font-weight:700}.skip:focus{left:8px}
 .tile .soon{position:absolute;right:12px;top:12px;z-index:1;background:rgba(255,255,255,.92);color:#3a3228;font:700 15px/1 var(--sans);padding:6px 9px;border-radius:999px}
 @media (max-width:1179px){.tile .soon{font-size:11px;padding:4px 7px;right:8px;top:8px}}
@@ -379,7 +381,7 @@ page("sausages.html", "Pork sausages ranked by price per kg of pork | PantryRank
 <h1>Pork sausages, ranked by the pork you get</h1>
 <p class="lede">We take each pack's shelf price and divide it by the pork actually in it, from the percentage on the label. {N} packs from {len(SHOPS)} shops, from {money(best["kg"])} to {money(worst["kg"])} per kg of pork.</p></div>
 <aside class="card pick" aria-label="Best value today"><p class="small"><b>Best value today</b></p>
-<div class="pick-h">{thumb(top, "th big")}<div><h3 style="margin-top:6px"><a href="p/{top["id"]}.html">{e(top["name"])}</a></h3><p class="small">{e(top["shop"])} · {top["packG"]}g · {top["pork"]}% pork · {money(top["price"])}</p></div></div>
+<div class="pick-h">{thumb(top, "th big")}<div><h2 class="h3" style="margin-top:6px"><a href="p/{top["id"]}.html">{e(top["name"])}</a></h2><p class="small">{e(top["shop"])} · {top["packG"]}g · {top["pork"]}% pork · {money(top["price"])}</p></div></div>
 <p class="stat">{money(top["kg"])} <small>per kg of pork</small></p><p class="small">{top["gpp"]}g of pork for every £1. {g(top)}</p></aside></div>
 <section class="card" aria-labelledby="t1">
 <h2 id="t1" style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><span id="t1t">All pork sausages</span> <span class="small" id="count"></span></h2>

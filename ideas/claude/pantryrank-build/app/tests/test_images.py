@@ -68,3 +68,7 @@ cer = PA("cereal", "Kellogg's Bran Flakes 750g", "Kellogg's", 750)
 s, why = score(cer, C("Bran Flakes", "Kelloggs", "750g")); assert s and s >= 0.6, why
 assert score(cer, C("Bran Flakes", "Kelloggs", "500g"))[0] is None
 print("other-aisle image tests passed")
+assert score(jam, C("2 Cream & Strawberry jam doughnuts", "Hartleys", "340 g"))[0] is None
+assert score(PA("jam", "Morrisons Own Strawberry Jam 420g", "Morrisons", 420), C("Strawberry jam doughnuts", "Morrisons"))[0] is None
+assert score(PA("jam", "Waitrose Own Strawberry Preserve 340g", "Waitrose", 340), C("Strawberry preserve", "Waitrose", ""))[0] is None  # no weight to check
+print("never-words tests passed")

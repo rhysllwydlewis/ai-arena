@@ -28,7 +28,7 @@ OFF = "https://world.openfoodfacts.org"
 SEARCH_GAP, READ_GAP, IMAGE_GAP = 6.5, 4.5, 1.0   # seconds; keeps us under OFF's 10 searches / 15 reads a minute
 REFRESH_DAYS, RETRY_DAYS = 30, 7                 # re-check a photo monthly; retry a product with no match weekly
 MIN_SCORE = 0.6
-MATCHER = 3  # bump when the matching rules change: packs with no match are then looked at again straight away
+MATCHER = 4  # bump when the matching rules change: packs with no match are then looked at again straight away
 FIELDS = "code,product_name,product_name_en,generic_name,brands,quantity,image_front_url,ingredients_text,ingredients_text_en"
 
 STOP = {"the", "and", "of", "pork", "sausages", "sausage", "pack", "g", "x", "with", "sons"}
@@ -56,6 +56,12 @@ EXTRA = ["reduced sugar", "no added sugar", "seedless", "extra jam", "conserve",
          "vintage", "grated", "sliced", "seriously strong", "strong", "chocolate", "crunchy", "frosted", "multigrain", "porridge",
          "frozen", "slow cooked", "for 1", "for 2", "meal for 1", "meal for 2", "meal for 4", "family", "light", "bitesize", "minis",
          "bran flakes", "shredded wheat", "shreddies", "fair trade", "farmhouse", "west country", "cornish", "red leicester"]
+
+
+# A listing called any of these is a different product, whatever else agrees.
+NEVER = ["doughnut", "doughnuts", "yoghurt", "yogurt", "biscuit", "biscuits", "cake", "cakes", "tart", "tarts", "pastry", "sponge", "sandwich",
+         "sandwiches", "roll", "rolls", "pizza", "pie", "pies", "muffin", "muffins", "cookie", "cookies", "sauce", "dressing", "flapjack",
+         "bar", "bars", "drink", "ice cream", "dessert", "crisps", "pot", "pots", "tray bake", "scone", "scones", "toastie"]
 
 
 def norm(s):
@@ -106,6 +112,9 @@ def score(p, c):
     brand = [t for t in norm(p["brand"]).split() if t not in stop]
     if not all(has(text, t) for t in brand):
         return None, [f"brand {p['brand']!r} not found"]
+    for w in NEVER:
+        if has(cname, w) and not has(ours, w):
+            return None, [f"'{w}' only on theirs"]
     for w in RANGE + FLAVOUR + (EXTRA if p.get("aisle", "sausages") != "sausages" else []):
         if w in am["stop"] or any(w in x for x in am["stop"]):
             continue  # the aisle's own noun, which a listing may leave out
@@ -113,6 +122,8 @@ def score(p, c):
         if a != b:
             return None, [f"'{w}' only on {'ours' if a else 'theirs'}"]
     g = grams(c.get("quantity"))
+    if not g and p.get("aisle", "sausages") != "sausages":
+        return None, ["no pack size on their listing"]  # outside sausages we only accept a listing whose weight we can check
     pack_ok = False
     if g:
         if abs(g - p["packG"]) / p["packG"] > 0.04:
@@ -247,7 +258,7 @@ def due(db, key, force):
     r = db.one("SELECT status, tried_at, fetched_at, detail FROM images WHERE key=%s", (key,))
     if not r:
         return True
-    if r["status"] == "none" and key.startswith("p:") and not (r["detail"] or "").startswith(f"m{MATCHER}|"):
+    if r["status"] in ("none", "ok") and key.startswith("p:") and not (r["detail"] or "").startswith(f"m{MATCHER}|"):
         return True  # judged under older matching rules
     import datetime as dt
     hours = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(r["tried_at"])).total_seconds() / 3600
@@ -305,6 +316,7 @@ def product_photos(db, off, cfg, force=False, only=None, log=print):
             known = db.one("SELECT code FROM images WHERE key=%s AND status='ok'", (key,))
             code = pins.get(pid) or (known or {}).get("code")
             best = None
+            rejected_known = False
             if code and code not in blocks.get(pid, []):
                 c = off.product(code)
                 if c:
@@ -313,6 +325,8 @@ def product_photos(db, off, cfg, force=False, only=None, log=print):
                         best = (s or 0, c, ["pinned"] + (why if s is None else []))
                     elif s is not None and s >= MIN_SCORE:
                         best = (s, c, why)
+                    elif known:
+                        rejected_known = True  # the photo we hold fails today's rules
             if not best:
                 bkey = row["aisle"] + "|" + norm(row["brand"]).strip()
                 if bkey not in pool_cache:
@@ -337,6 +351,9 @@ def product_photos(db, off, cfg, force=False, only=None, log=print):
                 else:
                     near = "; ".join(f"{c.get('code')} '{c.get('product_name', '')}' [{c.get('brands', '')}] {c.get('quantity', '')} -> {', '.join(w)}"
                                      for s, c, w in ranked[:3]) or "no candidates"
+                    if rejected_known:
+                        db.q("DELETE FROM images WHERE key=%s", (key,))  # better a plain tile than a photo that fails our rules
+                        log(f"photo {pid}: removed the old photo, it fails the current rules")
                     save(db, key, status="none", detail=f"m{MATCHER}| {len(pool)} candidates; best: {near}"[:900])
                     tally["none"] += 1
                     log(f"photo {pid}: no safe match ({len(pool)} candidates). Nearest: {near}")
@@ -347,7 +364,7 @@ def product_photos(db, off, cfg, force=False, only=None, log=print):
             save(db, key, status="ok", data=data, mime="image/jpeg", width=w, height=h, source="Open Food Facts",
                  source_url=f"https://world.openfoodfacts.org/product/{c['code']}",
                  credit="Photo: Open Food Facts contributors", licence="CC BY-SA", code=c["code"],
-                 detail=f"score {s}: {', '.join(why)}; '{c.get('product_name', '')}' [{c.get('brands', '')}] {c.get('quantity', '')}"[:900],
+                 detail=f"m{MATCHER}| score {s}: {', '.join(why)}; '{c.get('product_name', '')}' [{c.get('brands', '')}] {c.get('quantity', '')}"[:900],
                  fetched_at=D.now())
             tally["ok"] += 1
             log(f"photo {pid}: matched {c['code']} '{c.get('product_name', '')}' [{c.get('brands', '')}] {c.get('quantity', '')} score {s} ({', '.join(why)})")

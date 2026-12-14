@@ -46,7 +46,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wordmark{font-family:var(--serif);font-weight:760;font-variation-settings:"opsz" 48;font-size:58px;letter-spacing:-1.1px;line-height:1;color:var(--green)}
 .wordmark b{font-weight:760;color:var(--brown)}
 .nav{position:absolute;top:29px;left:524px;display:flex;font-size:22.5px;font-weight:600;letter-spacing:-.1px}
-.nav a{position:absolute;white-space:nowrap}
+.nav{gap:30px}.nav a{white-space:nowrap}
 .nav a:hover,.ftr nav a:hover{text-decoration:underline;text-underline-offset:4px}
 .acct{position:absolute;left:1192px;top:22px;width:40px;height:40px}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green-btn);color:#fff;font-weight:600;border-radius:8px}
@@ -135,7 +135,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
 @keyframes hl{0%,60%{box-shadow:0 0 0 4px rgba(30,74,36,.45),0 2px 10px rgba(80,55,30,.10)}}
 
 /* ---------- phones and small tablets: stacked layout ---------- */
-@media (max-width:899px){
+@media (max-width:1179px){
   .page{width:100%;height:auto;padding-bottom:0;overflow:visible}
   .page>*{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important}
   .hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 16px 0}
@@ -180,10 +180,25 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
   .ftr .aff{width:auto;font-size:13px;line-height:18px}
   .ftr nav{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:6px;font-size:16px}.ftr nav a{position:static;padding:10px 0}
 }
+@media (min-width:1180px){html,body{background:var(--footer)}.stage{background:linear-gradient(180deg,#f2ede6 0,#f2ede6 89px,#efe4d6 89px,#efe4d6 1048px,var(--footer) 1048px)}}
+.skip{position:absolute;left:-9999px;top:8px;z-index:99;background:#fff;color:var(--ink);padding:10px 14px;border-radius:6px;font-weight:700}.skip:focus{left:8px}
+.tile .soon{position:absolute;right:12px;top:12px;z-index:1;background:rgba(255,255,255,.92);color:#3a3228;font:700 15px/1 var(--sans);padding:6px 9px;border-radius:999px}
+@media (max-width:1179px){.tile .soon{font-size:11px;padding:4px 7px;right:8px;top:8px}}
+@media (min-width:600px) and (max-width:1179px){
+  .hero h1,.hero p,.search,.card,.feat{max-width:760px;margin-left:auto!important;margin-right:auto!important}
+  .card,.feat{width:calc(100% - 32px)!important}
+  .hero-photo{height:300px}.hero h1{font-size:48px;line-height:48px;margin-top:-34px}
+  .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:760px;margin:0 auto;padding:6px 0 10px;overflow:visible}
+  .tile{width:auto!important;height:110px}
+  .nav{justify-content:flex-start!important;gap:28px!important}
+}
+@media (max-width:349px){.nav a:last-child{display:none}}
+@media (max-width:399px){.nav{gap:8px!important;font-size:13.5px!important}.wordmark{font-size:24px!important}.hdr .btn{padding:0 10px!important;font-size:14px!important}}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
+<a class="skip" href="#chart">Skip to the sausage chart</a>
 <div class="page" id="page">
 
   <header class="hdr">
@@ -196,13 +211,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
       </svg>
       <span class="wordmark">Pantry<b>Rank</b></span>
     </a>
-    <nav class="nav" aria-label="Main">
-      <a href="compare.html" style="left:0">Compare</a>
-      <a href="diary.html" style="left:130px">Food Diary</a>
-      <a href="shrinkflation.html" style="left:280px">Shrinkflation</a>
-      <a href="guides.html" style="left:442px">Guides</a>
-      <a href="about.html" style="left:554px">About</a>
-    </nav>
+    <nav class="nav" aria-label="Main"><a href="sausages.html">Sausages</a><a href="compare.html">Compare</a><a href="diary.html">Food diary</a><a href="shrinkflation.html">Shrinkflation</a><a href="guides.html">Guides</a></nav>
     <a class="acct" href="account.html" aria-label="Sign in">
       <svg viewBox="0 0 40 40" fill="none" stroke="#141310" stroke-width="2.6"><circle cx="20" cy="12.5" r="8"/><path d="M5 37c1.5-8.5 7.5-13 15-13s13.5 4.5 15 13" stroke-linecap="round"/></svg>
     </a>
@@ -217,16 +226,16 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
       <svg viewBox="0 0 30 30" fill="none" stroke="#1b1a17" stroke-width="2.8"><circle cx="12.5" cy="12.5" r="8.5"/><path d="M19 19l7.5 7.5" stroke-linecap="round"/></svg>
       <input id="q" list="products" autocomplete="off" placeholder="Try a product, e.g. sausages, jam, cheese..." aria-label="Search for a product">
       <datalist id="products"><option value="Sausages"><option value="Tesco 16 Pork Sausages 720g"><option value="Tesco British Pork Sausages 8 Pack"><option value="Morrisons Butcher&#x27;s Style 8 Pork Sausages"><option value="Ocado 8 British Pork Sausages"><option value="Sainsbury&#x27;s Butcher&#x27;s Choice British Pork Sausages x8"><option value="Sainsbury&#x27;s Butcher&#x27;s Choice Lincolnshire British Pork Sausages x8"><option value="M&amp;S Butchers 8 Pork Sausages"><option value="Cookstown 8 Thick Pork Sausages"><option value="Essential Waitrose 8 British Pork Sausages"><option value="Morrisons British Butchers Ultimate Pork Sausages 4 Pack"><option value="Woodside Farms Pork Sausages 8 Pack"><option value="Tesco Finest 6 Traditional Pork Sausages"><option value="Heck 6 97% Pork Sausages"><option value="Sainsbury&#x27;s Taste the Difference British Pork Sausages x6"><option value="Broad Oak Farm 8 Premium Pork Sausages"><option value="Henry Denny &amp; Sons 12 Original Pork Sausages"><option value="Tesco Finest 6 Cumberland Pork Sausages"><option value="Iceland 8 Pork Sausages 360g"><option value="Finnebrogue Naked 6 Pork Sausages"><option value="Porky Whites Surrey Premium Pork Sausages"><option value="M&amp;S Collection British 6 Pork Sausages"><option value="The Jolly Hog 6 Proper Porker Sausages"><option value="Richmond 12 Thick Pork Sausages 615g"><option value="Richmond 8 Thick Pork Sausages"><option value="Powters 6 Newmarket Pig Sausages"><option value="Waitrose No.1 British Free Range 4 Pork Sausages"><option value="Cheese"><option value="Jam"><option value="Cereal"><option value="Ready meals"></datalist>
-      <button class="btn" type="submit">Compare</button>
+      <button class="btn" type="submit">Search</button>
     </form>
   </section>
 
   <nav class="tiles" aria-label="Aisles">
     <a class="tile" href="sausages.html" style="left:48px;width:290px"><i class="plain" style="background:#7a4a35" aria-hidden="true"></i><span>Sausages<i>›</i></span></a>
-    <a class="tile" href="cheese.html" style="left:354px;width:268px"><i class="plain" style="background:#9c7a2a" aria-hidden="true"></i><span>Cheese<i>›</i></span></a>
-    <a class="tile" href="jam.html" style="left:638px;width:240px"><i class="plain" style="background:#8c2f3a" aria-hidden="true"></i><span>Jam<i>›</i></span></a>
-    <a class="tile" href="cereal.html" style="left:894px;width:248px"><i class="plain" style="background:#8a6a3c" aria-hidden="true"></i><span>Cereal<i>›</i></span></a>
-    <a class="tile" href="ready-meals.html" style="left:1158px;width:272px"><i class="plain" style="background:#4f5d3a" aria-hidden="true"></i><span>Ready meals<i>›</i></span></a>
+    <a class="tile" href="cheese.html" style="left:354px;width:268px"><i class="plain" style="background:#9c7a2a" aria-hidden="true"></i><b class="soon">Coming soon</b><span>Cheese<i>›</i></span></a>
+    <a class="tile" href="jam.html" style="left:638px;width:240px"><i class="plain" style="background:#8c2f3a" aria-hidden="true"></i><b class="soon">Coming soon</b><span>Jam<i>›</i></span></a>
+    <a class="tile" href="cereal.html" style="left:894px;width:248px"><i class="plain" style="background:#8a6a3c" aria-hidden="true"></i><b class="soon">Coming soon</b><span>Cereal<i>›</i></span></a>
+    <a class="tile" href="ready-meals.html" style="left:1158px;width:272px"><i class="plain" style="background:#4f5d3a" aria-hidden="true"></i><b class="soon">Coming soon</b><span>Ready meals<i>›</i></span></a>
   </nav>
 
   <section class="card chart" id="chart" aria-labelledby="ch">
@@ -235,7 +244,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
     <div class="axis-y"></div>
     <div class="rows" id="rows"></div>
     <div class="axis-x"></div>
-    <div class="cap">Pork per £1 spent (more is better) · <a href="sausages.html" style="color:inherit;padding:6px 0">See all 26</a></div>
+    <div class="cap">Pork per £1 spent (more is better) · <a href="sausages.html" style="color:inherit;padding:6px 0;text-decoration:underline;text-underline-offset:3px">See all 26</a></div>
     <div class="tip" id="tip"></div>
   </section>
 
@@ -280,7 +289,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #2f6d36;outline-offset:2p
 // Real products, prices read from each shop's page. £ per kg of declared pork = shelf price ÷ (pack kg × pork share).
 const SAUSAGES = [
   {"id": "tesco-british-pork-sausages-8", "name": "Tesco British", "full": "Tesco British Pork Sausages 8 Pack", "shop": "Tesco", "shelf": 1.79, "img": "", "ini": "T", "packG": 454, "pork": 0.72, "checked": "13 Dec 2026"},
-  {"id": "morrisons-ultimate-pork-sausages-4", "name": "Morrisons 4", "full": "Morrisons British Butchers Ultimate Pork Sausages 4 Pack", "shop": "Morrisons", "shelf": 2.44, "img": "", "ini": "M", "packG": 432, "pork": 0.8, "checked": "13 Dec 2026"},
+  {"id": "morrisons-ultimate-pork-sausages-4", "name": "Ultimate 4 pack", "full": "Morrisons British Butchers Ultimate Pork Sausages 4 Pack", "shop": "Morrisons", "shelf": 2.44, "img": "", "ini": "M", "packG": 432, "pork": 0.8, "checked": "13 Dec 2026"},
   {"id": "finnebrogue-naked-pork-sausages-6", "name": "Finnebrogue", "full": "Finnebrogue Naked 6 Pork Sausages", "shop": "Waitrose", "shelf": 3.95, "img": "", "ini": "F", "packG": 400, "pork": 0.9, "checked": "13 Dec 2026"},
   {"id": "waitrose-no1-free-range-pork-sausages-4", "name": "Waitrose No.1", "full": "Waitrose No.1 British Free Range 4 Pork Sausages", "shop": "Waitrose", "shelf": 5.3, "img": "", "ini": "W", "packG": 400, "pork": 0.85, "checked": "13 Dec 2026"}
 ];
@@ -337,20 +346,24 @@ function say(t){ toast.textContent=t; toast.classList.add("on"); clearTimeout(sa
 document.getElementById("search").addEventListener("submit", e => {
   e.preventDefault();
   const q = document.getElementById("q").value.trim().toLowerCase();
-  const hit = ALL.find(x => x.name.toLowerCase().includes(q));
-  if (!q || /^saus|pork|banger/.test(q)) location.href = "sausages.html";
-  else if (hit) location.href = "p/" + hit.id + ".html";
-  else { const a = ["cheese","jam","cereal","ready-meals"].find(a => a.startsWith(q.slice(0,4)) || q.includes(a.replace("-"," ")));
-    if (a) location.href = a + ".html"; else say(`No match for "${q}" yet. Sausages are the first aisle.`); }
+  if (!q || /^(saus|pork|banger)/.test(q)) { location.href = "sausages.html"; return; }
+  const shop = SHOPS.find(s => s.toLowerCase().startsWith(q) || q.startsWith(s.toLowerCase()));
+  if (shop) { location.href = "sausages.html?shop=" + encodeURIComponent(shop); return; }
+  const hits = ALL.filter(x => x.name.toLowerCase().includes(q));
+  if (hits.length === 1 || (hits.length && hits[0].name.toLowerCase() === q)) { location.href = "p/" + hits[0].id + ".html"; return; }
+  if (hits.length > 1) { location.href = "sausages.html?q=" + encodeURIComponent(q); return; }
+  const a = ["cheese","jam","cereal","ready-meals"].find(a => a.startsWith(q.slice(0,4)) || q.includes(a.replace("-"," ")));
+  if (a) location.href = a + ".html"; else say(`No match for "${q}" yet. Sausages are the first aisle.`);
 });
 
 const ALL = [{"id": "tesco-16-pork-sausages-720g", "name": "Tesco 16 Pork Sausages 720g"}, {"id": "tesco-british-pork-sausages-8", "name": "Tesco British Pork Sausages 8 Pack"}, {"id": "morrisons-butchers-style-pork-sausages-8", "name": "Morrisons Butcher's Style 8 Pork Sausages"}, {"id": "ocado-british-pork-sausages-8", "name": "Ocado 8 British Pork Sausages"}, {"id": "sainsburys-butchers-choice-british-pork-sausages-8", "name": "Sainsbury's Butcher's Choice British Pork Sausages x8"}, {"id": "sainsburys-butchers-choice-lincolnshire-sausages-8", "name": "Sainsbury's Butcher's Choice Lincolnshire British Pork Sausages x8"}, {"id": "ms-butchers-pork-sausages-8", "name": "M&S Butchers 8 Pork Sausages"}, {"id": "cookstown-thick-pork-sausages-8", "name": "Cookstown 8 Thick Pork Sausages"}, {"id": "waitrose-essential-british-pork-sausages-8", "name": "Essential Waitrose 8 British Pork Sausages"}, {"id": "morrisons-ultimate-pork-sausages-4", "name": "Morrisons British Butchers Ultimate Pork Sausages 4 Pack"}, {"id": "woodside-farms-pork-sausages-8", "name": "Woodside Farms Pork Sausages 8 Pack"}, {"id": "tesco-finest-traditional-pork-sausages-6", "name": "Tesco Finest 6 Traditional Pork Sausages"}, {"id": "heck-97-pork-sausages-tesco", "name": "Heck 6 97% Pork Sausages"}, {"id": "sainsburys-taste-the-difference-british-pork-sausages-6", "name": "Sainsbury's Taste the Difference British Pork Sausages x6"}, {"id": "broad-oak-farm-premium-pork-sausages-8", "name": "Broad Oak Farm 8 Premium Pork Sausages"}, {"id": "henry-denny-original-pork-sausages-12", "name": "Henry Denny & Sons 12 Original Pork Sausages"}, {"id": "tesco-finest-cumberland-pork-sausages-6", "name": "Tesco Finest 6 Cumberland Pork Sausages"}, {"id": "iceland-pork-sausages-8-360g", "name": "Iceland 8 Pork Sausages 360g"}, {"id": "finnebrogue-naked-pork-sausages-6", "name": "Finnebrogue Naked 6 Pork Sausages"}, {"id": "porky-whites-surrey-premium-pork-sausages", "name": "Porky Whites Surrey Premium Pork Sausages"}, {"id": "ms-collection-british-pork-sausages-6", "name": "M&S Collection British 6 Pork Sausages"}, {"id": "jolly-hog-proper-porker-sausages-6", "name": "The Jolly Hog 6 Proper Porker Sausages"}, {"id": "richmond-12-thick-pork-sausages-morrisons", "name": "Richmond 12 Thick Pork Sausages 615g"}, {"id": "richmond-8-thick-pork-sausages-tesco", "name": "Richmond 8 Thick Pork Sausages"}, {"id": "powters-newmarket-pig-sausages-6", "name": "Powters 6 Newmarket Pig Sausages"}, {"id": "waitrose-no1-free-range-pork-sausages-4", "name": "Waitrose No.1 British Free Range 4 Pork Sausages"}];
+const SHOPS = ["Iceland", "Morrisons", "Ocado", "Sainsbury's", "Tesco", "Waitrose"];
 // fit the 1472px desktop design to the window, keeping every proportion
 const page = document.getElementById("page");
 const qBox = document.getElementById("q");
 function fit(){
-  qBox.placeholder = innerWidth < 900 ? "Try sausages, jam, cheese..." : "Try a product, e.g. sausages, jam, cheese...";
-  if (innerWidth < 900) { page.style.zoom = ""; return; }
+  qBox.placeholder = innerWidth < 600 ? "Try sausages, jam, cheese..." : "Try a product, e.g. sausages, jam, cheese...";
+  if (innerWidth < 1180) { page.style.zoom = ""; return; }
   page.style.zoom = Math.min(1, innerWidth / 1472);
 }
 addEventListener("resize", fit); fit();

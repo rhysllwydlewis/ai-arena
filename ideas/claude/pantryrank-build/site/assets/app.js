@@ -12,56 +12,82 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
 
-// ---------- aisle table: sort, filter by shop, hide unavailable ----------
+// ---------- aisle table: sort, filter by shop, hide unavailable (kept in the address) ----------
 const table = $("#rank");
 if (table) {
   const tbody = $("tbody", table);
   const rows = $$("tr", tbody);
   const sortSel = $("#sort"), hide = $("#hideoos");
-  const keyOf = {gpp: r => -+r.dataset.gpp, kg: r => +r.dataset.kg, shelf: r => +r.dataset.shelf, pork: r => -+r.dataset.pork};
-  function apply() {
+  const keyOf = {gpp: r => -+r.dataset.gpp, shelf: r => +r.dataset.shelf, pork: r => -+r.dataset.pork};
+  const params = new URLSearchParams(location.search);
+  const want = (params.get("shop") || "").split(",").filter(Boolean);
+  $$(".chip[data-shop]").forEach(b => b.setAttribute("aria-pressed", want.includes(b.dataset.shop) ? "true" : "false"));
+  if (keyOf[params.get("sort")]) sortSel.value = params.get("sort");
+  if (params.get("hide") === "1") hide.checked = true;
+  const q = (params.get("q") || "").toLowerCase();
+  function apply(save) {
     const k = keyOf[sortSel.value] || keyOf.gpp;
     const on = $$(".chip[data-shop][aria-pressed=true]").map(b => b.dataset.shop);
     const all = $(".chip.all"); if (all) all.setAttribute("aria-pressed", on.length ? "false" : "true");
     let n = 0;
     rows.slice().sort((a, b) => k(a) - k(b)).forEach(r => {
-      const show = (!on.length || on.includes(r.dataset.shop)) && !(hide.checked && r.dataset.oos === "1");
-      r.hidden = !show;
-      if (show) $(".c-rank", r).textContent = ++n;
+      const show = (!on.length || on.includes(r.dataset.shop)) && !(hide.checked && r.dataset.oos === "1")
+        && (!q || $(".nm a", r).textContent.toLowerCase().includes(q));
+      r.hidden = !show; if (show) n++;
       tbody.appendChild(r);
     });
+    $("#t1t").textContent = q ? `Matches for "${q}"` : on.length ? "Pork sausages at " + on.join(", ").replace(/, ([^,]*)$/, " and $1") : "All pork sausages";
     $("#count").textContent = n + (n === 1 ? " sausage" : " sausages");
+    if (save) {
+      const p = new URLSearchParams();
+      if (on.length) p.set("shop", on.join(","));
+      if (sortSel.value !== "gpp") p.set("sort", sortSel.value);
+      if (hide.checked) p.set("hide", "1");
+      history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : ""));
+    }
   }
-  $$(".chip[data-shop]").forEach(b => b.addEventListener("click", () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); apply(); }));
+  $$(".chip[data-shop]").forEach(b => b.addEventListener("click", () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); apply(true); }));
   const allChip = $(".chip.all");
-  if (allChip) allChip.addEventListener("click", () => { $$(".chip[data-shop]").forEach(b => b.setAttribute("aria-pressed", "false")); apply(); });
-  sortSel.addEventListener("change", apply);
-  hide.addEventListener("change", apply);
-  apply();
+  if (allChip) allChip.addEventListener("click", () => { $$(".chip[data-shop]").forEach(b => b.setAttribute("aria-pressed", "false")); apply(true); });
+  sortSel.addEventListener("change", () => apply(true));
+  hide.addEventListener("change", () => apply(true));
+  apply(false);
 }
 
-// ---------- compare up to three ----------
+// ---------- compare up to three (choices kept in the address) ----------
 const cmp = $("#cmp");
 if (cmp) {
-  const opts = D.items.slice().sort((a, b) => a.name.localeCompare(b.name))
-    .map(x => `<option value="${x.id}">${esc(x.name)} (${esc(x.shop)})</option>`).join("");
-  const first = (location.hash || "").slice(1);
-  const picks = [byId[first] ? first : D.items[0].id, D.items[Math.floor(D.items.length / 2)].id, D.items[D.items.length - 1].id];
+  const label = x => x.name.replace(new RegExp("^" + x.brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*", "i"), "");
+  const sorted = D.items.slice().sort((a, b) => (a.brand + a.name).localeCompare(b.brand + b.name));
+  const opts = sorted.map(x => `<option value="${x.id}">${esc(x.brand)}: ${esc(label(x) || x.name)} (${esc(x.shop)})</option>`).join("");
+  const fromHash = (location.hash || "").slice(1).split(",").filter(id => byId[id]);
+  const dflt = [D.items[0].id, D.items[Math.floor(D.items.length / 2)].id, D.items[D.items.length - 1].id];
+  const picks = [...new Set([...fromHash, ...dflt, ...D.items.map(x => x.id)])].slice(0, 3);
   const maxG = Math.max(...D.items.map(x => x.gpp));
   cmp.innerHTML = picks.map((id, i) => `<div class="card"><label class="small" for="s${i}">Product ${i + 1}</label>
     <select id="s${i}"><option value="">Choose a sausage</option>${opts}</select><div class="out" id="o${i}"></div></div>`).join("");
-  const draw = i => {
-    const x = byId[$("#s" + i).value], o = $("#o" + i);
-    if (!x) { o.innerHTML = '<p class="empty">Pick a sausage to compare.</p>'; return; }
-    o.innerHTML = (x.img ? `<img class="th cphoto" src="${x.img}" alt="">` : `<span class="th cphoto ph" aria-hidden="true">${esc(x.brand.slice(0, 1))}</span>`) +
-      `<h3 style="margin-top:14px"><a href="${root}p/${x.id}.html">${esc(x.name)}</a></h3>
-      <p class="small">${esc(x.shop)} · ${x.packG}g · ${x.pork}% pork · ${money(x.price)}</p>
-      <p class="gl"><span class="g g${x.grade}">${x.grade} – ${x.word}</span></p>
-      <p class="stat" style="font-size:44px;margin-top:12px">${money(x.kg)}<small> /kg of pork</small></p>
-      <div class="bar" style="width:${Math.round(100 * x.gpp / maxG)}%;background:var(--bar${x.grade})"></div>
-      <p class="small"><b>${x.gpp}g</b> of pork for each £1</p>`;
+  const sels = [0, 1, 2].map(i => $("#s" + i));
+  const flags = x => (x.oos ? '<span class="flag inline">Not available when checked</span> ' : "") + (x.stale ? '<span class="flag inline">Price may be out of date</span>' : "");
+  const drawAll = () => {
+    const chosen = sels.map(s => byId[s.value]).filter(Boolean);
+    const bestId = chosen.length > 1 ? chosen.reduce((a, b) => (b.kg < a.kg ? b : a)).id : null;
+    sels.forEach((sel, i) => {
+      [...sel.options].forEach(o => { o.disabled = !!o.value && o.value !== sel.value && sels.some(t => t !== sel && t.value === o.value); });
+      const x = byId[sel.value], o = $("#o" + i);
+      if (!x) { o.innerHTML = '<p class="empty">Pick a sausage to compare.</p>'; return; }
+      o.innerHTML = (x.img ? `<img class="th cphoto" src="${x.img}" alt="">` : `<span class="th cphoto ph" aria-hidden="true">${esc(x.brand.replace(/^the\s+/i, "").slice(0, 1))}</span>`) +
+        (x.id === bestId ? '<p class="bestof">Best value of these</p>' : "") +
+        `<h3 style="margin-top:12px"><a href="${root}p/${x.id}.html">${esc(x.name)}</a></h3>
+        <p class="small">${esc(x.shop)} · ${x.packG}g · ${x.pork}% pork · ${money(x.price)}</p>${flags(x) ? `<p style="margin-top:6px">${flags(x)}</p>` : ""}
+        <p class="gl"><span class="g g${x.grade}">${x.grade} – ${x.word}</span></p>
+        <p class="stat" style="font-size:44px;margin-top:12px">${money(x.kg)}<small> per kg of pork</small></p>
+        <div class="bar" style="width:${Math.round(100 * x.gpp / maxG)}%;background:var(--bar${x.grade})"></div>
+        <p class="small"><b>${x.gpp}g</b> of pork per £1</p>`;
+    });
+    history.replaceState(null, "", location.pathname + "#" + sels.map(s => s.value).filter(Boolean).join(","));
   };
-  picks.forEach((id, i) => { const s = $("#s" + i); s.value = id; s.addEventListener("change", () => draw(i)); draw(i); });
+  sels.forEach((sel, i) => { sel.value = picks[i]; sel.addEventListener("change", drawAll); });
+  drawAll();
 }
 
 // ---------- live site: accounts (only when served by the PantryRank app) ----------
@@ -152,6 +178,7 @@ if (diary) {
   $("#sw-suggest").addEventListener("change", savePrefs); $("#sw-email").addEventListener("change", savePrefs);
   function render() {
     const list = $("#d-list");
+    const tools = $("#d-tools"); if (tools) tools.hidden = !entries.length;
     if (!entries.length) { list.innerHTML = '<p class="empty">No meals yet. Add your first one above.</p>'; }
     else {
       const days = {};
@@ -161,8 +188,8 @@ if (diary) {
         const k = days[d].reduce((s, e) => s + (+e.kcal || 0), 0);
         return `<h3 style="margin-top:16px">${new Date(d + "T12:00").toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"})}
           <span class="small" style="font-weight:600"> · ${money(t)}${k ? " · " + k + " kcal" : ""}</span></h3>
-          <ul class="list">${days[d].map(e => `<li><span class="small" style="width:80px">${esc(e.meal)}</span><span class="grow">${esc(e.food)}</span>
-          <span>${e.cost !== "" && e.cost != null ? money(+e.cost) : ""}</span><span class="small">${e.kcal ? esc(e.kcal) + " kcal" : ""}</span>
+          <ul class="list">${days[d].map(e => `<li><span class="grow">${esc(e.food)}</span>
+          <span class="meta small">${[esc(e.meal), e.cost !== "" && e.cost != null ? money(+e.cost) : "", e.kcal ? esc(e.kcal) + " kcal" : ""].filter(Boolean).join(" · ")}</span>
           <button class="chip" data-del="${e.i}" aria-label="Delete ${esc(e.food)}">Delete</button></li>`).join("")}</ul>`;
       }).join("");
     }
@@ -172,9 +199,9 @@ if (diary) {
     const sug = $("#d-suggest");
     if (!prefs.suggest) { sug.innerHTML = '<p class="small">Personal suggestions are off. Turn them on to see swaps based on what you log.</p>'; return; }
     const hasSausage = entries.some(e => /sausage|banger/i.test(e.food));
-    const best = D.items.filter(x => x.grade === "A" && !x.oos).slice(0, 3);
+    const best = D.items.filter(x => x.grade === "A" && !x.oos && !x.stale).slice(0, 3);
     sug.innerHTML = hasSausage
-      ? `<p>You've logged sausages. These packs give the most pork for your money right now:</p><ul class="list">${best.map(x => `<li><span class="g gA">A</span><a class="grow" href="${root}p/${x.id}.html">${esc(x.name)}</a><span>${money(x.kg)}/kg pork</span></li>`).join("")}</ul>`
+      ? `<p>You've logged sausages. These packs give the most pork for your money right now:</p><ul class="list">${best.map(x => `<li><span class="g gA">A</span><a class="grow" href="${root}p/${x.id}.html">${esc(x.name)}</a><span>${money(x.kg)} <small>per kg of pork</small></span></li>`).join("")}</ul>`
       : '<p class="small">No suggestions yet. Swap ideas appear when you log foods we compare. Sausages are the first aisle.</p>';
   }
   $("#d-form").addEventListener("submit", async e => {

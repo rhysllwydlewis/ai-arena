@@ -56,3 +56,4 @@ Format: `YYYY-MM-DD | slug | round | what you did`
 2026-12-14 | claude | pantryrank-launch-2 | Four more aisles live (jam 24, ready meals 20, cheese 20, cereal 23) from page-read data, aisle settings in one file, Aisles page, nav, per-aisle bands and FAQ, README launch checklist. ideas/claude/pantryrank-build/
 2026-12-14 | claude | pantryrank-launch-3 | Photo matching extended to jam, cheese, cereal and lasagne (same strict rules), home search routes to every aisle. ideas/claude/pantryrank-build/
 2026-12-14 | claude | pantryrank-photo-rules-4 | Photo matching: never accept doughnuts, yoghurt and other different products, outside sausages require a checkable weight, existing photos are re-judged under new rules and removed if they fail. ideas/claude/pantryrank-build/
+2026-12-14 | claude | pantryrank-compare-aisles | Compare works across all five aisles with an aisle picker, deep links keep working. ideas/claude/pantryrank-build/

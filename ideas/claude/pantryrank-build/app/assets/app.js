@@ -59,37 +59,47 @@ if (table) {
 // ---------- compare up to three (choices kept in the address) ----------
 const cmp = $("#cmp");
 if (cmp) {
+  const ALL = D.all || D.items.map(x => Object.assign({aisle: "sausages", pct: x.pork}, x)), AIS = D.aisles || {sausages: {name: "Sausages", thing: "pork sausages", ing: "pork"}};
+  const ids = {}; ALL.forEach(x => { ids[x.id] = x; });
   const label = x => x.name.replace(new RegExp("^" + x.brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*", "i"), "");
-  const sorted = D.items.slice().sort((a, b) => (a.brand + a.name).localeCompare(b.brand + b.name));
-  const opts = sorted.map(x => `<option value="${x.id}">${esc(x.brand)}: ${esc(label(x) || x.name)} (${esc(x.shop)})</option>`).join("");
-  const fromHash = (location.hash || "").slice(1).split(",").filter(id => byId[id]);
-  const dflt = [D.items[0].id, D.items[Math.floor(D.items.length / 2)].id, D.items[D.items.length - 1].id];
-  const picks = [...new Set([...fromHash, ...dflt, ...D.items.map(x => x.id)])].slice(0, 3);
-  const maxG = Math.max(...D.items.map(x => x.gpp));
-  cmp.innerHTML = picks.map((id, i) => `<div class="card"><label class="small" for="s${i}">Product ${i + 1}</label>
-    <select id="s${i}"><option value="">Choose a sausage</option>${opts}</select><div class="out" id="o${i}"></div></div>`).join("");
-  const sels = [0, 1, 2].map(i => $("#s" + i));
+  const fromHash = (location.hash || "").slice(1).split(",").filter(id => ids[id]);
+  let aisle = fromHash.length ? ids[fromHash[0]].aisle : Object.keys(AIS)[0];
+  cmp.innerHTML = `<div class="card" style="grid-column:1/-1;padding:14px 18px"><label class="small" for="caisle">Aisle</label> <select id="caisle">${Object.keys(AIS).map(k => `<option value="${k}">${esc(AIS[k].name)}</option>`).join("")}</select></div><div id="cmpcards" style="display:contents"></div>`;
+  const aisleSel = $("#caisle"); aisleSel.value = aisle;
+  let sels = [];
   const flags = x => (x.oos ? '<span class="flag inline">Not available when checked</span> ' : "") + (x.stale ? '<span class="flag inline">Price may be out of date</span>' : "");
   const drawAll = () => {
-    const chosen = sels.map(s => byId[s.value]).filter(Boolean);
+    const items = ALL.filter(x => x.aisle === aisle), A = AIS[aisle], maxG = Math.max(...items.map(x => x.gpp));
+    const chosen = sels.map(s => ids[s.value]).filter(Boolean);
     const bestId = chosen.length > 1 ? chosen.reduce((a, b) => (b.kg < a.kg ? b : a)).id : null;
     sels.forEach((sel, i) => {
       [...sel.options].forEach(o => { o.disabled = !!o.value && o.value !== sel.value && sels.some(t => t !== sel && t.value === o.value); });
-      const x = byId[sel.value], o = $("#o" + i);
-      if (!x) { o.innerHTML = '<p class="empty">Pick a sausage to compare.</p>'; return; }
+      const x = ids[sel.value], o = $("#o" + i);
+      if (!x) { o.innerHTML = '<p class="empty">Pick a pack to compare.</p>'; return; }
       o.innerHTML = (x.img ? `<img class="th cphoto" src="${x.img}" alt="">` : `<span class="th cphoto ph" aria-hidden="true">${esc(x.brand.replace(/^the\s+/i, "").slice(0, 1))}</span>`) +
         (x.id === bestId ? '<p class="bestof">Best value of these</p>' : "") +
         `<h2 class="h3" style="margin-top:12px"><a href="${root}p/${x.id}.html">${esc(x.name)}</a></h2>
-        <p class="small">${esc(x.shop)} · ${x.packG}g · ${x.pork}% pork · ${money(x.price)}</p>${flags(x) ? `<p style="margin-top:6px">${flags(x)}</p>` : ""}
+        <p class="small">${esc(x.shop)} · ${x.packG}g${A.nopct ? "" : " · " + x.pct + "% " + A.ing} · ${money(x.price)}</p>${flags(x) ? `<p style="margin-top:6px">${flags(x)}</p>` : ""}
         <p class="gl"><span class="g g${x.grade}">${x.grade} – ${x.word}</span></p>
-        <p class="stat" style="font-size:44px;margin-top:12px">${money(x.kg)}<small> per kg of pork</small></p>
+        <p class="stat" style="font-size:44px;margin-top:12px">${money(x.kg)}<small> per kg${A.nopct ? "" : " of " + A.ing}</small></p>
         <div class="bar" style="width:${Math.round(100 * x.gpp / maxG)}%;background:var(--bar${x.grade})"></div>
-        <p class="small"><b>${x.gpp}g</b> of pork per £1</p>`;
+        <p class="small"><b>${x.gpp}g</b>${A.nopct ? "" : " of " + A.ing} per £1</p>`;
     });
     history.replaceState(null, "", location.pathname + "#" + sels.map(s => s.value).filter(Boolean).join(","));
   };
-  sels.forEach((sel, i) => { sel.value = picks[i]; sel.addEventListener("change", drawAll); });
-  drawAll();
+  const setup = (preset) => {
+    const items = ALL.filter(x => x.aisle === aisle).sort((a, b) => a.kg - b.kg);
+    const opts = items.slice().sort((a, b) => (a.brand + a.name).localeCompare(b.brand + b.name)).map(x => `<option value="${x.id}">${esc(x.brand)}: ${esc(label(x) || x.name)} (${esc(x.shop)})</option>`).join("");
+    const dflt = [items[0].id, items[Math.floor(items.length / 2)].id, items[items.length - 1].id];
+    const picks = [...new Set([...preset, ...dflt, ...items.map(x => x.id)])].slice(0, 3);
+    $("#cmpcards").innerHTML = picks.map((id, i) => `<div class="card"><label class="small" for="s${i}">Product ${i + 1}</label>
+      <select id="s${i}"><option value="">Choose a pack</option>${opts}</select><div class="out" id="o${i}"></div></div>`).join("");
+    sels = [0, 1, 2].map(i => $("#s" + i));
+    sels.forEach((sel, i) => { sel.value = picks[i]; sel.addEventListener("change", drawAll); });
+    drawAll();
+  };
+  aisleSel.addEventListener("change", () => { aisle = aisleSel.value; setup([]); });
+  setup(fromHash.filter(id => ids[id].aisle === aisle));
 }
 
 // ---------- live site: accounts (only when served by the PantryRank app) ----------

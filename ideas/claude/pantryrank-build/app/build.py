@@ -185,6 +185,8 @@ shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(DIST, "assets"))
 shutil.move(os.path.join(DIST, "assets", "site.webmanifest"), os.path.join(DIST, "site.webmanifest"))
 data_js = {"bands": [{"g": c, "word": w, "max": m if m < 1e8 else None, "range": rng} for c, w, m, rng in BANDS],
            "items": [{k: x[k] for k in ("id", "name", "brand", "shop", "packG", "pork", "price", "offer", "checked", "note", "grade", "word", "oos", "stale", "rank", "img")} | {"kg": round(x["kg"], 4), "gpp": x["gpp"]} for x in items]}
+data_js["aisles"] = {sl: {"name": AL.AISLES[sl]["name"], "thing": AL.AISLES[sl]["thing"], "ing": AL.AISLES[sl]["ing"], "nopct": bool(AL.AISLES[sl].get("nopct"))} for sl in LIVE_AISLES}
+data_js["all"] = [{k: x[k] for k in ("id", "aisle", "name", "brand", "shop", "packG", "pct", "price", "grade", "word", "oos", "stale", "img")} | {"kg": round(x["kg"], 4), "gpp": x["gpp"]} for sl in LIVE_AISLES for x in AL_ITEMS[sl]]
 open(os.path.join(DIST, "assets", "data.js"), "w").write("window.PR=" + json.dumps(data_js, ensure_ascii=False) + ";")
 
 # ---- home page: the 1:1 build, wired to real pages and real data
@@ -492,12 +494,12 @@ page("aisles.html", "All aisles | PantryRank", "Every aisle PantryRank ranks, wi
 {f'<p class="small" style="margin-top:16px">Coming soon: {e(", ".join(n for _, n in soon))}.</p>' if soon else ""}''', cur="aisles.html")
 
 # ---- compare
-page("compare.html", "Compare sausages side by side | PantryRank",
-     "Pick up to three pork sausages and compare what you pay for the pork in each one.",
+page("compare.html", "Compare packs side by side | PantryRank",
+     "Pick up to three packs from the same aisle and compare what you pay for the main ingredient in each one.",
      f'''{crumbs("", ("", "Compare"))}<h1>Compare side by side</h1>
-<p class="lede">Pick up to three packs. The bars show how much pork each one gives you for £1.</p>
+<p class="lede">Pick an aisle, then up to three packs. The bars show how much of the main ingredient each one gives you for £1.</p>
 <div class="cmp" id="cmp"></div>
-<p class="small" style="margin-top:16px">Want the full list? <a href="sausages.html">See all {N} pork sausages ranked.</a></p>''', cur="compare.html")
+<p class="small" style="margin-top:16px">Want the full list? <a href="aisles.html">See every aisle ranked.</a></p>''', cur="compare.html")
 
 # ---- diary
 page("diary.html", "Free food diary | PantryRank",

@@ -28,9 +28,12 @@ OFF = "https://world.openfoodfacts.org"
 SEARCH_GAP, READ_GAP, IMAGE_GAP = 6.5, 4.5, 1.0   # seconds; keeps us under OFF's 10 searches / 15 reads a minute
 REFRESH_DAYS, RETRY_DAYS = 30, 7                 # re-check a photo monthly; retry a product with no match weekly
 MIN_SCORE = 0.6
+MATCHER = 2  # bump when the matching rules change: packs with no match are then looked at again straight away
 FIELDS = "code,product_name,product_name_en,generic_name,brands,quantity,image_front_url,ingredients_text,ingredients_text_en"
 
 STOP = {"the", "and", "of", "pork", "sausages", "sausage", "pack", "g", "x", "with", "sons"}
+# Words that almost every UK pack carries, so a listing without them is still the same pack.
+SOFT = {"british", "fresh", "english", "uk"}
 # Words that make a different product. If one side has it and the other doesn't, it's not the same pack.
 RANGE = ["jumbo", "finest", "taste the difference", "collection", "no 1", "essential", "ultimate", "premium", "thick", "naked",
          "free range", "organic", "the best", "extra special", "deluxe", "specially selected", "outdoor bred", "gold"]
@@ -91,7 +94,15 @@ def score(p, c):
         a, b = has(ours, w), has(text, w)
         if a != b:
             return None, [f"'{w}' only on {'ours' if a else 'theirs'}"]
-    words = [t for t in norm(p["name"]).split() if t not in STOP and t not in brand and not re.fullmatch(r"\d+(?:g|kg)", t)]
+    g = grams(c.get("quantity"))
+    pack_ok = False
+    if g:
+        if abs(g - p["packG"]) / p["packG"] > 0.04:
+            return None, [f"pack {g:g}g, ours {p['packG']}g"]
+        pack_ok = True
+    # When the pack weight agrees, a count in our name ("8") that their listing leaves out proves nothing either way.
+    words = [t for t in norm(p["name"]).split() if t not in STOP and t not in SOFT and t not in brand
+             and not re.fullmatch(r"\d+(?:g|kg)", t) and not (pack_ok and t.isdigit())]
     if words:
         hit = sum((0.5 if t.isdigit() else 1) for t in words if has(text, t))
         frac = hit / sum((0.5 if t.isdigit() else 1) for t in words)
@@ -99,10 +110,7 @@ def score(p, c):
         frac = 1.0
     s = frac
     why.append(f"words {frac:.2f}")
-    g = grams(c.get("quantity"))
-    if g:
-        if abs(g - p["packG"]) / p["packG"] > 0.04:
-            return None, [f"pack {g:g}g, ours {p['packG']}g"]
+    if pack_ok:
         s += 0.3; why.append("pack size agrees")
     else:
         why.append("no pack size")
@@ -218,9 +226,11 @@ def save(db, key, **kw):
 def due(db, key, force):
     if force:
         return True
-    r = db.one("SELECT status, tried_at, fetched_at FROM images WHERE key=%s", (key,))
+    r = db.one("SELECT status, tried_at, fetched_at, detail FROM images WHERE key=%s", (key,))
     if not r:
         return True
+    if r["status"] == "none" and key.startswith("p:") and not (r["detail"] or "").startswith(f"m{MATCHER}|"):
+        return True  # judged under older matching rules
     import datetime as dt
     hours = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(r["tried_at"])).total_seconds() / 3600
     if r["status"] == "error":  # the other side was busy or down: try again at the next daily run
@@ -309,7 +319,7 @@ def product_photos(db, off, cfg, force=False, only=None, log=print):
                 else:
                     near = "; ".join(f"{c.get('code')} '{c.get('product_name', '')}' [{c.get('brands', '')}] {c.get('quantity', '')} -> {', '.join(w)}"
                                      for s, c, w in ranked[:3]) or "no candidates"
-                    save(db, key, status="none", detail=f"{len(pool)} candidates; best: {near}"[:900])
+                    save(db, key, status="none", detail=f"m{MATCHER}| {len(pool)} candidates; best: {near}"[:900])
                     tally["none"] += 1
                     log(f"photo {pid}: no safe match ({len(pool)} candidates). Nearest: {near}")
                     continue

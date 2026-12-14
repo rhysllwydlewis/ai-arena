@@ -28,12 +28,63 @@ with TestClient(web.app) as c:
     assert c.delete(f"/api/diary/{i2}", headers=H).json()["ok"]
     assert len(c.get("/api/diary").json()["entries"]) == 1
     assert c.post("/api/logout").status_code == 403
-    assert c.post("/api/logout", headers=H).status_code == 200 and c.get("/api/me").status_code == 401
+    assert c.post("/api/logout", headers=H).status_code == 200 and c.get("/api/me").json() == {"email": None}
     assert c.post("/api/login", headers=H, json={"email": "nobody@x.co", "password": "whatever123"}).status_code == 401
     assert c.post("/api/login", headers=H, json={"email": "a@b.co", "password": "longenough123"}).status_code == 200
     assert c.delete("/api/diary", headers=H).json()["ok"] and c.get("/api/diary").json()["entries"] == []
     assert c.post("/api/delete-account", headers=H, json={"password": "longenough123"}).status_code == 200
-    assert c.get("/api/me").status_code == 401
+    assert c.get("/api/me").json() == {"email": None}
+    # ---- security headers, compression, spoofed addresses
+    r = c.get("/sausages.html", headers={"X-Forwarded-Proto": "https", "Accept-Encoding": "gzip"})
+    assert "default-src 'self'" in r.headers["content-security-policy"] and "max-age" in r.headers["strict-transport-security"]
+    assert r.headers.get("content-encoding") == "gzip" and r.headers["x-content-type-options"] == "nosniff"
+    assert c.get("/api/me").headers["cache-control"] == "no-store"
+    assert c.get("/definitely-missing").status_code == 404
+    assert web.client_ip(type("R", (), {"headers": {"x-forwarded-for": "6.6.6.6, 1.2.3.4"}, "client": None})()) == "1.2.3.4"  # the proxy's entry, not the visitor's
+    # ---- contact form
+    ok = {"topic": "wrong-price", "product": "Richmond 8", "message": "The price on the shop page is now different.", "email": "me@x.co"}
+    assert c.post("/api/contact", json=ok).status_code == 403
+    assert c.post("/api/contact", headers=H, json={**ok, "message": "short"}).status_code == 400
+    assert c.post("/api/contact", headers=H, json={**ok, "email": "not-an-email"}).status_code == 400
+    assert c.post("/api/contact", headers=H, json={**ok, "message": "x" * 4001}).status_code == 400
+    assert c.post("/api/contact", headers=H, content="x" * 30000).status_code == 400
+    assert c.post("/api/contact", headers=H, json={**ok, "website": "http://spam"}).json() == {"ok": True}  # bot: pretended, not stored
+    assert web.db().one("SELECT count(*) AS n FROM messages")["n"] == 0
+    assert c.post("/api/contact", headers=H, json={**ok, "topic": "<b>x</b>"}).json() == {"ok": True}
+    m = web.db().one("SELECT * FROM messages"); assert m["topic"] == "other" and m["product"] == "Richmond 8" and not m["handled"]
+    for _ in range(4): c.post("/api/contact", headers=H, json=ok)
+    assert c.post("/api/contact", headers=H, json=ok).status_code == 429
+    # ---- admin: doesn't exist without a key; with one, needs it
+    os.environ.pop("ADMIN_KEY", None)
+    assert c.get("/api/admin/summary", headers={"X-Admin-Key": "x"}).status_code == 404
+    os.environ["ADMIN_KEY"] = "k" * 24
+    assert c.get("/api/admin/summary").status_code == 401 and c.get("/api/admin/summary", headers={"X-Admin-Key": "wrong"}).status_code == 401
+    sm = c.get("/api/admin/summary", headers={"X-Admin-Key": "k" * 24}).json()
+    assert sm["products"] == 26 and sm["messages_open"] == 5 and sm["mail_on"] is False, sm
+    ms = c.get("/api/admin/messages", headers={"X-Admin-Key": "k" * 24}).json()["messages"]
+    assert len(ms) == 5 and c.post(f"/api/admin/messages/{ms[0]['id']}/handled", headers={"X-Admin-Key": "k" * 24}).json()["ok"]
+    assert c.get("/api/admin/summary", headers={"X-Admin-Key": "k" * 24}).json()["messages_open"] == 4
+    os.environ.pop("ADMIN_KEY")
+    # ---- password reset: off without Postmark; with it, one-time and one hour
+    sent = []
+    assert c.post("/api/forgot", headers=H, json={"email": "reset@x.co"}).status_code == 503
+    web.M.enabled = lambda: True
+    web.M.send = lambda to, subject, text, client=None: sent.append((to, text)) or True
+    assert c.post("/api/signup", headers={**H, "X-Forwarded-For": "9.9.9.9"}, json={"email": "reset@x.co", "password": "oldpassword1", "diary_consent": True}).status_code == 200
+    assert c.post("/api/forgot", headers=H, json={"email": "nobody@x.co"}).json() == {"ok": True} and not sent  # same answer, no email
+    assert c.post("/api/forgot", headers=H, json={"email": "reset@x.co"}).json() == {"ok": True} and len(sent) == 1
+    tok = re.search(r"/reset\.html#([\w-]+)", sent[0][1]).group(1)
+    assert c.post("/api/reset", headers=H, json={"token": "wrong", "password": "newpassword1"}).status_code == 400
+    assert c.post("/api/reset", headers=H, json={"token": tok, "password": "short"}).status_code == 400
+    assert c.post("/api/reset", headers=H, json={"token": tok, "password": "newpassword1"}).status_code == 200
+    assert c.post("/api/reset", headers=H, json={"token": tok, "password": "another-pass1"}).status_code == 400  # used once
+    assert c.post("/api/login", headers=H, json={"email": "reset@x.co", "password": "oldpassword1"}).status_code == 401
+    assert c.post("/api/login", headers=H, json={"email": "reset@x.co", "password": "newpassword1"}).status_code == 200
+    c.post("/api/forgot", headers=H, json={"email": "reset@x.co"}); tok2 = re.search(r"#([\w-]+)", sent[1][1]).group(1)
+    web.db().q("UPDATE resets SET expires_at=%s", ("2000-01-01T00:00:00+00:00",))
+    assert c.post("/api/reset", headers=H, json={"token": tok2, "password": "newpassword2"}).status_code == 400  # expired
+    web.M.enabled = lambda: False
+    assert c.post("/api/logout", headers=H).status_code == 200
     # photos: none yet -> plain tiles; then fake photos in the database show up everywhere
     assert 'class="plain"' in c.get("/").text and c.get("/img/p/iceland-pork-sausages-8-360g.jpg").status_code == 404
     assert c.get("/img/p/..%2f..%2fx.jpg").status_code == 404 and c.get("/img/z/a.jpg").status_code == 404

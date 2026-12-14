@@ -82,6 +82,11 @@ SCHEMA = [
         key TEXT PRIMARY KEY, status TEXT NOT NULL, data BLOB_T, mime TEXT, width INTEGER, height INTEGER,
         source TEXT, source_url TEXT, credit TEXT, licence TEXT, code TEXT, detail TEXT NOT NULL DEFAULT '',
         sha TEXT NOT NULL DEFAULT '', tried_at TEXT NOT NULL, fetched_at TEXT)""",
+    """CREATE TABLE IF NOT EXISTS messages(
+        id SERIAL_PK, created_at TEXT NOT NULL, topic TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '',
+        product TEXT NOT NULL DEFAULT '', body TEXT NOT NULL, handled INTEGER NOT NULL DEFAULT 0)""",
+    """CREATE TABLE IF NOT EXISTS resets(
+        token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at TEXT NOT NULL)""",
 ]
 
 

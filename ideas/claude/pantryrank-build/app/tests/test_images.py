@@ -40,3 +40,10 @@ ice = P("Iceland 8 Pork Sausages 360g", "Iceland", 360, 65)
 s, why = score(ice, C("Iceland Pork Sausages 8pk", "Iceland", "360g")); assert s and s >= 1.0, why
 assert score(ice, C("Iceland Jumbo Pork Sausages 8pk", "Iceland", "360g"))[0] is None
 print("more image tests passed")
+# a plainly named own-brand listing, with the same weight and no range or flavour words either side, is the same pack
+s, why = score(tesco8, C("tesco pork sausages", "xx:tesco", "454 g")); assert s and s >= 1.0, why
+assert score(tesco8, C("tesco pork sausages", "xx:tesco", "1.022 kg"))[0] is None                    # a different weight is not
+assert score(tesco8, C("tesco thick pork sausages", "xx:tesco", "454 g"))[0] is None                 # range word only on theirs
+fin = P("Tesco Finest 6 Traditional Pork Sausages", "Tesco", 400, 90)
+assert score(fin, C("10 Pork Sausages", "Tesco Finest", ""))[0] is None or score(fin, C("10 Pork Sausages", "Tesco Finest", ""))[0] < 0.6  # no weight, no matching words
+print("plain-listing tests passed")

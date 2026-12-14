@@ -3,15 +3,17 @@ import os, re, json, time, hashlib, secrets, shutil, subprocess, tempfile, threa
 from collections import defaultdict
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse, PlainTextResponse
+from starlette.middleware.gzip import GZipMiddleware
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError, InvalidHashError
-from . import db as D, images as I
+from . import db as D, images as I, mail as M
 
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE_URL = os.environ.get("SITE_URL", "https://example.com")
 SESSION_DAYS = 60
 ph = PasswordHasher()
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(GZipMiddleware, minimum_size=800)
 
 _db_lock = threading.Lock()
 _db = None
@@ -30,7 +32,7 @@ def signature():
     a = d.one("SELECT coalesce(max(id),0) AS n FROM snapshots WHERE status='ok'")["n"]
     b = d.one("SELECT coalesce(max(id),0) AS n FROM changes")["n"]
     c = d.one("SELECT count(*) AS n, coalesce(max(fetched_at),'') AS f FROM images WHERE status='ok'")
-    return f"{a}-{b}-{c['n']}-{c['f']}-{dt.date.today()}"  # the date makes "may be out of date" flags refresh daily
+    return f"{a}-{b}-{c['n']}-{c['f']}-{int(M.enabled())}-{dt.date.today()}"  # the date makes "may be out of date" flags refresh daily
 
 def publish():
     d = db()
@@ -56,7 +58,7 @@ def publish():
     out = os.path.join(work, "site")
     env = dict(os.environ, DATA_FILE=os.path.join(work, "items.json"), CHANGES_FILE=os.path.join(work, "changes.json"),
                IMAGES_FILE=os.path.join(work, "images.json"),
-               DIST=out, LIVE="1", SITE_URL=SITE_URL)
+               DIST=out, LIVE="1", SITE_URL=SITE_URL, MAIL="1" if M.enabled() else "")
     subprocess.run(["python", os.path.join(APP_DIR, "build.py")], env=env, check=True, cwd=APP_DIR)
     # Keep the previous build for one more cycle so requests already reading it don't fail mid-way.
     if SITE["prev"]:
@@ -88,6 +90,9 @@ def refresher():
                 PHOTOS["last"] = time.time()
                 threading.Thread(target=photos, daemon=True).start()
             db().q("DELETE FROM sessions WHERE expires_at < %s", (D.now(),))
+            db().q("DELETE FROM resets WHERE expires_at < %s", (D.now(),))
+            db().q("DELETE FROM messages WHERE handled=1 AND created_at < %s",
+                   ((dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=365)).replace(microsecond=0).isoformat(),))
             for k in [k for k, v in HITS.items() if not v or time.time() - v[-1] > 3600]:
                 HITS.pop(k, None)
             s = signature()
@@ -119,9 +124,21 @@ def limited(key, n=10, window=900):
 DUMMY_HASH = ph.hash("not-a-real-password-used-to-even-out-timing")
 MAX_PW = 200
 
+def client_ip(req: Request):
+    """The visitor's address. Railway's proxy adds the real one at the END of X-Forwarded-For; anything before it
+    is whatever the visitor sent, so we never trust it."""
+    xff = req.headers.get("x-forwarded-for", "")
+    if xff:
+        last = xff.split(",")[-1].strip()
+        if last:
+            return last
+    return req.client.host if req.client else "?"
+
 async def body(req: Request):
-    """The request's JSON object, or None if it isn't one."""
+    """The request's JSON object, or None if it isn't one (or is unreasonably large)."""
     try:
+        if int(req.headers.get("content-length") or 0) > 20000:
+            return None
         b = await req.json()
     except Exception:
         return None
@@ -174,12 +191,12 @@ def status():
 @app.get("/api/me")
 def me(req: Request):
     u = current_user(req)
-    return me_json(u) if u else err("Not signed in", 401)
+    return me_json(u) if u else {"email": None}  # 200 either way, so signed-out visitors don't get a red error in the console
 
 @app.post("/api/signup")
 async def signup(req: Request):
     if not guard(req): return err("Bad request", 403)
-    if limited("signup:" + (req.client.host if req.client else "?"), 5, 3600): return err("Too many attempts. Try again later.", 429)
+    if limited("signup:" + client_ip(req), 5, 3600): return err("Too many attempts. Try again later.", 429)
     b = await body(req)
     if b is None: return err("Bad request")
     email, pw = str(b.get("email", "")).strip().lower(), str(b.get("password", ""))
@@ -205,7 +222,7 @@ async def login(req: Request):
     b = await body(req)
     if b is None: return err("Bad request")
     email, pw = str(b.get("email", "")).strip().lower(), str(b.get("password", ""))[:MAX_PW]
-    if limited("login:" + email, 8) or limited("loginip:" + (req.client.host if req.client else "?"), 30):
+    if limited("login:" + email, 8) or limited("loginip:" + client_ip(req), 30):
         return err("Too many attempts. Wait 15 minutes and try again.", 429)
     d = db()
     u = d.one("SELECT * FROM users WHERE email=%s", (email,))
@@ -312,9 +329,140 @@ async def delete_account(req: Request):
     resp = JSONResponse({"ok": True}); resp.delete_cookie("pr_s", path="/")
     return resp
 
+
+# ------------------------------------------------------------------ contact form
+TOPICS = {"wrong-price": "A wrong price or pack detail", "photo": "A wrong or missing photo", "product": "A product to add",
+          "account": "My account", "press": "Press or partnerships", "other": "Something else"}
+
+@app.post("/api/contact")
+async def contact(req: Request):
+    if not guard(req): return err("Bad request", 403)
+    b = await body(req)
+    if b is None: return err("Bad request")
+    if str(b.get("website", "")).strip():  # a hidden field only a bot fills in: pretend it worked
+        return {"ok": True}
+    msg = str(b.get("message", "")).strip()
+    email = str(b.get("email", "")).strip()[:254]
+    if len(msg) < 10: return err("Please tell us a little more (at least 10 characters).")
+    if len(msg) > 4000: return err("Please keep it under 4,000 characters.")
+    if email and not EMAIL.match(email): return err("That email address doesn't look right. You can also leave it blank.")
+    if limited("contact:" + client_ip(req), 5, 3600): return err("That's a lot of messages. Please try again in an hour.", 429)  # counts only messages that would be kept
+    topic = str(b.get("topic", "other"))
+    topic = topic if topic in TOPICS else "other"
+    db().q("INSERT INTO messages(created_at,topic,name,email,product,body) VALUES(%s,%s,%s,%s,%s,%s)",
+           (D.now(), topic, str(b.get("name", "")).strip()[:100], email, str(b.get("product", "")).strip()[:200], msg))
+    return {"ok": True}
+
+# ------------------------------------------------------------------ password reset (needs Postmark; see mail.py)
+RESET_MINUTES = 60
+
+@app.post("/api/forgot")
+async def forgot(req: Request):
+    if not guard(req): return err("Bad request", 403)
+    if not M.enabled(): return err("Password reset by email isn't switched on yet. Please use the contact form.", 503)
+    b = await body(req)
+    if b is None: return err("Bad request")
+    email = str(b.get("email", "")).strip().lower()[:254]
+    if limited("forgot:" + client_ip(req), 5, 3600) or limited("forgotmail:" + email, 3, 3600):
+        return err("Too many requests. Please try again in an hour.", 429)
+    u = db().one("SELECT id FROM users WHERE email=%s", (email,)) if EMAIL.match(email) else None
+    if u:
+        t = secrets.token_urlsafe(32)
+        exp = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=RESET_MINUTES)).replace(microsecond=0).isoformat()
+        db().q("DELETE FROM resets WHERE user_id=%s", (u["id"],))
+        db().q("INSERT INTO resets(token_hash,user_id,expires_at) VALUES(%s,%s,%s)", (hash_token(t), u["id"], exp))
+        M.send(email, "Reset your PantryRank password",
+               f"Someone asked to reset the password for this PantryRank account.\n\nTo choose a new one, open this link within {RESET_MINUTES} minutes:\n"
+               f"{SITE_URL}/reset.html#{t}\n\nIf it wasn't you, ignore this email. Your password won't change.\n\nPantryRank")
+    return {"ok": True}  # same answer whether or not the email has an account
+
+@app.post("/api/reset")
+async def reset(req: Request):
+    if not guard(req): return err("Bad request", 403)
+    if limited("reset:" + client_ip(req), 10, 3600): return err("Too many attempts. Please try again later.", 429)
+    b = await body(req)
+    if b is None: return err("Bad request")
+    pw = str(b.get("password", ""))
+    if len(pw) < 10: return err("Please use a password of at least 10 characters.")
+    if len(pw) > MAX_PW: return err(f"Please use a password of {MAX_PW} characters or fewer.")
+    d = db()
+    r = d.one("SELECT user_id, expires_at FROM resets WHERE token_hash=%s", (hash_token(str(b.get("token", ""))),))
+    if not r or r["expires_at"] < D.now():
+        return err("That link has expired or been used. Please ask for a new one.", 400)
+    d.q("UPDATE users SET pw_hash=%s WHERE id=%s", (ph.hash(pw), r["user_id"]))
+    d.q("DELETE FROM resets WHERE user_id=%s", (r["user_id"],))
+    d.q("DELETE FROM sessions WHERE user_id=%s", (r["user_id"],))  # sign out everywhere else
+    u = d.one("SELECT id,email,suggestions,marketing FROM users WHERE id=%s", (r["user_id"],))
+    resp = JSONResponse(me_json(u))
+    start_session(resp, req, u["id"])
+    return resp
+
+# ------------------------------------------------------------------ admin (only if ADMIN_KEY is set)
+def admin_ok(req: Request):
+    key = os.environ.get("ADMIN_KEY", "")
+    if len(key) < 16:
+        return None  # not configured: the admin area doesn't exist
+    if limited("admin:" + client_ip(req), 10, 900):
+        return False
+    given = req.headers.get("x-admin-key", "")
+    return secrets.compare_digest(given.encode(), key.encode())
+
+@app.get("/api/admin/summary")
+def admin_summary(req: Request):
+    ok = admin_ok(req)
+    if ok is None: return Response(status_code=404)
+    if not ok: return err("Wrong key", 401)
+    d = db()
+    have = {r["key"] for r in d.q("SELECT key FROM images WHERE status='ok' AND key LIKE 'p:%'")}
+    prods = D.current(d)
+    return {"users": d.one("SELECT count(*) AS n FROM users")["n"], "diary_entries": d.one("SELECT count(*) AS n FROM diary")["n"],
+            "messages_open": d.one("SELECT count(*) AS n FROM messages WHERE handled=0")["n"],
+            "products": len(prods), "with_photo": sum(1 for r in prods if "p:" + r["id"] in have),
+            "no_photo": [r["id"] for r in prods if "p:" + r["id"] not in have], "mail_on": M.enabled(),
+            "runs": d.q("SELECT started_at,finished_at,ok,held,failed,blocked FROM runs ORDER BY id DESC LIMIT 5"),
+            "stale": [r["id"] for r in prods if r["checked_at"][:10] < (dt.date.today() - dt.timedelta(days=21)).isoformat()]}
+
+@app.get("/api/admin/messages")
+def admin_messages(req: Request):
+    ok = admin_ok(req)
+    if ok is None: return Response(status_code=404)
+    if not ok: return err("Wrong key", 401)
+    return {"messages": db().q("SELECT id,created_at,topic,name,email,product,body,handled FROM messages ORDER BY handled, id DESC LIMIT 200")}
+
+@app.post("/api/admin/messages/{mid}/handled")
+def admin_handled(mid: int, req: Request):
+    ok = admin_ok(req)
+    if ok is None: return Response(status_code=404)
+    if not ok: return err("Wrong key", 401)
+    db().q("UPDATE messages SET handled=1 WHERE id=%s", (mid,))
+    return {"ok": True}
+
 # ------------------------------------------------------------------ static site
 SEC_HEADERS = {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
                "X-Frame-Options": "SAMEORIGIN", "Permissions-Policy": "camera=(), microphone=(), geolocation=()"}
+
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+       "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
+
+@app.middleware("http")
+async def headers(req: Request, call_next):
+    resp = await call_next(req)
+    for k, v in SEC_HEADERS.items():
+        resp.headers.setdefault(k, v)
+    if "text/html" in resp.headers.get("content-type", ""):
+        resp.headers.setdefault("Content-Security-Policy", CSP)
+    if req.headers.get("x-forwarded-proto") == "https":
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    if req.url.path.startswith("/api/"):
+        resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+@app.exception_handler(Exception)
+async def boom(req: Request, exc: Exception):
+    print("error:", req.method, req.url.path, repr(exc), flush=True)
+    if req.url.path.startswith("/api/"):
+        return JSONResponse({"error": "Something went wrong on our side. Please try again."}, status_code=500)
+    return PlainTextResponse("Something went wrong on our side. Please try again in a minute.", status_code=500)
 
 @app.api_route("/img/{kind}/{name}", methods=["GET", "HEAD"])
 def photo(kind: str, name: str):

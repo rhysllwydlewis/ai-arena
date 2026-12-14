@@ -87,10 +87,10 @@ def footer(r):
 <a class="flogo" href="{r}index.html" aria-label="PantryRank home">{FLEAF}<span>PantryRank</span></a>
 <div class="div"></div><div class="tag">We compare, we never sell.</div>
 <div class="aff">Some links may be affiliate links. We may earn a small commission at no extra cost to you.</div>
-<nav aria-label="Footer"><a href="{r}about.html">About</a><a href="{r}contact.html">Contact</a><a href="{r}terms.html">Terms</a><a href="{r}privacy.html">Privacy</a></nav>
+<nav aria-label="Footer"><a href="{r}about.html">About</a><a href="{r}contact.html">Contact</a><a href="{r}terms.html">Terms</a><a href="{r}privacy.html">Privacy</a><a href="{r}privacy.html#cookies">Cookies</a></nav>
 </div></footer>'''
 
-def page(path, title, desc, body, cur="", jsonld=None, search="", r=None):
+def page(path, title, desc, body, cur="", jsonld=None, search="", r=None, noindex=False):
     if r is None:
         r = "../" * path.count("/")
     ld = "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in (jsonld or []))
@@ -101,13 +101,21 @@ def page(path, title, desc, body, cur="", jsonld=None, search="", r=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
-<meta name="claude:search" content="{e(search or desc)}">
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(url)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website">
+<meta property="og:url" content="{e(url)}"><meta property="og:site_name" content="PantryRank"><meta property="og:locale" content="en_GB">
+<meta property="og:image" content="{SITE_URL}/assets/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PantryRank: what you pay for what's in the pack">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2f5d1e">
+<link rel="icon" type="image/png" sizes="32x32" href="{r}assets/img/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="{r}assets/img/favicon.svg">
+<link rel="apple-touch-icon" href="{r}assets/img/apple-touch-icon.png">
+<link rel="manifest" href="{r}site.webmanifest">
+{'<meta name="robots" content="noindex">' if noindex else ""}
 <link rel="preload" href="{r}assets/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/site.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 74 64%27%3E%3Cpath d=%27M8 58C4 34 18 10 44 6c12-2 22 0 26 2 0 22-10 44-36 49-10 2-19 2-26 1z%27 fill=%27%234b812d%27/%3E%3C/svg%3E">
 {ld}
 </head>
 <body data-root="{r}">
@@ -119,6 +127,7 @@ def page(path, title, desc, body, cur="", jsonld=None, search="", r=None):
 {footer(r)}
 {"<script>window.PR_LIVE=true</script>" if LIVE else ""}<script src="{r}assets/data.js"></script>
 <script src="{r}assets/app.js"></script>
+<script src="{r}assets/cookie.js" defer></script>
 </body>
 </html>
 '''
@@ -160,6 +169,7 @@ def bc_ld(*parts):
 # ---------------------------------------------------------------- build
 shutil.rmtree(DIST, ignore_errors=True)
 shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(DIST, "assets"))
+shutil.move(os.path.join(DIST, "assets", "site.webmanifest"), os.path.join(DIST, "site.webmanifest"))
 data_js = {"bands": [{"g": c, "word": w, "max": m if m < 1e8 else None, "range": rng} for c, w, m, rng in BANDS],
            "items": [{k: x[k] for k in ("id", "name", "brand", "shop", "packG", "pork", "price", "offer", "checked", "note", "grade", "word", "oos", "stale", "rank", "img")} | {"kg": round(x["kg"], 4), "gpp": x["gpp"]} for x in items]}
 open(os.path.join(DIST, "assets", "data.js"), "w").write("window.PR=" + json.dumps(data_js, ensure_ascii=False) + ";")
@@ -200,7 +210,14 @@ def short(x):
     b = x["brand"]
     return b if len(b) <= 13 else b[:12].rstrip() + "…"
 rep('<title>PantryRank: everyday food value, ranked and explained</title>',
-    '<title>PantryRank: everyday food value, ranked and explained</title>\n<link rel="canonical" href="' + SITE_URL + '/">\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 74 64%27%3E%3Cpath d=%27M8 58C4 34 18 10 44 6c12-2 22 0 26 2 0 22-10 44-36 49-10 2-19 2-26 1z%27 fill=%27%234b812d%27/%3E%3C/svg%3E">')
+    '<title>PantryRank: everyday food value, ranked and explained</title>\n<link rel="canonical" href="' + SITE_URL + '/">\n' +
+    f'''<meta property="og:title" content="PantryRank: everyday food value, ranked and explained"><meta property="og:type" content="website"><meta property="og:url" content="{SITE_URL}/"><meta property="og:site_name" content="PantryRank"><meta property="og:locale" content="en_GB">
+<meta property="og:image" content="{SITE_URL}/assets/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="PantryRank: what you pay for what's in the pack">
+<meta name="twitter:card" content="summary_large_image">''' + "\n" + """<meta name="theme-color" content="#2f5d1e">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">""")
 rep('content="Compare everyday food by the price of what is actually in it. Price per kg of declared ingredient, rated A to E. Sample figures.">',
     f'content="Compare UK supermarket food by the price of what is actually in it. {N} pork sausages ranked by price per kg of pork, rated A to E, with prices checked {nice_date(LATEST)}.">')
 rep('Warm, light supermarket-style design with food photography. Sample figures and fictional brands.">',
@@ -324,6 +341,7 @@ rep("// fit the 1472px desktop design", "const ALL = " + json.dumps([{"id": x["i
 rep('<datalist id="products"><option value="Sausages"><option value="Cheese"><option value="Jam"><option value="Cereal"><option value="Ready meals"></datalist>',
     '<datalist id="products"><option value="Sausages">' + "".join(f'<option value="{e(x["name"])}">' for x in items) + '<option value="Cheese"><option value="Jam"><option value="Cereal"><option value="Ready meals"></datalist>')
 h = h.replace("{name:\"", "{name:\"")
+rep("</body>", '<script src="assets/cookie.js" defer></script>\n</body>')
 if LIVE:
     rep("</body>", """<script>fetch("/api/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.email)document.querySelector(".hdr .btn").textContent="My account"}).catch(()=>{})</script>
 </body>""")
@@ -415,7 +433,7 @@ for x in items:
 <p class="gpp"><b>{x["gpp"]}g</b> of pork for every £1 you spend.</p>
 <div class="scale" aria-hidden="true">{scale}</div><div class="scale-l" aria-hidden="true">{"".join(f"<span>{c}</span>" for c, *_ in BANDS)}</div>
 <p class="actions"><a class="btn ext" href="{e(x["url"])}" rel="nofollow noopener" target="_blank">See it at {e(x["shop"])}<span class="sr"> (opens in a new tab)</span></a><a class="btn ghost" href="../compare.html#{x["id"]}">Compare</a></p>
-<p class="small">Prices change. Check the shop's page before you buy.</p>
+<p class="small">Prices change. Check the shop's page before you buy. <a href="../contact.html?topic=wrong-price&amp;product={e(x["name"])}">Report a problem with this page</a></p>
 </div></div>
 <div class="grid2 even">
 <section class="card"><h2>How we worked it out</h2>
@@ -459,7 +477,7 @@ page("diary.html", "Free food diary | PantryRank",
 <section class="card"><h2>Your choices</h2>
 <label class="sw"><span><b>Food diary</b><br><span class="small">Needed to keep your meals.</span></span><input type="checkbox" checked disabled></label>
 <label class="sw"><span><b>Personal suggestions</b><br><span class="small">Swap ideas based on your diary. Off until you turn it on.</span></span><input type="checkbox" id="sw-suggest"></label>
-<label class="sw"><span><b>Offers and news by email</b><br><span class="small">{"We don't send any emails yet. This saves your choice." if LIVE else "Saved as a choice now. Emails start when accounts launch."}</span></span><input type="checkbox" id="sw-email"></label></section>
+<label class="sw"><span><b>Offers and news by email</b><br><span class="small">{"We don't send marketing emails yet. This saves your choice." if LIVE else "Saved as a choice now. Emails start when accounts launch."}</span></span><input type="checkbox" id="sw-email"></label></section>
 <section class="card"><h2>Suggestions</h2><div id="d-suggest"></div></section></aside></div>''', cur="diary.html")
 
 # ---- changes and shrinkflation
@@ -595,27 +613,57 @@ page("about.html", "About PantryRank", "PantryRank compares everyday food by the
 <p class="small" style="margin-top:10px">The picture at the top of the home page was made with an image generator. Every other photo is a real photograph.</p></article>
 <aside class="side"><section class="card"><h2>Today</h2><p style="margin-top:8px">{N} pork sausages from {len(SHOPS)} shops: {e(", ".join(SHOPS))}.</p><p class="small" style="margin-top:10px">Not yet covered: Aldi, Lidl and Asda. Their websites didn't give us full prices and ingredient figures we could read reliably.</p><p style="margin-top:14px"><a class="btn" href="sausages.html">See all {N} ranked</a></p></section>
 {f'<section class="card"><h2>Aisle photos</h2><p class="small" style="margin-top:6px">Real photographs from Unsplash, used under the Unsplash License.</p>{credits_list}</section>' if AIMG else ""}</aside></div>''', cur="about.html")
-page("contact.html", "Contact PantryRank", "Spotted a wrong price or percentage? Tell us.",
+MAIL = os.environ.get("MAIL") == "1"
+page("contact.html", "Contact PantryRank", "Spotted a wrong price or pack detail? Tell us and we'll check it.",
      f'''{crumbs("", ("", "Contact"))}<h1>Contact</h1><p class="lede">Spotted a wrong price, pack size or percentage? We want to know. The pack always wins over a shop's web page.</p>
-<div class="grid2 even"><section class="card prose"><h2>Get in touch</h2><p class="note">Contact details will be added before launch.</p></section>
-<section class="card prose"><h2>What helps us check</h2><ul><li>The product name and the shop.</li><li>What the pack or the shop's page says: price, pack size or pork %.</li><li>The date you saw it.</li><li>A photo of the label, if you have one.</li></ul></section></div>''')
+<div class="grid2 even"><section class="card"><h2>Send us a message</h2>
+<form id="f-contact" class="kvform" novalidate>
+<label>What is it about?<select name="topic"><option value="wrong-price">A wrong price or pack detail</option><option value="photo">A wrong or missing photo</option><option value="product">A product to add</option><option value="account">My account</option><option value="press">Press or partnerships</option><option value="other">Something else</option></select></label>
+<label>Product or page (optional)<input type="text" name="product" maxlength="200" autocomplete="off"></label>
+<label>Your message<textarea name="message" rows="6" maxlength="4000" required></textarea></label>
+<label>Your name (optional)<input type="text" name="name" maxlength="100" autocomplete="name"></label>
+<label>Your email (optional, only if you'd like a reply)<input type="email" name="email" maxlength="254" autocomplete="email"></label>
+<label class="hp" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+<button class="btn" type="submit" style="margin-top:6px">Send message</button><p class="small" id="m-contact" role="status"></p></form>
+<div id="contact-done" hidden><p><b>Thanks, that's sent.</b></p><p class="small" style="margin-top:6px">We read every message. If you left an email address we may use it to reply about this message only, as set out in our <a href="privacy.html">privacy notice</a>.</p></div>
+</section>
+<section class="card prose"><h2>What helps us check</h2><ul><li>The product name and the shop.</li><li>What the pack or the shop's page says: price, pack size or pork %.</li><li>The date you saw it.</li></ul>
+<p class="small" style="margin-top:12px">Please don't send passwords or payment details.</p></section></div>''')
 page("terms.html", "Terms of use | PantryRank", "Terms of use for PantryRank.",
-     f'''{crumbs("", ("", "Terms"))}<h1>Terms of use</h1><div class="withside"><article class="card prose"><p class="note">Draft for review before launch. Not legal advice.</p>
-<h2 style="margin-top:16px">Information only</h2><p>Prices, pack sizes and ingredient percentages come from shops' websites and product labels on the dates shown. They can change at any time. Always check the pack and the shop before you buy.</p>
+     f'''{crumbs("", ("", "Terms"))}<h1>Terms of use</h1><div class="withside"><article class="card prose">
+<h2>Information only</h2><p>Prices, pack sizes and ingredient percentages come from shops' websites and product labels on the dates shown. They can change at any time. Always check the pack and the shop before you buy.</p>
 <h2 style="margin-top:16px">Grades</h2><p>Grades are our calculation of value for money on the main ingredient. They aren't a judgement of taste, quality, safety, welfare or health.</p>
 <h2 style="margin-top:16px">Links</h2><p>Links to shops may be affiliate links. We're not responsible for other websites.</p>
-<h2 style="margin-top:16px">Trade marks</h2><p>Product and shop names belong to their owners. We use them only to identify products. We're not linked to or endorsed by any shop or brand.</p></article>
-<aside class="side"><section class="card"><h2>In short</h2><ul class="short"><li>Prices and labels change. Check before you buy.</li><li>Grades are about value for money only.</li><li>We're independent of every shop and brand.</li></ul><p class="small" style="margin-top:12px">Last updated {nice_date(LATEST)}.</p></section></aside></div>''')
-LIVE_PRIV = ("""<h2 style="margin-top:16px">What we keep</h2><p>If you create an account we keep your email, a scrambled copy of your password, your choices and the diary entries you add. Keeping your diary is the reason for the account, so you agree to it when you sign up. Personal suggestions and emails are separate choices, off unless you tick them. We don't send any emails yet.</p>
-<p>We use one cookie to keep you signed in. We don't use advertising or tracking cookies. Our servers are in the EU.</p>
-<p>You can download everything we hold about you, or delete your account and diary straight away, from your account page.</p>
+<h2 style="margin-top:16px">Accounts</h2><p>An account is free. Keep your password private. You can delete your account and diary at any time from your account page. We may close an account that is used to attack or overload the site.</p>
+<h2 style="margin-top:16px">Using the site</h2><p>You're welcome to use PantryRank for your own shopping and to share links to it. Please don't copy the site wholesale, overload it, or try to get into other people's accounts. If you quote our figures, please link back to us.</p>
+<h2 style="margin-top:16px">Photos and data</h2><p>Pack photos come from Open Food Facts contributors under a Creative Commons Attribution ShareAlike licence, and aisle photos come from Unsplash. Each is credited on the page where it appears. Pack data comes from shops' websites and labels.</p>
+<h2 style="margin-top:16px">Trade marks</h2><p>Product and shop names belong to their owners. We use them only to identify products. We're not linked to or endorsed by any shop or brand.</p>
+<h2 style="margin-top:16px">Our responsibility</h2><p>We take care to get the figures right and we correct mistakes when we find them, but we can't promise the site is always accurate, up to date or available. We're not responsible for losses that come from relying on it, such as paying more than a price shown here. Nothing in these terms limits anything the law doesn't allow us to limit, including your statutory rights as a consumer.</p>
+<h2 style="margin-top:16px">Changes and law</h2><p>We may update these terms, and the date below will change when we do. They are governed by the law of England and Wales.</p>
+<h2 style="margin-top:16px">Contact</h2><p>Use the <a href="contact.html">contact form</a>.</p></article>
+<aside class="side"><section class="card"><h2>In short</h2><ul class="short"><li>Prices and labels change. Check before you buy.</li><li>Grades are about value for money only.</li><li>We're independent of every shop and brand.</li></ul><p class="small" style="margin-top:12px">Last updated 14 December 2026.</p></section></aside></div>''')
+EMAIL_LINE = ("Password-reset emails are sent through Postmark, an email delivery service. We don't send marketing emails yet." if MAIL else "We don't send any emails yet.")
+LIVE_PRIV = (f"""<h2 style="margin-top:16px">Who runs this site</h2><p>PantryRank is run by an individual in the UK. For anything about your data, use the <a href="contact.html?topic=account">contact form</a>.</p>
+<h2 style="margin-top:16px">What we keep</h2>
+<p><b>If you create an account:</b> your email, a scrambled copy of your password, your choices and the diary entries you add. Keeping your diary is the reason for the account, so you agree to it when you sign up. Personal suggestions and emails are separate choices, off unless you tick them. {EMAIL_LINE}</p>
+<p><b>If you send us a message:</b> what you write, plus your name and email if you give them. We use it to check what you've told us and to reply. We delete messages 12 months after we've dealt with them.</p>
+<p><b>Server logs:</b> our hosting provider, Railway, keeps standard logs of requests, including IP addresses, for security and fixing faults. Our servers are in the EU.</p>
+<p>We don't use analytics, advertising or tracking tools, and we don't sell or share your data.</p>
+<h2 style="margin-top:16px" id="cookies">Cookies</h2>
+<table class="ck-table"><thead><tr><th>Name</th><th>What it does</th><th>Lasts</th></tr></thead><tbody>
+<tr><td><code>pr_s</code></td><td>Keeps you signed in. Only set if you sign in or create an account. Essential, so it needs no consent.</td><td>60 days, or until you sign out</td></tr></tbody></table>
+<p class="small" style="margin-top:8px">Your browser also stores your diary and the "OK" on the cookie notice in its own local storage when you use them. They never leave your device.</p>
+<h2 style="margin-top:16px">Your rights</h2><p>You can download everything we hold about you, or delete your account and diary straight away, from your <a href="account.html">account page</a>. You can also ask us to correct or delete a message you sent. If you're unhappy with how we've handled your data, you can complain to the Information Commissioner's Office (<a href="https://ico.org.uk" rel="noopener">ico.org.uk</a>).</p>
 <h2 style="margin-top:16px">Without an account</h2><p>The food diary is saved only in your own browser. We don't receive it.</p>""" if LIVE else
-"""<h2 style="margin-top:16px">Right now</h2><p>This site doesn't use cookies or tracking. The food diary is saved only in your own browser, on your own device. We don't receive it.</p>""")
+"""<h2 style="margin-top:16px">Right now</h2><p>This site doesn't use cookies or tracking. The food diary is saved only in your own browser, on your own device. We don't receive it.</p><span id="cookies"></span>""")
 page("privacy.html", "Privacy | PantryRank", "How PantryRank handles your data.",
-     f'''{crumbs("", ("", "Privacy"))}<h1>Privacy</h1><div class="withside"><article class="card prose"><p class="note">Draft for review before launch. Not legal advice.</p>
+     f'''{crumbs("", ("", "Privacy"))}<h1>Privacy</h1><div class="withside"><article class="card prose">
 {LIVE_PRIV}
 {"" if LIVE else '<h2 style="margin-top:16px">When accounts launch</h2><ul><li>Keeping your diary on our servers will be its own switch, explained before you turn it on.</li><li>Personal suggestions will be a separate switch, off by default.</li><li>Offers and news by email will be a separate switch, off by default.</li><li>You will be able to download or delete your data at any time.</li></ul>'}</article>
-<aside class="side"><section class="card"><h2>In short</h2><ul class="short">{"<li>An account keeps your email, password (scrambled), choices and diary.</li><li>One cookie keeps you signed in. No tracking or ads.</li><li>Download or delete everything from your account page.</li>" if LIVE else "<li>No cookies or tracking.</li><li>Your diary stays in your browser.</li>"}</ul><p class="small" style="margin-top:12px">Last updated {nice_date(LATEST)}.</p></section></aside></div>''')
+<aside class="side"><section class="card"><h2>In short</h2><ul class="short">{"<li>An account keeps your email, password (scrambled), choices and diary.</li><li>One essential cookie keeps you signed in. No tracking or ads.</li><li>Messages you send us are deleted 12 months after we deal with them.</li><li>Download or delete everything from your account page.</li>" if LIVE else "<li>No cookies or tracking.</li><li>Your diary stays in your browser.</li>"}</ul><p class="small" style="margin-top:12px">Last updated 14 December 2026.</p></section></aside></div>''')
+FORGOT = ('''<details class="forgot"><summary>Forgotten your password?</summary><form id="f-forgot" class="kvform"><label>Email<input type="email" name="email" autocomplete="email" required></label>
+<button class="btn ghost" type="submit">Email me a reset link</button><p class="small" id="m-forgot" role="status"></p></form></details>''' if MAIL else
+ '''<p class="small" style="margin-top:10px">Forgotten your password? <a href="contact.html?topic=account">Send us a message</a> and we'll help.</p>''')
 if LIVE:
     page("account.html", "Your account | PantryRank", "Create a free PantryRank account or sign in.",
      f'''{crumbs("", ("", "Account"))}<h1 id="acc-h">Your free account</h1>
@@ -625,14 +673,14 @@ if LIVE:
 <label>Password (10 characters or more)<span class="reveal-wrap"><input type="password" name="password" autocomplete="new-password" minlength="10" maxlength="200" required><button type="button" class="reveal" aria-label="Show password">Show</button></span></label>
 <label class="sw"><span><b>Keep my food diary in my account</b><br><span class="small">Needed for an account. You can delete it all at any time.</span></span><input type="checkbox" name="diary" required></label>
 <label class="sw"><span><b>Personal suggestions</b><br><span class="small">Swap ideas based on your diary.</span></span><input type="checkbox" name="suggestions"></label>
-<label class="sw"><span><b>Offers and news by email</b><br><span class="small">Off unless you turn it on. We don't send any emails yet.</span></span><input type="checkbox" name="marketing"></label>
+<label class="sw"><span><b>Offers and news by email</b><br><span class="small">Off unless you turn it on. We don't send marketing emails yet.</span></span><input type="checkbox" name="marketing"></label>
 <button class="btn" type="submit" style="margin-top:12px">Create free account</button><p class="small" id="m-signup" role="status"></p></form>
 <p class="small" style="margin-top:10px">By creating an account you agree to the <a href="terms.html">terms</a>. See how we use your data in our <a href="privacy.html">privacy notice</a>.</p></section>
 <section class="card" id="signin"><h2>Sign in</h2>
 <form id="f-login" class="kvform"><label>Email<input type="email" name="email" autocomplete="email" required></label>
 <label>Password<span class="reveal-wrap"><input type="password" name="password" autocomplete="current-password" required><button type="button" class="reveal" aria-label="Show password">Show</button></span></label>
 <button class="btn" type="submit" style="margin-top:12px">Sign in</button><p class="small" id="m-login" role="status"></p></form>
-<p class="small" style="margin-top:10px">Forgotten your password? Password reset by email isn't set up yet. <a href="contact.html">Contact us</a>.</p></section></div>
+{FORGOT}</section></div>
 <div id="acc-in" hidden class="grid2">
 <section class="card"><h2>Signed in as <span id="acc-email"></span></h2>
 <label class="sw"><span><b>Food diary in my account</b><br><span class="small">On while you have an account.</span></span><input type="checkbox" checked disabled></label>
@@ -647,12 +695,38 @@ else:
      f'''{crumbs("", ("", "Account"))}<h1>Free accounts are coming</h1><p class="lede">Accounts will let you keep your food diary across devices and save comparisons.</p>
 <section class="card"><p>Until then, the <a href="diary.html">food diary</a> works now and stays in this browser. The <a href="sausages.html">rankings</a> and <a href="compare.html">compare</a> need no account.</p></section>''')
 
+if LIVE and MAIL:
+    page("reset.html", "Choose a new password | PantryRank", "Choose a new PantryRank password.",
+         '''<h1>Choose a new password</h1><section class="card" style="max-width:520px"><form id="f-reset" class="kvform">
+<label>New password (10 characters or more)<span class="reveal-wrap"><input type="password" name="password" autocomplete="new-password" minlength="10" maxlength="200" required><button type="button" class="reveal" aria-label="Show password">Show</button></span></label>
+<button class="btn" type="submit">Save new password</button></form><p class="small" id="m-reset" role="status"></p></section>''', noindex=True)
+    PAGES.remove("reset.html")
+if LIVE:
+    page("admin.html", "Admin | PantryRank", "Admin.", '''<h1>Admin</h1>
+<section class="card" id="a-login" style="max-width:520px"><form id="a-form" class="kvform"><label>Admin key<input type="password" id="a-key" autocomplete="off" required></label><button class="btn" type="submit">Open</button><p class="small err" id="a-err" role="status"></p></form></section>
+<div id="a-main" hidden><section class="card"><h2>Overview</h2><div id="a-sum"></div></section><section class="card"><h2>Messages</h2><div id="a-msgs"></div></section></div>
+<script>
+(function(){
+var key="",$=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+function get(path,opt){opt=opt||{};opt.headers={"X-Admin-Key":key};return fetch(path,opt).then(function(r){if(!r.ok)throw new Error(r.status==404?"Admin isn't switched on.":"That key isn't right.");return r.json()})}
+function load(){Promise.all([get("/api/admin/summary"),get("/api/admin/messages")]).then(function(v){
+var s=v[0],m=v[1].messages;$("#a-login").hidden=true;$("#a-main").hidden=false;
+$("#a-sum").innerHTML="<dl class='kv'><dt>Accounts</dt><dd>"+s.users+"</dd><dt>Diary entries</dt><dd>"+s.diary_entries+"</dd><dt>Products</dt><dd>"+s.products+"</dd><dt>With a pack photo</dt><dd>"+s.with_photo+" of "+s.products+"</dd><dt>Email (Postmark)</dt><dd>"+(s.mail_on?"on":"off")+"</dd><dt>Prices over 21 days old</dt><dd>"+(s.stale.length?esc(s.stale.join(", ")):"none")+"</dd><dt>Last engine run</dt><dd>"+(s.runs[0]?esc(s.runs[0].started_at)+" (ok "+s.runs[0].ok+", held "+s.runs[0].held+", failed "+s.runs[0].failed+", blocked "+s.runs[0].blocked+")":"none yet")+"</dd></dl>"+(s.no_photo.length?"<p class='small' style='margin-top:10px'>No photo yet: "+esc(s.no_photo.join(", "))+"</p>":"");
+$("#a-msgs").innerHTML=m.length?m.map(function(x){return "<article class='card' style='margin-top:10px"+(x.handled?";opacity:.55":"")+"'><p class='small'>"+esc(x.created_at)+" · "+esc(x.topic)+(x.product?" · "+esc(x.product):"")+"</p><p style='white-space:pre-wrap;margin-top:6px'>"+esc(x.body)+"</p><p class='small' style='margin-top:6px'>"+esc(x.name||"No name")+" · "+(x.email?"<a href='mailto:"+esc(x.email)+"'>"+esc(x.email)+"</a>":"no email")+"</p>"+(x.handled?"":"<button class='btn ghost' data-h='"+x.id+"' style='margin-top:8px'>Mark as dealt with</button>")+"</article>"}).join(""):"<p class='small'>No messages yet.</p>";
+}).catch(function(e){$("#a-err").textContent=e.message})}
+$("#a-form").addEventListener("submit",function(e){e.preventDefault();key=$("#a-key").value;load()});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-h]");if(!b)return;get("/api/admin/messages/"+b.dataset.h+"/handled",{method:"POST"}).then(load)});
+})();
+</script>''', noindex=True)
+    PAGES.remove("admin.html")
+
 # ---- 404, robots, sitemap
 R404 = "/" if LIVE else ""  # the live app serves 404.html at any depth, so its links must start at the site root
 page("404.html", "Page not found | PantryRank", "Page not found.",
      f'<h1>We couldn\'t find that page</h1><section class="card"><p><a href="{R404}index.html">Go to the home page</a> or <a href="{R404}sausages.html">see the sausage rankings</a>.</p></section>', r=R404)
 PAGES.remove("404.html")
-open(os.path.join(DIST, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+open(os.path.join(DIST, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nSitemap: {SITE_URL}/sitemap.xml\n")
 open(os.path.join(DIST, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     "".join(f"  <url><loc>{SITE_URL}/{p.replace('index.html', '')}</loc><lastmod>{LATEST}</lastmod></url>\n" for p in sorted(PAGES)) + "</urlset>\n")
 print(f"Built {len(PAGES)} pages into dist/ ({N} products, bands A-E: " +

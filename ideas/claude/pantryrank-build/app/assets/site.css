@@ -298,3 +298,11 @@ table.rank{table-layout:fixed}
 .m-only{display:none}@media (max-width:899px){.m-only{display:block;margin-top:4px}}
 .bestof{display:inline-block;align-self:flex-start;margin-top:12px;background:var(--green);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
 @media (max-width:349px){.nav a:last-child{display:none}}
+
+/* contact, reset, admin */
+.kvform textarea,.kvform input[type=text],.kvform select{border:1.5px solid #cfc6ba;border-radius:6px;padding:10px 12px;font-size:16px;background:#fff;width:100%;min-height:46px}
+.kvform textarea{min-height:140px;resize:vertical;line-height:1.45}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.forgot{margin-top:14px;font-size:15px}.forgot summary{cursor:pointer;color:var(--green);font-weight:600;padding:6px 0}.forgot form{margin-top:8px}
+.ck-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}.ck-table th,.ck-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.ck-table code{background:#f1e9de;padding:1px 6px;border-radius:4px}
+@media (max-width:600px){.ck-table th:nth-child(3),.ck-table td:nth-child(3){display:none}}

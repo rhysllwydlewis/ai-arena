@@ -60,7 +60,7 @@ with TestClient(web.app) as c:
     os.environ["ADMIN_KEY"] = "k" * 24
     assert c.get("/api/admin/summary").status_code == 401 and c.get("/api/admin/summary", headers={"X-Admin-Key": "wrong"}).status_code == 401
     sm = c.get("/api/admin/summary", headers={"X-Admin-Key": "k" * 24}).json()
-    assert sm["products"] == 26 and sm["messages_open"] == 5 and sm["mail_on"] is False, sm
+    assert sm["products"] == 113 and sm["by_aisle"]["jam"] == 24 and sm["messages_open"] == 5 and sm["mail_on"] is False, sm
     ms = c.get("/api/admin/messages", headers={"X-Admin-Key": "k" * 24}).json()["messages"]
     assert len(ms) == 5 and c.post(f"/api/admin/messages/{ms[0]['id']}/handled", headers={"X-Admin-Key": "k" * 24}).json()["ok"]
     assert c.get("/api/admin/summary", headers={"X-Admin-Key": "k" * 24}).json()["messages_open"] == 4

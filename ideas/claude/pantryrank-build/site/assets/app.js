@@ -18,7 +18,9 @@ if (table) {
   const tbody = $("tbody", table);
   const rows = $$("tr", tbody);
   const sortSel = $("#sort"), hide = $("#hideoos");
-  const keyOf = {gpp: r => -+r.dataset.gpp, shelf: r => +r.dataset.shelf, pork: r => -+r.dataset.pork};
+  const thing = table.dataset.thing || "pork sausages", one = table.dataset.one || "sausage";
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const keyOf = {gpp: r => -+r.dataset.gpp, shelf: r => +r.dataset.shelf, pct: r => -+r.dataset.pct};
   const params = new URLSearchParams(location.search);
   const want = (params.get("shop") || "").split(",").filter(Boolean);
   $$(".chip[data-shop]").forEach(b => b.setAttribute("aria-pressed", want.includes(b.dataset.shop) ? "true" : "false"));
@@ -36,8 +38,8 @@ if (table) {
       r.hidden = !show; if (show) n++;
       tbody.appendChild(r);
     });
-    $("#t1t").textContent = q ? `Matches for "${q}"` : on.length ? "Pork sausages at " + on.join(", ").replace(/, ([^,]*)$/, " and $1") : "All pork sausages";
-    $("#count").textContent = n + (n === 1 ? " sausage" : " sausages");
+    $("#t1t").textContent = q ? `Matches for "${q}"` : on.length ? cap(thing) + " at " + on.join(", ").replace(/, ([^,]*)$/, " and $1") : "All " + thing;
+    $("#count").textContent = n + " " + (n === 1 ? one : (thing.split(" ").pop()));
     if (save) {
       const p = new URLSearchParams();
       if (on.length) p.set("shop", on.join(","));

@@ -308,3 +308,7 @@ table.rank{table-layout:fixed}
 @media (max-width:600px){.ck-table th:nth-child(3),.ck-table td:nth-child(3){display:none}}
 h2.h3{font-size:20px;font-weight:700;line-height:1.25;margin-bottom:6px}
 
+.th.xl.ph svg{width:62%;max-width:150px;height:auto}
+.th.xl.ph{aspect-ratio:4/3}
+@media (max-width:899px){.th.xl.ph{aspect-ratio:auto;max-width:200px}.th.xl.ph svg{width:90px}}
+.rank.nopct th.c-pork,.rank.nopct td.c-pork{display:none}

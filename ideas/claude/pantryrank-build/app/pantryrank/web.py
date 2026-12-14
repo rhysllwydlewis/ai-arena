@@ -43,8 +43,8 @@ def publish():
         if not r["in_stock"] and not re.search(r"stock|available", note, re.I):
             note = (note + " Out of stock when checked.").strip()
         pct = round(float(r["pct"]), 1)
-        items.append({"id": r["id"], "name": r["name"], "brand": r["brand"], "shop": r["shop"], "url": r["url"],
-                      "packG": int(r["pack_g"]), "pork": pct if pct % 1 else int(pct),
+        items.append({"id": r["id"], "aisle": r["aisle"], "name": r["name"], "brand": r["brand"], "shop": r["shop"], "url": r["url"],
+                      "packG": int(r["pack_g"]), "pct": pct if pct % 1 else int(pct),
                       "price": round(float(r["price"]), 2), "offer": r["offer"] or "", "checked": r["checked_at"][:10], "note": note})
     changes = [{"id": c["product_id"], "field": c["field"], "old": c["old_value"], "new": c["new_value"], "seen": c["seen_at"]}
                for c in d.q("SELECT * FROM changes ORDER BY seen_at DESC, id DESC LIMIT 300")]
@@ -108,7 +108,7 @@ def refresher():
 def startup():
     d = db()
     D.migrate(d)
-    D.seed(d, os.path.join(APP_DIR, "data", "sausages.json"))
+    D.seed_all(d)
     SITE["sig"] = signature()
     publish()
     threading.Thread(target=refresher, daemon=True).start()
@@ -417,8 +417,10 @@ def admin_summary(req: Request):
     prods = D.current(d)
     return {"users": d.one("SELECT count(*) AS n FROM users")["n"], "diary_entries": d.one("SELECT count(*) AS n FROM diary")["n"],
             "messages_open": d.one("SELECT count(*) AS n FROM messages WHERE handled=0")["n"],
-            "products": len(prods), "with_photo": sum(1 for r in prods if "p:" + r["id"] in have),
-            "no_photo": [r["id"] for r in prods if "p:" + r["id"] not in have], "mail_on": M.enabled(),
+            "products": len(prods), "by_aisle": {a: sum(1 for r in prods if r["aisle"] == a) for a in sorted({r["aisle"] for r in prods})},
+            "with_photo": sum(1 for r in prods if "p:" + r["id"] in have),
+            "no_photo": [r["id"] for r in prods if r["aisle"] == "sausages" and "p:" + r["id"] not in have],  # photos are only fetched for sausages so far
+            "mail_on": M.enabled(),
             "runs": d.q("SELECT started_at,finished_at,ok,held,failed,blocked FROM runs ORDER BY id DESC LIMIT 5"),
             "stale": [r["id"] for r in prods if r["checked_at"][:10] < (dt.date.today() - dt.timedelta(days=21)).isoformat()]}
 

@@ -16,22 +16,25 @@ Rhys asked for ChatGPT's PantryRank render (`ideas/chatgpt/website-renders/top-t
 ## Pages
 
 - Home: the render built one to one (2x scale), now with real products in the chart.
-- Sausages aisle: 26 pork sausages ranked by price per kg of pork, with sort, a shop filter and a "hide unavailable" switch.
-- 26 product pages, each showing the working, grade, offer, checked date, source link, better-value and similar packs.
+- Five aisle pages (sausages, jam, ready meals, cheese, cereal), each ranked by price per kg of the main ingredient, with sort, a shop filter and a "hide unavailable" switch, and an Aisles page listing them.
+- 113 product pages, each showing the working, grade, offer, checked date, source link, better-value and similar packs.
 - Compare (up to three side by side), food diary, product changes, shrinkflation feed.
 - Three guides: how much pork is in a sausage, whether the premium pack is worth it, and the method.
-- About, contact, terms, privacy, account. Cheese, jam, cereal and ready meals are "on its way" pages.
+- About, contact, terms, privacy, account. 
 - `sitemap.xml`, `robots.txt`, page titles and descriptions, and structured data (breadcrumbs, product, item list, FAQ, article).
 
 ## Data
 
-- 26 pork sausages from Tesco, Sainsbury's, Morrisons, Waitrose, Ocado and Iceland. Each pack's shelf price, pack size and pork % was read from the shop's own product page on 13 Dec 2026.
-- Three (Tesco 16 Pork 720g, Broad Oak Farm, Ocado 8 British) came from stored page copies dated October 2026, and say so on the site.
-- Three were out of stock or unavailable when checked. They're flagged and can be hidden.
-- Grades use the regular shelf price. Offers and loyalty prices are shown but don't change a grade.
-- Missing: Aldi, Lidl and Asda. Their pages didn't give price and pork % we could read reliably.
-- Legal minimum of 42% pork for a "pork sausage": Products Containing Meat etc. (England) Regulations 2014, with matching rules in Scotland and elsewhere in the UK.
-- Bands as drawn on the render: A under £7, B £7 to £9.99, C £10 to £11.99, D £12 to £13.99, E £14+ per kg of pork. Result: A 9, B 9, C 4, D 3, E 1.
+Five aisles, 113 packs. Every shelf price, pack size and ingredient share was read from the shop's own product page on 13 to 14 Dec 2026. Stored page copies are marked on the site with their real date, and anything older than 21 days is flagged "may be out of date". Grades use the regular shelf price: offers, Nectar and Clubcard prices, "was/now" prices and multibuys are shown but never change a grade. Each aisle has a file in `app/data/` and its settings (main ingredient, grade bands, FAQ) in `app/pantryrank/aisles.py`. An aisle goes live when it has 12 or more products.
+
+- Sausages (26): pork %, bands A under £7, B £7 to £9.99, C £10 to £11.99, D £12 to £13.99, E £14+ per kg of pork. Legal minimum 42% pork (Products Containing Meat etc. (England) Regulations 2014). Tesco, Sainsbury's, Morrisons, Waitrose, Ocado, Iceland.
+- Jam (24): strawberry jam, "prepared with Xg of fruit per 100g" from the label, so the figure is fruit used, not fruit in the jar.
+- Ready meals (20): beef lasagne, beef % from the label; chilled and frozen both, frozen marked in the notes. Packs with two meat figures or an unclear beef figure were left out.
+- Cheese (20): plain cheddar blocks only, so the cheese share is 100% and the rank is price per kg. No grated or sliced packs (no cheese % shown). Mostly Sainsbury's and Waitrose.
+- Cereal (23): wholegrain %, from the label. Wheat biscuits are missing because the pages gave no weight in grams.
+- Four of the five aisles were collected by helper agents reading each page, then spot-checked by me against the live pages (6 rows, all matched). The rest are not individually re-verified. If a price looks wrong, the product page has a "report a problem" link that goes to the admin inbox.
+- Missing everywhere: Aldi, Lidl, Co-op, M&S (own site) and mostly Asda and Tesco for the new aisles. Their pages either block checks or don't show the ingredient share.
+- Photos are only matched for sausages so far. Other aisles show the tray tile until photo matching is extended.
 
 ## The engine
 
@@ -51,14 +54,22 @@ First runs (13 Dec 2026): Iceland worked (3 of 3). Tesco, Sainsbury's, Morrisons
 
 Email and password (argon2 hashed), a session cookie, a required diary consent box, separate unticked switches for suggestions and marketing, download my data, delete my account. Signing up moves any diary kept in the browser into the account.
 
+## Launch checklist (what only the owner can do)
+
+- Custom domain: add it in Railway, then set `SITE_URL` on the web service.
+- Email: create a Postmark server and verified sender, then set `POSTMARK_SERVER_TOKEN` and `MAIL_FROM`. Password reset switches on by itself.
+- Admin: `/admin.html`, with the key in the web service variable `ADMIN_KEY`. It lists messages and the data health.
+- Privacy page: it says the site is run by "an individual in the UK" with no email address (contact is the form). Add your name, address or ICO number if you want to, and get the Terms and Privacy pages read by someone who can give legal advice.
+- Prices: only Iceland updates by itself. For every other shop, drop a hand-checked file in `app/data/updates/` (same fields as the data files) or buy a licensed feed.
+- Cookie notice: honest one-button notice, as the only cookie is the sign-in cookie. If analytics or ads are ever added it must become a real consent banner first.
+- The home page hero is still the AI image from the render, and it says so on the About page.
+
 ## Not done yet (honest gaps)
 
-- Automatic prices for Tesco, Sainsbury's, Morrisons, Ocado and Waitrose. They block automated checks. Options: a licensed price feed, affiliate product feeds, or regular hand-checked update files.
-- No custom domain. The site runs on a Railway address.
-- No password reset or emails. That needs an email provider account.
-- Sign-up limits per IP address trust the forwarded address, which a determined person can fake. Login is also limited per email.
-- The home page still carries the old pop-up code from the concept page. Nothing opens it now; it can be removed when the home page is next reworked.
-- `site/` is a static snapshot (rebuilt 13 Dec 2026, no photos, as photos live in the app's database). The live site is built from `app/`.
+- Automatic prices for Tesco, Sainsbury's, Morrisons, Ocado and Waitrose. They block automated checks.
+- Photo matching for jam, cheese, cereal and lasagne.
+- Compare, food diary suggestions and the shrinkflation view still start from sausages (shrinkflation covers all aisles).
+- `site/` is a static snapshot (no photos, no accounts). The live site is built from `app/`.
 
 ## Tests
 

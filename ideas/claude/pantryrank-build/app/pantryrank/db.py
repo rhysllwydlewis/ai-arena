@@ -102,23 +102,33 @@ def migrate(db):
                 db.q(f"ALTER TABLE {table} ALTER COLUMN {col} TYPE DOUBLE PRECISION USING round({col}::numeric, 2)")
 
 
-def seed(db, path):
+def seed(db, path, aisle="sausages", ingredient="pork"):
     """Load the hand-checked products once. Never overwrites engine data."""
     items = json.load(open(path))
     for x in items:
         if db.one("SELECT id FROM products WHERE id=%s", (x["id"],)):
             continue
-        db.q("INSERT INTO products(id,name,brand,shop,url) VALUES(%s,%s,%s,%s,%s)",
-             (x["id"], x["name"], x["brand"], x["shop"], x["url"]))
+        pct = x["pct"] if "pct" in x else x["pork"]
+        db.q("INSERT INTO products(id,aisle,name,brand,shop,url,ingredient) VALUES(%s,%s,%s,%s,%s,%s,%s)",
+             (x["id"], aisle, x["name"], x["brand"], x["shop"], x["url"], ingredient))
         in_stock = 0 if ("out of stock" in x["note"].lower() or "not available" in x["note"].lower()) else 1
         db.q("""INSERT INTO snapshots(product_id,checked_at,price,pack_g,pct,offer,in_stock,source,status,note)
                 VALUES(%s,%s,%s,%s,%s,%s,%s,'manual','ok',%s)""",
-             (x["id"], x["checked"] + "T12:00:00+00:00", x["price"], x["packG"], x["pork"], x["offer"], in_stock, x["note"]))
+             (x["id"], x["checked"] + "T12:00:00+00:00", x["price"], x["packG"], pct, x["offer"], in_stock, x["note"]))
+
+
+def seed_all(db):
+    """Every aisle that has a data file."""
+    from . import aisles as A
+    for slug, a in A.AISLES.items():
+        path = os.path.join(A.DATA, a["file"])
+        if os.path.exists(path):
+            seed(db, path, slug, a["ingredient"])
 
 
 def current(db):
     """Latest published (status ok) values for every active product."""
-    rows = db.q("""SELECT p.id,p.name,p.brand,p.shop,p.url,s.checked_at,s.price,s.pack_g,s.pct,s.offer,s.in_stock,s.source,s.note
+    rows = db.q("""SELECT p.id,p.aisle,p.name,p.brand,p.shop,p.url,s.checked_at,s.price,s.pack_g,s.pct,s.offer,s.in_stock,s.source,s.note
         FROM products p JOIN snapshots s ON s.id=(SELECT s2.id FROM snapshots s2 WHERE s2.product_id=p.id AND s2.status='ok'
         ORDER BY s2.checked_at DESC, s2.id DESC LIMIT 1) WHERE p.active=1""")
     return rows

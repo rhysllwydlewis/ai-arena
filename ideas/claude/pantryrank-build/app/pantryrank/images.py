@@ -272,7 +272,7 @@ def aisle_photos(db, client, cfg, force=False, log=print):
 
 def product_photos(db, off, cfg, force=False, only=None, log=print):
     pins, blocks = cfg.get("pin") or {}, cfg.get("block") or {}
-    prods = {r["id"]: r for r in D.current(db)}
+    prods = {r["id"]: r for r in D.current(db) if r["aisle"] == "sausages"}  # the matcher only knows sausage names
     pool_cache = {}
     tally = {"ok": 0, "none": 0, "error": 0, "skipped": 0}
     for pid, row in prods.items():

@@ -42,7 +42,7 @@ class C4:
 assert Robots(C4()).allowed("https://x.example/p/1")[0] is True
 print("robots ok")
 # hand-checked updates: bad lines are skipped, good ones land and log a change
-d = D.DB(); D.migrate(d); D.seed(d, "data/sausages.json")
+d = D.DB(); D.migrate(d); D.seed_all(d)
 os.makedirs("data/updates", exist_ok=True)
 import_updates(d)  # the real hand-checked files first, so they don't count in the test below
 with open("data/updates/_t1.json", "w") as fh:
@@ -64,6 +64,6 @@ finally:
 E.AUTO_SHOPS = set()
 t = E.run()
 r = D.DB().one("SELECT * FROM runs ORDER BY id DESC LIMIT 1")
-assert r["finished_at"] and "manual-only 26" in r["detail"], r
+assert r["finished_at"] and "manual-only 113" in r["detail"], r
 print("run ok", t)
 print("BAD", bad)

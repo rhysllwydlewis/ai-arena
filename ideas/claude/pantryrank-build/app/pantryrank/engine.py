@@ -13,7 +13,7 @@ Run: python -m pantryrank.engine            (all products)
 """
 import os, re, sys, json, time, html as H, random, urllib.parse, urllib.robotparser, datetime as dt
 import httpx
-from . import db as D
+from . import db as D, aisles as A
 
 SITE_URL = os.environ.get("SITE_URL", "https://example.com")
 UA = f"PantryRankBot/1.0 (+{SITE_URL}/about.html; price checks once a day)"
@@ -198,7 +198,7 @@ def import_updates(db, dry=False):
         for x in rows:
             try:
                 when = dt.date.fromisoformat(str(x["checked"])).isoformat() + "T12:00:00+00:00"
-                x["price"], x["packG"], x["pork"] = float(x["price"]), int(x["packG"]), float(x["pork"])
+                x["price"], x["packG"], x["pork"] = float(x["price"]), int(x["packG"]), float(x["pct"] if "pct" in x else x["pork"])
             except Exception as ex:
                 print("update line rejected", fn, x.get("id") if isinstance(x, dict) else x, repr(ex)); continue
             if not db.one("SELECT id FROM products WHERE id=%s", (x["id"],)):
@@ -206,7 +206,9 @@ def import_updates(db, dry=False):
             if db.one("SELECT id FROM snapshots WHERE product_id=%s AND checked_at=%s AND source='manual'", (x["id"], when)):
                 continue
             new = {"price": x["price"], "pack_g": x["packG"], "pct": x["pork"]}
-            bad = [k for k, (lo, hi) in LIMITS.items() if not lo <= new[k] <= hi]
+            row = db.one("SELECT aisle FROM products WHERE id=%s", (x["id"],))
+            limits = dict(LIMITS, pct=A.AISLES.get(row["aisle"], {}).get("limits", LIMITS["pct"]))
+            bad = [k for k, (lo, hi) in limits.items() if not lo <= new[k] <= hi]
             if bad:
                 print("update rejected", x["id"], bad); continue
             prev = last(db, x["id"])
@@ -227,7 +229,7 @@ def import_updates(db, dry=False):
 def run(dry=False, only=None):
     db = D.DB()
     D.migrate(db)
-    D.seed(db, os.path.join(os.path.dirname(__file__), "..", "data", "sausages.json"))
+    D.seed_all(db)
     started = D.now()
     imported = import_updates(db, dry)
     run_id = None
@@ -259,7 +261,7 @@ def _fetch_all(db, products, tally, detail, dry):
                       timeout=TIMEOUT, follow_redirects=True) as c:
         robots = Robots(c)
         for p in products:
-            if p["shop"] not in AUTO_SHOPS:
+            if p["shop"] not in AUTO_SHOPS or p.get("aisle", "sausages") != "sausages":  # the page reader only knows pork sausages
                 tally["manual"] = tally.get("manual", 0) + 1
                 continue
             host = urllib.parse.urlsplit(p["url"]).netloc

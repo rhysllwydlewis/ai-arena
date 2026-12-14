@@ -384,7 +384,7 @@ def build_aisle(slug, items):
         rows.append(f'''<tr data-shop="{e(x["shop"])}" data-gpp="{x["gpp"]}" data-kg="{x["kg"]:.4f}" data-shelf="{x["price"]}" data-pct="{x["pct"]}" data-oos="{int(x["oos"])}">
 <td class="c-rank num">{x["rank"]}</td>
 <td class="nm"><div class="pn">{thumb(x)}<div><a href="p/{x["id"]}.html">{e(x["name"])}</a>{flag}<small>{e(x["shop"])} · checked {nice_date(x["checked"])[:-5]}</small></div></div></td>
-<td class="c-shelf num">{money(x["price"])}</td><td class="c-pack num">{x["packG"]}g</td><td class="c-pork num">{x["pct"]}%</td>
+<td class="c-shelf num">{money(x["price"])}</td><td class="c-pack num">{x["packG"]}g</td>{"" if NP else '<td class="c-pork num">' + str(x["pct"]) + "%</td>"}
 <td class="c-kg num big" data-sub="/kg · {x["gpp"]}g {ING} per £1">{money(x["kg"])}</td>
 <td class="c-gpp num">{x["gpp"]}g</td>
 <td class="c-meter"><div class="meter"><i style="width:{round(100*x["gpp"]/maxg)}%;background:var(--bar{x["grade"]})"></i></div></td>
@@ -412,7 +412,7 @@ def build_aisle(slug, items):
 <label><input type="checkbox" id="hideoos"> Hide packs not available</label>
 </div>
 <div class="chips" role="group" aria-label="Filter by shop">{chips}</div>
-<table class="rank{" nopct" if A.get("nopct") else ""}" id="rank" data-thing="{e(THING)}" data-one="{e(A["one"])}" style="margin-top:14px"><colgroup><col class="c1"><col><col class="c3"><col class="c4">{"" if NP else '<col class="c5">'}<col class="c6"><col class="c7"><col class="c8"><col class="c9"></colgroup><thead><tr><th class="num" title="Rank for value">#</th><th>Product</th><th class="num">Shelf</th><th class="num">Pack</th><th class="num c-pork">{ICAP}</th><th class="num">{"£ per kg" if NP else "£/kg " + ING}</th><th class="num">{"Per £1" if NP else ICAP + " per £1"}</th><th><span class="sr">Bar</span></th><th class="c-grade">Grade</th></tr></thead>
+<table class="rank{" nopct" if A.get("nopct") else ""}" id="rank" data-thing="{e(THING)}" data-one="{e(A["one"])}" style="margin-top:14px"><colgroup><col class="c1"><col><col class="c3"><col class="c4">{"" if NP else '<col class="c5">'}<col class="c6"><col class="c7"><col class="c8"><col class="c9"></colgroup><thead><tr><th class="num" title="Rank for value">#</th><th>Product</th><th class="num">Shelf</th><th class="num">Pack</th>{"" if NP else '<th class="num c-pork">' + ICAP + "</th>"}<th class="num">{"£ per kg" if NP else "£/kg " + ING}</th><th class="num">{"Per £1" if NP else ICAP + " per £1"}</th><th><span class="sr">Bar</span></th><th class="c-grade">Grade</th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table>
 {OFF_NOTE if slug == "sausages" else ""}<p class="small" style="margin-top:12px">Prices are regular shelf prices read from each shop's own website on the date shown. Offers and loyalty prices are listed on each product page but don't change the grade. Always check the pack before you buy.</p>
 </section>
